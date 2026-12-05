@@ -6,10 +6,10 @@ import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
-  DRAWN_UNKNOWN_CORNER, PAGE_ROWS, PROPOSAL_AXES, PROPOSAL_RULE, TOUCH_FLOOR, cornerEntry, defaultHeightEntry, defaultHeightEntryFor, engineDefault, engineDefaultsTable, entryForValues, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory,
-  normalizeMeasuredSystems, ownScreens, pickDrawing, proposePick, proposeSystem, referenceValues, renderEngineDefaultsMarkdown, renderPickDrawing, renderPickMarkdown, renderProposalMarkdown, rowStatus, selectRow,
+  DRAWN_UNKNOWN_CORNER, HEIGHT_DRAWING_REGISTRY, PAGE_ROWS, PROPOSAL_AXES, PROPOSAL_RULE, TOUCH_FLOOR, cornerEntry, defaultHeightEntry, defaultHeightEntryFor, engineDefault, engineDefaultsTable, entryForValues, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory,
+  normalizeMeasuredSystems, ownScreens, heightDrawing, pickDrawing, proposePick, proposeSystem, referenceValues, renderEngineDefaultsMarkdown, renderDrawing, renderPickMarkdown, renderProposalMarkdown, rowStatus, selectRow,
 } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs";
-import { pickDrawingPath, systemLine } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs";
+import { heightDrawingPath, pickDrawingPath, systemLine } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs";
 import { contractHash, normalizeReferenceEvidence } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/reference-contract.mjs";
 import { defaultHeightSource, normalizeDecisions, parseDefaultHeight } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs";
 import { summarize } from "../../engine/.claude/skills/styleseed/workflows/ss-reference/scripts/analyze-observations.mjs";
@@ -820,6 +820,11 @@ function checkHeightEntry(entry, height) {
   assert.equal(parseDefaultHeight(entry)?.height, height, entry.source);
 }
 const heightException = { id: "D-002", kind: "exception", to: "D-001", axis: "controlHeights", values: [30], scope: { screens: ["orders"] }, statement: "Orders filters are 30px.", approvedBy: "example-designer", date: "2026-11-26" };
+// WO-20 D.4, written from the order: the basis of 44px on touch that nothing measured holds, and the floor line for a
+// default at or above the floor whose family holds smaller sizes.
+const TOUCH_RULE_WORDS = "the 44px touch floor of rule CRAFT-control-heights (\"Touch surfaces provide at least 44px targets\")";
+const TOUCH_RULE_SOURCE = "rule:CRAFT-control-heights (touch floor)";
+const FLOOR_AT = (height, sizes) => `Floor: rule \`CRAFT-control-heights\` says "Touch surfaces provide at least 44px targets". The default is ${height}px; ${sizes}px are the smaller variants of the family (compact and secondary controls).\n`;
 
 test("default-height token: the writer and the parser hold one grammar (WO-20 C2)", () => {
   assert.equal(defaultHeightSource(32, "chosen: 32"), "default-height:32; chosen: 32");
@@ -918,7 +923,8 @@ test("--default-height one step from the recipe's height on both surfaces; the s
     [pointer, 40, chosen, "chosen: 40", []],
     [touch, 32, chosen, "chosen: 32", [20, 24, 28, 32, 36]],
     [touch, 40, chosen, "chosen: 40", [28, 32, 36, 40]],
-    [touch, 44, chosen, "chosen: 44", [32, 36, 40]],
+    // WO-20 D.4: 44px on touch that nothing measured holds rests on the touch floor of the rule.
+    [touch, 44, `Basis: ${TOUCH_RULE_WORDS}.`, TOUCH_RULE_SOURCE, [32, 36, 40]],
   ]) {
     const { entry, underFloor } = heightEntry(proposal, height);
     assert.ok(entry.statement.endsWith(` ${basis}`), entry.statement);
@@ -1017,7 +1023,10 @@ test("CLI --default-height: the entry on stdout, what stderr says, nothing writt
     assert.equal(result.status, 0, result.stderr);
     assert.equal(JSON.parse(result.stdout).source, "default-height:32; chosen: 32", "no corpus basis on touch");
     assert.equal(result.stderr, `Floor: rule \`CRAFT-control-heights\` says "Touch surfaces provide at least 44px targets". This entry's default is 32px; its sizes under the floor are 20, 24, 28, 32, 36px. The entry is printed: a recorded decision outranks a default rule.\n${DRAWN_32}${APPEND_HEIGHT}`);
-    assert.ok(!cli(root, ["--project-root", ".", "--surface", "touch", "--default-height", "44"]).stderr.includes("Floor:"), "a default at the floor: no floor line");
+    // WO-20 D.4: a default at the floor whose family holds smaller sizes says which they are.
+    result = cli(root, ["--project-root", ".", "--surface", "touch", "--default-height", "44"]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, `${FLOOR_AT(44, "32, 36, 40")}${drawnAt(44, "the brand recipe's 36px", 36, "24, 28px")}${APPEND_HEIGHT}`);
     assert.deepEqual(files(root), before, "--default-height writes nothing");
 
     result = run("--entry", "controlHeights=32");
@@ -1043,7 +1052,7 @@ test("CLI --default-height: the entry on stdout, what stderr says, nothing writt
     result = cli(root, ["--engine-defaults", "--default-height", "32"]);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /--engine-defaults reads only the skill's files and takes --page alone; drop --default-height/u);
-    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px>\n/u, "the usage names the flag");
+    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw\]\n/u, "the usage names the flag");
     assert.deepEqual(files(root), before, "nothing written by a refusal");
 
     // N6: a project that names no recipe.
@@ -1121,6 +1130,10 @@ test("CLI --default-height in a registry project: the registry's sentence and it
     assert.equal(JSON.parse(result.stdout).source, "default-height:32; corpus:2026-11-12#button.height@form/1440");
     assert.equal(result.stderr, "Recorded, not drawn: a registry project's recorded default height is not drawn. The components keep the brand recipe's 36px, and the drift report reads 40, 48px as `violates`.\nAppend it to .styleseed/project.json (decisions) as D-001, with approvedBy set to the name the person gives and date to today. Keep `source` as printed; it carries the default height. Nothing was written.\n");
     assert.deepEqual(files(root), before, "nothing written");
+    // WO-20 D.4: a registry project does not draw a recorded height, so --draw is refused and nothing is written.
+    const drawn = cli(root, ["--project-root", ".", "--surface", "touch", "--default-height", "44", "--draw"]);
+    assert.deepEqual([drawn.status, drawn.stderr, drawn.stdout], [1, `${HEIGHT_DRAWING_REGISTRY}\n`, ""]);
+    assert.deepEqual(files(root), before, "a refused drawing writes nothing");
     // The look's own height with a measured source: the registry's sentence is not printed (the height is the recipe's).
     mkdirSync(join(root, ".styleseed/evidence/drift/2026-11-14"), { recursive: true });
     writeFileSync(join(root, OWN_PATH), `${JSON.stringify(inventoryFile(screensAt(36)), null, 2)}\n`);
@@ -2307,7 +2320,7 @@ test("the command: each refusal exact, the registry sentence before --artifact i
     assert.equal(run("--like", "antpro", "--like", "govuk").stderr, "--like: pass one system\n");
     assert.match(run("--like").stderr, /^--like needs a value/u);
     assert.match(cli(root, ["--help"]).stdout, /\n {7}propose-system\.mjs --project-root <dir> --surface pointer\|touch \[--page <id>\] --like <system> \[--draw\] \[--json\]\n/u, "the usage names the flag");
-    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px>\n/u, "the line before it stays");
+    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw\]\n/u, "the line before it stays");
 
     // --json is the object the document is rendered from; neither writes a file.
     result = run("--like", "cloudscape", "--json");
@@ -2437,7 +2450,7 @@ test("the texts of a pick: proposals.md, decisions.md, and the resolve workflow 
   const proposals = doc("ss-resolve/references/proposals.md");
   assert.ok(proposals.indexOf("\n## The system first\n") < proposals.indexOf("\n## A pick from a measured system\n") && proposals.indexOf("\n## A pick from a measured system\n") < proposals.indexOf("\n## Basis order\n"), "the new section follows \"The system first\"");
   const pickSection = section(proposals, "## A pick from a measured system");
-  for (const words of ["--like <system>", "Nothing is recorded. Nothing is written either, unless `--draw` is passed: it writes one file, `.styleseed/proposals/pick-<system>.html`", "table row height and menu item height", "never changes whether buttons are pills unless the person asks", "never mixed in one sentence", "a registry project does not draw a recorded height or corner", "`--like` takes `--surface`, `--page`, `--draw`, and `--json`, and refuses", "`--engine-defaults`, `--reference`, `--own`, and `--artifact`; `--draw` is refused without `--like`."]) assert.ok(flat(pickSection).includes(words), words);
+  for (const words of ["--like <system>", "Nothing is recorded. Nothing is written either, unless `--draw` is passed: it writes one file, `.styleseed/proposals/pick-<system>.html`", "table row height and menu item height", "never changes whether buttons are pills unless the person asks", "never mixed in one sentence", "a registry project does not draw a recorded height or corner", "`--like` takes `--surface`, `--page`, `--draw`, and `--json`, and refuses", "`--engine-defaults`, `--reference`, `--own`, and `--artifact`; `--draw` is refused without `--like` or `--default-height`."]) assert.ok(flat(pickSection).includes(words), words);
   assert.ok(!BANNED.test(pickSection), pickSection.match(BANNED)?.[0]);
   assert.ok(flat(proposals).includes("It holds no per-system value and nothing from the measured pages' text. The readings of the systems of the page are in a second file, `measured-systems.json`, written by the page's generator; `--like` reads it."));
   assert.ok(flat(proposals).includes("`--like` hands it a basis of its own") && !proposals.includes("later caller"));
@@ -2494,7 +2507,7 @@ test("pickDrawing: panel 1 is what is drawn now, panel 2 the reading of an entry
       }
       const drawing = pickDrawing(pick);
       assert.deepEqual(drawing, { heading: `${pick.system.name}: what would change`, panels: expected }, where);
-      const html = renderPickDrawing(drawing);
+      const html = renderDrawing(drawing);
       const read = drawnPanels(html);
       assert.deepEqual(read.map((panel) => panel.n), expected.map((_, index) => index + 1), `${where}: one section per panel`);
       read.forEach((panel, index) => {
@@ -2526,7 +2539,7 @@ test("pickDrawing: panel 1 is what is drawn now, panel 2 the reading of an entry
 
 test("the drawing page: no script, no outside resource, inline sizes only; a name with <, & and \" is escaped (WO-20 D)", () => {
   for (const recipe of DRAW_LOOKS) for (const id of SYSTEM_IDS) {
-    const html = renderPickDrawing(pickDrawing(pickOf(id, { recipe })));
+    const html = renderDrawing(pickDrawing(pickOf(id, { recipe })));
     assert.ok(html.startsWith("<!doctype html>\n<html lang=\"en\">"), id);
     assert.ok(!/<script/iu.test(html), `${id}: a script`);
     assert.ok(!/\b(?:src|href)\s*=/iu.test(html) && !/http/iu.test(html), `${id}: an outside resource`);
@@ -2543,11 +2556,11 @@ test("the drawing page: no script, no outside resource, inline sizes only; a nam
   const pick = proposePick(pickInput(), file, "example-lab");
   const drawing = pickDrawing(pick);
   assert.equal(drawing.heading, "Example <b>Lab</b> & \"Co\": what would change");
-  const html = renderPickDrawing(drawing);
+  const html = renderDrawing(drawing);
   assert.ok(!html.includes("<b>") && !html.includes("& \""), "nothing of the name reaches the markup unescaped");
   const escaped = "Example &lt;b&gt;Lab&lt;/b&gt; &amp; &quot;Co&quot;";
   assert.equal(html.split(escaped).length - 1, 2 + drawing.panels.length - 1, "the title, the heading, and the titles of the panels after the first");
-  assert.throws(() => renderPickDrawing({ heading: "x", panels: [{ title: "Now", height: "36px\" onload=\"x", control: 3, field: 6, caption: "c" }] }), /pick drawing: .* is not a size in px/u);
+  assert.throws(() => renderDrawing({ heading: "x", panels: [{ title: "Now", height: "36px\" onload=\"x", control: 3, field: 6, caption: "c" }] }), /Error: drawing: .* is not a size in px$/u);
 });
 
 test("--draw: writes .styleseed/proposals/pick-<id>.html and nothing else; the document names it in place of \"Nothing was written.\"; --json carries its path; refused without --like (WO-20 D, P2)", () => {
@@ -2555,8 +2568,8 @@ test("--draw: writes .styleseed/proposals/pick-<id>.html and nothing else; the d
   try {
     const run = (...args) => cli(root, ["--project-root", ".", "--surface", "pointer", ...args]);
     const before = files(root);
-    const REFUSED = "--draw draws the sizes a pick would change; pass it with --like <system>\n";
-    for (const extra of [[], ["--write"], ["--json"], ["--default-height", "32"], ["--entry", "controlRadius=8"]]) {
+    const REFUSED = "--draw draws the sizes a pick or a default height would change; pass it with --like <system> or --default-height <px>\n";
+    for (const extra of [[], ["--write"], ["--json"], ["--entry", "controlRadius=8"]]) {
       const result = run("--draw", ...extra);
       assert.deepEqual([result.status, result.stderr, result.stdout], [1, REFUSED, ""], extra.join(" "));
     }
@@ -2581,7 +2594,7 @@ test("--draw: writes .styleseed/proposals/pick-<id>.html and nothing else; the d
     assert.equal(drawn.stdout, plain.stdout.replace("sizes a pick can bring. Nothing was written.\n", `sizes a pick can bring. Nothing was recorded; the drawing is at \`${path}\`.\n`), "only that sentence changes");
     const pick = JSON.parse(run("--like", "antpro", "--json").stdout);
     assert.equal(drawn.stdout, renderPickMarkdown(pick, { ledgerAt: ".styleseed/decisions.json", command: "propose-system.mjs --project-root . --surface pointer", drawing: path }));
-    assert.equal(readFileSync(join(root, ...named.split("/")), "utf8"), renderPickDrawing(pickDrawing(pick)), "the file is the drawing of the pick");
+    assert.equal(readFileSync(join(root, ...named.split("/")), "utf8"), renderDrawing(pickDrawing(pick)), "the file is the drawing of the pick");
 
     const json = run("--like", "govuk", "--draw", "--json");
     assert.equal(json.status, 0, json.stderr);
@@ -2678,4 +2691,212 @@ test("the public sentences: setup can take three sizes of a measured system afte
   assert.ok(!llms.includes("setup does not read it yet") && !llms.includes("is not built yet"));
   assert.ok(llms.includes(entry.fit), "llms.txt carries the FAQ entry's fit line");
   for (const text of [small, entry.fit, router]) assert.ok(!BANNED.test(text), text.match(BANNED)?.[0]);
+});
+
+// --- touch: 44px drawn and asked once (WO-20 D.4) ----------------------------------------------------------------
+// Expected text is written from the order: the basis of 44px on touch, the floor line at or above the floor, the
+// drawing of a default height, and setup's paragraph in 9b.
+
+const CALM_LOCK = LOCK.replace("- Brand recipe: enterprise-workbench\n", "- Brand recipe: calm-consumer\n");
+const calmProject = (prefix) => {
+  const root = mkdtempSync(join(tmpdir(), prefix));
+  writeFileSync(join(root, "STYLESEED.md"), CALM_LOCK);
+  mkdirSync(join(root, "src"));
+  const resolved = spawnSync(process.execPath, [resolver, "--project-root", root, "--from-lock", "STYLESEED.md", "--agent", "claude"], { encoding: "utf8" });
+  assert.equal(resolved.status, 0, resolved.stderr);
+  return root;
+};
+const HEIGHT_HEADING = (height) => `Default control height ${height}px: what would change`;
+
+test("heightDrawing: `Now` is the height and corners drawn today, `<px>px` the new height with the same corners; the HTML draws the panels (WO-20 D.4)", () => {
+  const touch = { recipe: "calm-consumer", surface: "touch", page: "dashboard" };
+  const corners = [named(cornerEntry("controlRadius", 8), "D-001"), named(cornerEntry("fieldRadius", 4), "D-002")];
+  const cases = [
+    ["empty ledger", sys(touch), [expectedPanel("Now", 40, 999, null), expectedPanel("44px", 44, 999, null)]],
+    ["button and field corners recorded", sys({ ...touch, decisions: corners }), [expectedPanel("Now", 40, 8, 4), expectedPanel("44px", 44, 8, 4)]],
+    ["a recorded default the file draws", sys({ ...touch, decisions: [recorded(printedHeight(48, touch))] }), [expectedPanel("Now", 48, 999, null), expectedPanel("44px", 44, 999, null)]],
+    ["a look's own default the file does not draw", sys({ ...touch, decisions: [recorded(printedHeight(44, { recipe: "native-mobile", surface: "touch" }))] }), [expectedPanel("Now", 40, 999, null), expectedPanel("44px", 44, 999, null)]],
+  ];
+  for (const [where, proposal, panels] of cases) {
+    const drawing = heightDrawing(proposal, defaults, 44);
+    assert.deepEqual(drawing, { heading: HEIGHT_HEADING(44), panels }, where);
+    const html = renderDrawing(drawing);
+    const read = drawnPanels(html);
+    assert.deepEqual(read.map((panel) => panel.n), [1, 2], `${where}: one section per panel`);
+    read.forEach((panel, index) => {
+      const want = panels[index];
+      assert.deepEqual(panel.field, [[want.height, want.field]], `${where}: panel ${index + 1} field`);
+      assert.deepEqual(panel.buttons, [[want.height, want.control], [want.height, want.control]], `${where}: panel ${index + 1} buttons`);
+      assert.equal(panel.title, want.title, where);
+      assert.equal(panel.caption, want.caption, where);
+    });
+    assert.equal(unescapeHtml(html.match(/<h1>([^<]*)<\/h1>/u)[1]), drawing.heading, where);
+    assert.equal(unescapeHtml(html.match(/<title>([^<]*)<\/title>/u)[1]), drawing.heading, where);
+  }
+  // The captions, as D.1 writes them: an unrecorded field is drawn at 6px and said to be the theme's corner.
+  assert.equal(heightDrawing(cases[0][1], defaults, 44).panels[1].caption, "controls 44px · buttons pills · fields your theme's corner (shown at 6px)");
+  assert.equal(heightDrawing(cases[1][1], defaults, 44).panels[0].caption, "controls 40px · buttons 8px corners · fields 4px corners");
+  // Another look and another height: the corners are the look's, unchanged in both panels.
+  assert.deepEqual(heightDrawing(sys({ recipe: "enterprise-workbench", surface: "touch" }), defaults, 48).panels.map((panel) => [panel.title, panel.height, panel.control, panel.field]), [["Now", 36, 3, 6], ["48px", 48, 3, 6]]);
+  // A registry project does not draw a recorded height; a height that is not a whole number of px is refused.
+  assert.throws(() => heightDrawing(sys({ ...touch, mode: "registry", artifact: "app-settings" }), defaults, 44), (error) => error.message === HEIGHT_DRAWING_REGISTRY);
+  for (const height of [0, 44.5, "44"]) assert.throws(() => heightDrawing(cases[0][1], defaults, height), /give the default control height as a whole number of px/u, String(height));
+});
+
+test("the basis of 44px on touch: the touch floor of the rule where nothing measured holds it and the look does not draw it; everything else as before (WO-20 D.4)", () => {
+  // The words and the source are read from TOUCH_FLOOR.
+  assert.ok(TOUCH_RULE_WORDS.includes(TOUCH_FLOOR.rule) && TOUCH_RULE_WORDS.includes(`("${TOUCH_FLOOR.clause}")`) && TOUCH_RULE_WORDS.startsWith(`the ${TOUCH_FLOOR.px}px touch floor`));
+  assert.equal(TOUCH_RULE_SOURCE, `rule:${TOUCH_FLOOR.rule} (touch floor)`);
+  const calm = printedHeight(44, { recipe: "calm-consumer", surface: "touch" });
+  assert.equal(calm.statement, `Default controls are 44px tall; ${FAMILY(44)}. Basis: ${TOUCH_RULE_WORDS}.`);
+  assert.equal(calm.source, `default-height:44; ${TOUCH_RULE_SOURCE}`);
+  assert.ok(calm.statement.length <= 300 && calm.source.length <= 200, `${calm.statement.length}, ${calm.source.length}`);
+  checkHeightEntry(calm, 44);
+  assert.deepEqual(parseDefaultHeight(calm), { height: 44, lookDefault: false }, "the file draws it");
+  // Every look that draws under 44px gets the rule on touch; native-mobile draws 44px and keeps its own default.
+  for (const recipe of [...Object.keys(catalog.recipes), null]) {
+    const look = engineDefault("controlHeights", defaults, { recipe });
+    const own = defaults.recipes[look.id.slice("recipe.".length)].controlHeight;
+    const entry = printedHeight(44, { recipe, surface: "touch" });
+    checkHeightEntry(entry, 44);
+    if (own === 44) {
+      assert.equal(entry.source, `default-height:44; engine-default:recipe.${recipe} (not measured)`, String(recipe));
+      assert.ok(entry.statement.endsWith(`Basis: engine default of brand recipe ${recipe}, not measured.`), entry.statement);
+    } else assert.equal(entry.source, `default-height:44; ${TOUCH_RULE_SOURCE}`, String(recipe));
+  }
+  assert.equal(Object.keys(catalog.recipes).filter((recipe) => printedHeight(44, { recipe, surface: "touch" }).source.endsWith(TOUCH_RULE_SOURCE)).length + 1, Object.keys(catalog.recipes).length, "every look but native-mobile");
+  // Pointer, and other heights on touch, as before.
+  const pointer = printedHeight(44, { recipe: "calm-consumer" });
+  assert.equal(pointer.source, "default-height:44; chosen: 44");
+  assert.ok(pointer.statement.endsWith("Basis: chosen; brand recipe calm-consumer draws 40px by default."), pointer.statement);
+  assert.equal(printedHeight(48, { recipe: "calm-consumer", surface: "touch" }).source, "default-height:48; chosen: 48");
+  assert.equal(printedHeight(40, { recipe: "calm-consumer", surface: "touch" }).source, "default-height:40; engine-default:recipe.calm-consumer (not measured)");
+  assert.equal(printedHeight(44, { recipe: null, surface: "touch" }).source, `default-height:44; ${TOUCH_RULE_SOURCE}`, "no recipe: the :root block draws 40px");
+  // A measured option that holds 44px keeps its own basis: the product's own screens, a reference, an agreeing corpus row.
+  const own = printedHeight(44, { recipe: "calm-consumer", surface: "touch", own: ownOf(inventoryFile(screensAt(44))) });
+  assert.equal(own.source, "default-height:44; own-screens:2026-11-14#controlHeights");
+  const reference = printedHeight(44, { recipe: "calm-consumer", surface: "touch", references: [ref("ref-tall", { controlHeights: [44] })] });
+  assert.equal(reference.source, "default-height:44; measured:ref-tall#tokens.controlHeights");
+  const touchPack = (buckets) => makePack([prow("button.height", "form", 4, buckets)], { touch: true });
+  const agreeing = propose(touchPack([b(44, 3, 2, 1), b(40, 1, 1, 0)]), { surface: "touch", recipe: "calm-consumer" });
+  assert.equal(heightEntry(agreeing, 44).entry.source, "default-height:44; corpus:2026-01-02#button.height@form/1440", "a corpus row measured with touch that agrees");
+  // A row that splits is no basis for a height (as on pointer), so 44px rests on the rule.
+  const split = propose(touchPack([b(44, 2, 1, 1), b(40, 2, 2, 0)]), { surface: "touch", recipe: "calm-consumer" });
+  assert.equal(axisOf(split, "controlHeights").status, "split");
+  assert.equal(heightEntry(split, 44).entry.source, `default-height:44; ${TOUCH_RULE_SOURCE}`);
+  for (const entry of [own, reference, heightEntry(agreeing, 44).entry]) checkHeightEntry(entry, 44);
+  // A pick hands in its own basis and is not changed.
+  assert.ok(!JSON.stringify(proposePick(pickInput({ recipe: "calm-consumer", surface: "touch" }), measured, "antpro")).includes(TOUCH_RULE_SOURCE));
+});
+
+test("the floor line on stderr: a default at or above 44px names the smaller sizes of its family; under 44px the line stays; none on pointer (WO-20 D.4)", () => {
+  const root = calmProject("ss-touch-floor-");
+  try {
+    const run = (surface, height) => cli(root, ["--project-root", ".", "--surface", surface, "--default-height", String(height)]);
+    let result = run("touch", 44);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, `${FLOOR_AT(44, "32, 36, 40")}${drawnAt(44, "the brand recipe's 40px", 40, "28, 52px")}${APPEND_HEIGHT}`);
+    result = run("touch", 48);
+    assert.ok(result.stderr.startsWith(FLOOR_AT(48, "36, 40")), result.stderr);
+    result = run("touch", 52);
+    assert.ok(result.stderr.startsWith("Floor: rule `CRAFT-control-heights` says \"Touch surfaces provide at least 44px targets\". The default is 52px; 40px is the smaller variant of the family (compact and secondary controls).\n"), result.stderr);
+    assert.ok(!run("touch", 56).stderr.includes("Floor:"), "a family with nothing under the floor: no line");
+    result = run("touch", 36);
+    assert.ok(result.stderr.startsWith("Floor: rule `CRAFT-control-heights` says \"Touch surfaces provide at least 44px targets\". This entry's default is 36px; its sizes under the floor are 24, 28, 32, 36, 40px. The entry is printed: a recorded decision outranks a default rule.\n"), result.stderr);
+    assert.equal(result.stderr.split("Floor:").length, 2, "one floor line");
+    for (const height of [36, 44, 48]) assert.ok(!run("pointer", height).stderr.includes("Floor:"), `pointer ${height}`);
+    // The entry on stdout is what printedHeight builds for the same project.
+    assert.deepEqual(JSON.parse(run("touch", 44).stdout), printedHeight(44, { recipe: "calm-consumer", surface: "touch" }));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("--default-height 44 --draw: one file, .styleseed/proposals/height-44.html, named on stderr's last line; stdout unchanged; the page is safe; recorded, it resolves to 44px (WO-20 D.4)", () => {
+  const root = calmProject("ss-touch-draw-");
+  try {
+    const run = (...args) => cli(root, ["--project-root", ".", "--surface", "touch", ...args]);
+    const before = files(root);
+    const REFUSED = "--draw draws the sizes a pick or a default height would change; pass it with --like <system> or --default-height <px>\n";
+    assert.deepEqual([run("--draw").status, run("--draw").stderr], [1, REFUSED], "--draw alone is refused");
+    assert.deepEqual(files(root), before);
+
+    const plain = run("--default-height", "44");
+    const drawn = run("--default-height", "44", "--draw");
+    assert.equal(drawn.status, 0, drawn.stderr);
+    const path = heightDrawingPath(44);
+    assert.equal(path, ".styleseed/proposals/height-44.html");
+    assert.deepEqual(files(root), [...before, path].sort(), "the drawing and nothing else");
+    assert.equal(drawn.stdout, plain.stdout, "the entry on stdout is byte for byte the same");
+    const lines = drawn.stderr.trimEnd().split("\n");
+    assert.ok(lines.at(-1).endsWith(" Keep `source` as printed; it carries the default height. Nothing was recorded; the drawing is at `.styleseed/proposals/height-44.html`."), lines.at(-1));
+    const named44 = lines.at(-1).match(/the drawing is at `([^`]+)`\.$/u)[1];
+    assert.equal(named44, path, "the path on the last line is the path written");
+    assert.equal(drawn.stderr, plain.stderr.replace("Nothing was written.\n", `Nothing was recorded; the drawing is at \`${path}\`.\n`), "only that sentence changes");
+    assert.equal(drawn.stderr.split("Nothing was").length, 2);
+
+    const html = readFileSync(join(root, ...named44.split("/")), "utf8");
+    const proposal = JSON.parse(cli(root, ["--project-root", ".", "--surface", "touch", "--json"]).stdout);
+    assert.equal(html, renderDrawing(heightDrawing(proposal, defaults, 44)), "the file is the drawing of this project");
+    assert.deepEqual(drawnPanels(html).map((panel) => [panel.title, panel.field, panel.buttons]), [["Now", [[40, 6]], [[40, 999], [40, 999]]], ["44px", [[44, 6]], [[44, 999], [44, 999]]]]);
+    assert.ok(html.includes(`<h1>${HEIGHT_HEADING(44)}</h1>`));
+    assert.ok(!/<script/iu.test(html) && !/\b(?:src|href)\s*=/iu.test(html) && !/http/iu.test(html) && !/<link\b/iu.test(html), "no script and no outside resource");
+    assert.ok(!html.includes("@import") && !html.includes("url("), "no import and no url()");
+    assert.ok(html.includes("@media (max-width:639px){.panels{grid-template-columns:minmax(0,1fr)}}"), "stacked under 640px");
+    assert.ok(!BANNED.test(html), html.match(BANNED)?.[0]);
+    // Drawing again rewrites the same file; with --own the stdout carries that basis and the file is the same.
+    assert.equal(run("--default-height", "44", "--draw").status, 0);
+    assert.deepEqual(files(root), [...before, path].sort());
+
+    // Recorded under a name, the entry resolves: the ledger takes it and .styleseed/system.css draws 44px.
+    const entry = JSON.parse(drawn.stdout);
+    writeFileSync(join(root, ".styleseed/decisions.json"), `${JSON.stringify([{ id: "D-001", ...entry, approvedBy: "example-designer", date: "2026-12-05" }], null, 2)}\n`);
+    const resolved = spawnSync(process.execPath, [resolver, "--project-root", root, "--from-lock", "STYLESEED.md", "--agent", "claude"], { encoding: "utf8" });
+    assert.equal(resolved.status, 0, resolved.stderr);
+    const css = readFileSync(join(root, ".styleseed/system.css"), "utf8");
+    assert.ok(css.includes("  --ss-control-height: 44px; /* D-001 */\n"), css);
+    const after = JSON.parse(cli(root, ["--project-root", ".", "--surface", "touch", "--json"]).stdout).system;
+    assert.equal(after.heightRow, "H1");
+    assert.deepEqual(after.rows[0], { key: "controlHeight", name: HEIGHT_NAME, value: "44px; the other recorded sizes are 32, 36, 40, 48, 56px", from: "recorded as D-001. `.styleseed/system.css` draws it after a resolve, where the file is imported, in place of the brand recipe's 40px." });
+    assert.deepEqual([after.take.kind, after.notes], ["recorded", []], "nothing more to take, and the default is not under the floor");
+    // Now the drawing of another height starts from the recorded 44px.
+    assert.equal(run("--default-height", "48", "--draw").status, 0);
+    assert.deepEqual(drawnPanels(readFileSync(join(root, ".styleseed/proposals/height-48.html"), "utf8")).map((panel) => panel.field[0][0]), [44, 48]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("the texts of touch: setup's 9b draws 44px and asks once; proposals.md says what --draw writes, the touch basis, and the floor line; the resolve workflow names --draw (WO-20 D.4)", () => {
+  const flat = (text) => text.replace(/\s+/gu, " ");
+  const setup = doc("ss-setup/WORKFLOW.md");
+  const headings = setup.split("\n").filter((line) => /^### 9/u.test(line));
+  assert.deepEqual(headings, ["### 9. Scaffold and prove", "### 9a. Take the sizes of a measured design system, or keep this look's", "### 9b. Propose the system values and record what the person decides", "### 9c. First screen"]);
+  const nineB = section(setup, headings[2]);
+  const text = flat(nineB);
+  for (const words of [
+    "On a touch product, when \"To take it\" says no entry is offered because the height the look draws is under the touch floor, run the same command with `--surface touch --default-height 44 --draw`:",
+    "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --default-height 44 --draw",
+    "Show the person the drawing it writes as 9a says: open the file, or attach a screenshot of it; if you can do neither, give the file's path and describe the two panels in one sentence each.",
+    "Ask once, in the person's language, whether to use this height for the controls, yes or no. Do not put sizes or numbers in the question.",
+    "On a yes: ask once for the name to record, unless 9a already asked it in this setup; record the entry the command prints, as its last line says (in place of the entry \"To take it\" names, when it names one), with that name and today's date, and resolve again.",
+    "On a no, or if nobody can answer, record nothing.",
+  ]) assert.ok(text.includes(words), words);
+  assert.ok(text.indexOf("--default-height 44 --draw") > text.indexOf("The document opens with \"The system this project starts with\""), "after the paragraph on the document's first section");
+  assert.ok(!BANNED.test(nineB), nineB.match(BANNED)?.[0]);
+  // section() stops at a line that starts with #: none inside the code fences of 9a and 9b.
+  for (const step of [section(setup, headings[1]), nineB]) for (const [, body] of step.matchAll(/```[a-z]*\n([\s\S]*?)```/gu)) for (const line of body.split("\n")) assert.ok(!line.startsWith("#"), line);
+  assert.equal([...nineB.matchAll(/```[a-z]*\n([\s\S]*?)```/gu)].length, 2, "9b runs --write and the 44px drawing");
+
+  const proposals = flat(doc("ss-resolve/references/proposals.md"));
+  for (const words of [
+    "- `--draw` writes one drawing in the same folder, and nothing else: `.styleseed/proposals/pick-<id>.html` with `--like <id>` (above), `.styleseed/proposals/height-<px>.html` with `--default-height <px>` (below).",
+    "`--draw` is refused without one of the two.",
+    "Setup runs that command with `--draw`, shows the person the drawing, and asks once (its step 9b)",
+    "the basis reads \"the 44px touch floor of rule CRAFT-control-heights (\"Touch surfaces provide at least 44px targets\")\" and the source `default-height:44; rule:CRAFT-control-heights (touch floor)`",
+    "The default is 44px; 32, 36, 40px are the smaller variants of the family (compact and secondary controls).",
+    "With `--draw` it writes `.styleseed/proposals/height-<px>.html`: one panel `Now`",
+    "It takes `--reference`, `--own`, `--page`, `--artifact`, and `--draw`, and is refused beside `--entry`, `--write`, `--json`, `--engine-defaults`, and `--like`.",
+  ]) assert.ok(proposals.includes(words), words);
+  assert.ok(!BANNED.test(proposals), proposals.match(BANNED)?.[0]);
+  const resolveWorkflow = flat(doc("ss-resolve/WORKFLOW.md"));
+  assert.ok(resolveWorkflow.includes("With `--draw`, beside `--like <system>` or `--default-height <px>`, it also writes one page under `.styleseed/proposals/` that draws the sizes now and after."));
+  assert.match(cli(repoRoot, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw\]\n/u, "the usage");
+  assert.ok(readFileSync(proposer, "utf8").includes("//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px> [--draw]\n"), "the header comment");
 });

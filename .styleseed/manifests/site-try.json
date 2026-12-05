@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "site-try",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:53e2d5e0ffd3859d98c79a3fee36c1bd8ba292900514bed8d03f2c8886550c38",
+  "engineRevision": "sha256:66e6dba043f3f406049faf55a43f2ff11b099d9f4073fb16eddb3607b2aba1e8",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -116,14 +116,14 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/site-try.md",
-    "sha256": "sha256:88c775ddb1d2750b66a5f485fa4bb8f8699d9b2f3af3464b8fe7406e6e434439",
+    "sha256": "sha256:3eb440255e07a5634bf2bfc1351c76c00bdc72e859519f06819fc8f348e6d5e9",
     "bytes": 27966
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/site-try.md",
-      "sha256": "sha256:88c775ddb1d2750b66a5f485fa4bb8f8699d9b2f3af3464b8fe7406e6e434439",
+      "sha256": "sha256:3eb440255e07a5634bf2bfc1351c76c00bdc72e859519f06819fc8f348e6d5e9",
       "bytes": 27966
     },
     {

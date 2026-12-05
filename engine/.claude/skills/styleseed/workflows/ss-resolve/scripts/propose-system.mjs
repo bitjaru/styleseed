@@ -13,7 +13,7 @@
 //   node propose-system.mjs --project-root <dir> --surface pointer|touch [--artifact <id>] [--page <id>]
 //                           [--reference <slug>]… [--own <inventory.json>] [--write | --json]
 //   node propose-system.mjs --project-root <dir> --surface … [same inputs] --entry <axis>=<v1,v2,…>
-//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px>
+//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px> [--draw]
 //   node propose-system.mjs --project-root <dir> --surface … [--page <id>] --like <system> [--draw] [--json]
 //   node propose-system.mjs --engine-defaults [--page <id>]
 //
@@ -29,10 +29,13 @@
 // writes one file, .styleseed/proposals/pick-<system>.html, the sizes now and with the system drawn side by side
 // (pickDrawing), and the document's opening names it. --default-height: the
 // `controlHeights` entry for a default control height (the height and the sizes the shipped components draw
-// around it; its `source` starts with `default-height:<px>; `), on stdout; writes nothing. In a project without a
+// around it; its `source` starts with `default-height:<px>; `), on stdout; it records nothing, and with --draw it
+// writes one file, .styleseed/proposals/height-<px>.html, the height drawn now and the new one side by side
+// (heightDrawing), and stderr's last line names it. In a project without a
 // registry, .styleseed/system.css draws such a height after the next resolve unless its source says the person took
 // the brand recipe's own default, and stderr says what the file will do; a registry project records it and does not
-// draw it, and stderr says so when the height is not the brand recipe's own.
+// draw it, and stderr says so when the height is not the brand recipe's own. On touch, stderr names the floor of
+// rule CRAFT-control-heights when the entry holds sizes under 44px.
 // --engine-defaults: what the engine ships beside the corpus rows; needs no project. Exit 0 on success, 1 on any
 // error.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -41,7 +44,7 @@ import { fileURLToPath } from "node:url";
 import { SAFE_ID, normalizeDecisions, parseDefaultHeight, parseStrictJson, safeProjectPath } from "./runtime-contract.mjs";
 import { getRegistryPaths, loadProjectRegistry } from "./project-registry.mjs";
 import { isApproved, isGeneratedEvidence, normalizeReferenceEvidence } from "./reference-contract.mjs";
-import { LIKE_REFUSALS, PROPOSAL_AXES, RECORD_ONLY_DEF, TOUCH_FLOOR, defaultHeightEntryFor, engineDefaultsTable, entryForValues, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory, normalizeMeasuredSystems, ownScreens, pickDrawing, proposePick, proposeSystem, referenceValues, renderEngineDefaultsMarkdown, renderPickDrawing, renderPickMarkdown, renderProposalMarkdown } from "./system-proposal.mjs";
+import { LIKE_REFUSALS, PROPOSAL_AXES, RECORD_ONLY_DEF, TOUCH_FLOOR, defaultHeightEntryFor, engineDefaultsTable, entryForValues, heightDrawing, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory, normalizeMeasuredSystems, ownScreens, pickDrawing, proposePick, proposeSystem, referenceValues, renderDrawing, renderEngineDefaultsMarkdown, renderPickMarkdown, renderProposalMarkdown } from "./system-proposal.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const REFERENCES = resolve(scriptDir, "../references");
@@ -49,9 +52,11 @@ const LEDGER_FILE = ".styleseed/decisions.json";
 const PROPOSALS_DIR = ".styleseed/proposals";
 // The drawing of a pick (WO-20 D): the one file `--like <system> --draw` writes, relative to the project.
 export const pickDrawingPath = (id) => `${PROPOSALS_DIR}/pick-${id}.html`;
+// The drawing of a default height (WO-20 D.4): the one file `--default-height <px> --draw` writes.
+export const heightDrawingPath = (height) => `${PROPOSALS_DIR}/height-${height}.html`;
 const USAGE = `usage: propose-system.mjs --project-root <dir> --surface pointer|touch [--artifact <id>] [--page <id>] [--reference <slug>]… [--own <inventory.json>] [--write | --json]
        propose-system.mjs --project-root <dir> --surface pointer|touch [same inputs] --entry <axis>=<v1,v2,…>
-       propose-system.mjs --project-root <dir> --surface pointer|touch [same inputs] --default-height <px>
+       propose-system.mjs --project-root <dir> --surface pointer|touch [same inputs] --default-height <px> [--draw]
        propose-system.mjs --project-root <dir> --surface pointer|touch [--page <id>] --like <system> [--draw] [--json]
        propose-system.mjs --engine-defaults [--page <id>]`;
 const REBUILD = "rebuild with `node scripts/build-evidence-pack.mjs`, or reinstall the skill";
@@ -102,7 +107,7 @@ export function parseArgs(argv) {
     const flag = [args.write && "--write", args.entry !== null && "--entry", args.defaultHeight !== null && "--default-height", args.engineDefaults && "--engine-defaults", args.references.length > 0 && "--reference", args.own !== null && "--own"].find(Boolean);
     if (flag) throw new Error(LIKE_REFUSALS.flag(flag));
   }
-  if (args.draw && args.like === null) throw new Error("--draw draws the sizes a pick would change; pass it with --like <system>");
+  if (args.draw && args.like === null && args.defaultHeight === null) throw new Error("--draw draws the sizes a pick or a default height would change; pass it with --like <system> or --default-height <px>");
   if (args.engineDefaults) {
     const extra = [args.projectRoot && "--project-root", args.surface && "--surface", args.artifact && "--artifact", args.references.length && "--reference", args.own && "--own", args.write && "--write", args.json && "--json", args.entry && "--entry", args.defaultHeight !== null && "--default-height"].filter(Boolean);
     if (extra.length) throw new Error(`--engine-defaults reads only the skill's files and takes --page alone; drop ${extra.join(", ")}`);
@@ -299,7 +304,7 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
     if (args.draw) {
       drawing = pickDrawingPath(pick.system.id);
       mkdirSync(safeProjectPath(loaded.root, PROPOSALS_DIR), { recursive: true });
-      writeFileSync(safeProjectPath(loaded.root, drawing), renderPickDrawing(pickDrawing(pick)));
+      writeFileSync(safeProjectPath(loaded.root, drawing), renderDrawing(pickDrawing(pick)));
     }
     if (args.json) stdout(`${JSON.stringify(drawing === null ? pick : { ...pick, drawing }, null, 2)}\n`);
     else stdout(renderPickMarkdown(pick, { ledgerAt: loaded.project.ledger.path, command: `propose-system.mjs --project-root .${args.page !== null ? ` --page ${page}` : ""} --surface ${args.surface}`, drawing }));
@@ -318,9 +323,19 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
     const recorded = block.status === "recorded" ? block.recorded.id : null;
     const height = args.defaultHeight;
     const { entry, underFloor, look } = defaultHeightEntryFor(inputs, height);
+    // --draw (WO-20 D.4): the one file it writes, with the helper --write uses, before anything is printed.
+    let drawing = null;
+    if (args.draw) {
+      const drawn = renderDrawing(heightDrawing(proposal, defaults, height));
+      drawing = heightDrawingPath(height);
+      mkdirSync(safeProjectPath(loaded.root, PROPOSALS_DIR), { recursive: true });
+      writeFileSync(safeProjectPath(loaded.root, drawing), drawn);
+    }
     stdout(`${JSON.stringify(entry, null, 2)}\n`);
     for (const note of notes) stderr(`${note}\n`);
-    if (underFloor.includes(height)) stderr(`Floor: rule \`${TOUCH_FLOOR.rule}\` says "${TOUCH_FLOOR.clause}". This entry's default is ${height}px; its sizes under the floor are ${underFloor.join(", ")}px. The entry is printed: a recorded decision outranks a default rule.\n`);
+    const floor = `Floor: rule \`${TOUCH_FLOOR.rule}\` says "${TOUCH_FLOOR.clause}".`;
+    if (underFloor.includes(height)) stderr(`${floor} This entry's default is ${height}px; its sizes under the floor are ${underFloor.join(", ")}px. The entry is printed: a recorded decision outranks a default rule.\n`);
+    else if (underFloor.length) stderr(`${floor} The default is ${height}px; ${underFloor.join(", ")}px ${underFloor.length === 1 ? "is the smaller variant" : "are the smaller variants"} of the family (compact and secondary controls).\n`);
     const lookText = look.recipe ? `the brand recipe's ${look.height}px` : `the default ${look.height}px`;
     const sizes = `${look.values.filter((value) => !entry.values.includes(value)).join(", ")}px`;
     if (loaded.mode === "legacy") {
@@ -329,7 +344,7 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
       const drawn = parseDefaultHeight(entry);
       if (drawn && !drawn.lookDefault) stderr(`${drawn.height !== look.height ? DEFAULT_HEIGHT_DRAWN.differs(drawn.height, lookText, look.height, sizes) : DEFAULT_HEIGHT_DRAWN.lookHeight(drawn.height, look.recipe ? "the brand recipe's height" : "the default height")}\n`);
     } else if (height !== look.height) stderr(`${DEFAULT_HEIGHT_DRAWN.registry(lookText, sizes)}\n`);
-    const keep = "Keep `source` as printed; it carries the default height. Nothing was written.";
+    const keep = `Keep \`source\` as printed; it carries the default height. ${drawing === null ? "Nothing was written." : `Nothing was recorded; the drawing is at \`${drawing}\`.`}`;
     if (recorded) {
       stderr(`This entry replaces ${recorded}: a ledger holds one project-wide decision on an axis.\n`);
       stderr(`${ledgerLine(`Put it in ${ledgerAt} in place of ${recorded}, keeping the id ${recorded} (an exception may point at it)`)} ${keep}\n`);

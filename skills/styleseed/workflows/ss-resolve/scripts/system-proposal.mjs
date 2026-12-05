@@ -9,7 +9,8 @@
 // scored, nothing gates, and no entry it prints compiles: `approvedBy` and `date` stay empty until the
 // person who decides puts their name on it. A pick (WO-20 C, proposePick) reads one of the measured systems of the
 // page from measured-systems.json and prints what taking it would change, with the entries that record it; its
-// drawing (WO-20 D, pickDrawing) shows the sizes now and with the system side by side.
+// drawing (WO-20 D, pickDrawing) shows the sizes now and with the system side by side. The drawing of a default
+// height (WO-20 D.4, heightDrawing) shows the height drawn now and the new one; renderDrawing draws both.
 // Pure: no I/O, no clock; the same input gives the same bytes.
 import { FACT_LEDGER, isApproved, proposeDecisions } from "./reference-contract.mjs";
 import { defaultHeightSource, parseDefaultHeight } from "./runtime-contract.mjs";
@@ -810,11 +811,19 @@ function defaultHeightStatement(height, values, words) {
   return short(words).length <= MAX_STATEMENT ? short(words) : short("see source");
 }
 
+// The basis of a 44px default on touch that nothing measured holds and the look does not draw (WO-20 D.4): the floor
+// of the touch rule, read from TOUCH_FLOOR.
+const TOUCH_FLOOR_BASIS = Object.freeze({
+  words: `the ${TOUCH_FLOOR.px}px touch floor of rule ${TOUCH_FLOOR.rule} ("${TOUCH_FLOOR.clause}")`,
+  source: `rule:${TOUCH_FLOOR.rule} (touch floor)`,
+});
+
 // The basis of a default height a person chose: the first option of the control-height block that is not the
 // engine default and holds the height. A reference or the product's own screens count as they stand; a corpus
 // option counts when its row agrees, also behind another option, and is quoted by the counts of that height
-// alone (two claims that agree on different values are one option). Otherwise the look's own default, or
-// "chosen" beside the height the look draws.
+// alone (two claims that agree on different values are one option). Otherwise, on touch, 44px the look does not
+// draw rests on the touch floor of `CRAFT-control-heights`; else the look's own default, or "chosen" beside the
+// height the look draws.
 function defaultHeightBasis(proposal, height, look) {
   const def = AXIS_DEF.get("controlHeights");
   const block = proposal.axes.find((entry) => entry.axis === def.axis);
@@ -829,6 +838,7 @@ function defaultHeightBasis(proposal, height, look) {
     }
     return { words: option.basis === "reference" ? referenceBasis(option) : ownBasis(option), source: option.source, fallback: severalRows(prefixOf(option, runId), def.axis) };
   }
+  if (proposal.inputs.surface === "touch" && height === TOUCH_FLOOR.px && height !== look.height) return { ...TOUCH_FLOOR_BASIS, fallback: TOUCH_FLOOR_BASIS.source };
   const own = height === look.height;
   const words = look.recipe
     ? (own ? `engine default of brand recipe ${look.recipe}, not measured` : `chosen; brand recipe ${look.recipe} draws ${look.height}px by default`)
@@ -1373,11 +1383,24 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
 // The caption says so in both cases.
 export const DRAWN_UNKNOWN_CORNER = 6;
 
+// One panel of a drawing: the px it is drawn at and its caption. A corner the proposer does not know is null here and
+// is drawn at DRAWN_UNKNOWN_CORNER; the caption says so.
+function drawnPanel(title, h, c, f) {
+  const shown = `shown at ${DRAWN_UNKNOWN_CORNER}px`;
+  return {
+    title,
+    height: h,
+    control: c ?? DRAWN_UNKNOWN_CORNER,
+    field: f ?? DRAWN_UNKNOWN_CORNER,
+    caption: `controls ${h}px · buttons ${c === null ? `a corner that is not a fixed value (${shown})` : cornerReading(c)} · fields ${f === null ? `your theme's corner (${shown})` : cornerReading(f)}`,
+  };
+}
+
 /**
  * The drawing `propose-system.mjs --like <id> --draw` writes, as data: one panel for what the project draws now, one
  * for what it would draw with the system (the reading of a row whose outcome is `entry`, what it draws now for every
  * other outcome), and, only when the control corner is `optional`, a third with the optional entry's corner. Each
- * panel holds the px it is drawn at and its caption. Read from the pick alone; renderPickDrawing renders it.
+ * panel holds the px it is drawn at and its caption. Read from the pick alone; renderDrawing renders it.
  * @param {object} pick from proposePick
  * @returns {{heading: string, panels: {title: string, height: number, control: number, field: number, caption: string}[]}}
  */
@@ -1385,33 +1408,49 @@ export function pickDrawing(pick) {
   const { name } = pick.system;
   const [height, control, field] = ["height", "controlCorner", "fieldCorner"].map((what) => pick.rows.find((row) => row.what === what));
   const withSystem = (row) => (row.outcome === "entry" ? row.reading.value : row.now.value);
-  const shown = `shown at ${DRAWN_UNKNOWN_CORNER}px`;
-  const panel = (title, h, c, f) => ({
-    title,
-    height: h,
-    control: c ?? DRAWN_UNKNOWN_CORNER,
-    field: f ?? DRAWN_UNKNOWN_CORNER,
-    caption: `controls ${h}px · buttons ${c === null ? `a corner that is not a fixed value (${shown})` : cornerReading(c)} · fields ${f === null ? `your theme's corner (${shown})` : cornerReading(f)}`,
-  });
   const panels = [
-    panel("Now", height.now.value, control.now.value, field.now.value),
-    panel(`With ${name}`, withSystem(height), withSystem(control), withSystem(field)),
+    drawnPanel("Now", height.now.value, control.now.value, field.now.value),
+    drawnPanel(`With ${name}`, withSystem(height), withSystem(control), withSystem(field)),
   ];
-  if (control.outcome === "optional") panels.push(panel(`With ${name}, ${control.why === "becomes-pill" ? "pill buttons" : "buttons that are not pills"}`, withSystem(height), control.entry.values[0], withSystem(field)));
+  if (control.outcome === "optional") panels.push(drawnPanel(`With ${name}, ${control.why === "becomes-pill" ? "pill buttons" : "buttons that are not pills"}`, withSystem(height), control.entry.values[0], withSystem(field)));
   return { heading: `${name}: what would change`, panels };
+}
+
+// `--default-height <px> --draw` in a registry project, refused: the recorded height would not be drawn.
+export const HEIGHT_DRAWING_REGISTRY = "`--default-height <px> --draw` works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height.";
+
+/**
+ * The drawing `propose-system.mjs --default-height <px> --draw` writes, as data (WO-20 D.4): `Now`, the default control
+ * height the components draw in this project today (the recorded default where `.styleseed/system.css` draws it, row
+ * H1, else the look's), with today's button and field corners as a pick reads them; and `<px>px`, the new height with
+ * the same corners. Read from the proposal's `system` and the engine defaults alone; renderDrawing renders it.
+ * @param {object} proposal from proposeSystem, in a project without a registry
+ * @param {object} defaults engine defaults, normalized
+ * @param {number} height the default control height in px
+ * @returns {{heading: string, panels: {title: string, height: number, control: number, field: number, caption: string}[]}}
+ */
+export function heightDrawing(proposal, defaults, height) {
+  if (proposal.inputs.mode === "registry") throw new Error(HEIGHT_DRAWING_REGISTRY);
+  if (!Number.isSafeInteger(height) || height < 1) throw new Error(`--default-height ${height}: give the default control height as a whole number of px, for example --default-height 32`);
+  const { system } = proposal;
+  const shipped = defaults.recipes[system.look.recipe ?? "default"];
+  const now = system.heightRow === "H1" ? system.recorded : system.look.height;
+  const control = system.corners.controlRadius ? system.corners.controlRadius.value : shipped.controlRadius ?? null;
+  const field = system.corners.fieldRadius ? system.corners.fieldRadius.value : null;
+  return { heading: `Default control height ${height}px: what would change`, panels: [drawnPanel("Now", now, control, field), drawnPanel(`${height}px`, height, control, field)] };
 }
 
 const escapeHtml = (text) => String(text).replace(/[&<>"]/gu, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[ch]);
 
 /**
- * The drawing as one self-contained HTML page: no script, no external resource, inline CSS, the system font stack.
+ * A drawing as one self-contained HTML page: no script, no external resource, inline CSS, the system font stack.
  * Each panel draws a field and a row of two buttons at its sizes, side by side, stacked under 640px. Rendered from
  * the drawing alone; every text is escaped.
- * @param {{heading: string, panels: object[]}} drawing from pickDrawing
+ * @param {{heading: string, panels: object[]}} drawing from pickDrawing or heightDrawing
  */
-export function renderPickDrawing(drawing) {
+export function renderDrawing(drawing) {
   const px = (value) => {
-    if (!(typeof value === "number" && Number.isFinite(value) && value >= 0)) throw new Error(`pick drawing: ${value} is not a size in px`);
+    if (!(typeof value === "number" && Number.isFinite(value) && value >= 0)) throw new Error(`drawing: ${value} is not a size in px`);
     return `${value}px`;
   };
   const panel = (p, index) => [

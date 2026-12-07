@@ -76,7 +76,7 @@ export default async function ScreenGuidePage({
     <main className="min-h-screen bg-neutral-50 px-6 py-14 text-neutral-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mx-auto max-w-3xl">
-        <Link href="/screens" className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900">
+        <Link href="/screens" className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900 max-sm:min-h-11">
           <ArrowLeft size={15} /> All screen guides
         </Link>
 
@@ -84,7 +84,7 @@ export default async function ScreenGuidePage({
           <div className="mb-3 text-[12px] font-bold uppercase tracking-[0.18em]" style={{ color: s.accent }}>
             Screen guide
           </div>
-          <h1 className="text-[clamp(30px,5vw,42px)] font-bold leading-tight tracking-tight">{s.seoName}</h1>
+          <h1 className="text-[clamp(30px,5vw,42px)] font-bold leading-tight tracking-tight max-sm:text-balance">{s.seoName}</h1>
           <p className="mt-4 text-[17px] leading-relaxed text-neutral-600">
             <span className="font-semibold text-neutral-900">The job: </span>{s.job}
           </p>
@@ -148,7 +148,7 @@ export default async function ScreenGuidePage({
           <h2 className="text-[16px] font-bold tracking-tight text-neutral-500">Other screen guides</h2>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {others.map((o) => (
-              <Link key={o.slug} href={`/screens/${o.slug}`} className="rounded-xl bg-white p-3 text-[14px] font-semibold text-neutral-800 hover:shadow-md" style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04)" }}>
+              <Link key={o.slug} href={`/screens/${o.slug}`} className="rounded-xl bg-white p-3 text-[14px] font-semibold text-neutral-800 hover:shadow-md max-sm:text-balance" style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04)" }}>
                 {o.seoName} →
               </Link>
             ))}

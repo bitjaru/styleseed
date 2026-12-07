@@ -99,7 +99,7 @@ export default async function ShowcaseDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <Link href="/showcase" className="text-sm font-medium text-neutral-500 hover:text-neutral-950">
+        <Link href="/showcase" className="text-sm font-medium text-neutral-500 hover:text-neutral-950 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
           ← Showcase
         </Link>
 

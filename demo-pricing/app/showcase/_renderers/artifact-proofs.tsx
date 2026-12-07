@@ -26,11 +26,11 @@ export function SignalCarousel(_: ArtifactProps) {
           Inspect PNG manifest ↗
         </a>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {SIGNAL_CAROUSEL_FRAMES.map((frame) => (
           <div
             key={frame.file}
-            className="aspect-[3/4] overflow-hidden shadow-[0_18px_35px_-22px_rgba(0,0,0,0.45)] last:col-span-2 last:mx-auto last:w-[calc(50%-6px)] sm:last:col-span-1 sm:last:mx-0 sm:last:w-auto"
+            className="aspect-[3/4] overflow-hidden shadow-[0_18px_35px_-22px_rgba(0,0,0,0.45)]"
           >
             <Image
               src={`/showcase-artifacts/signal-carousel/${frame.file}`}
@@ -225,7 +225,7 @@ function OrbitGraphic() {
 export function FieldReport(_: ArtifactProps) {
   return (
     <div className="min-h-[680px] bg-[#D7D5CF] p-5 sm:p-8">
-      <div className="mx-auto grid max-w-4xl gap-3 md:grid-cols-2">
+      <div className="mx-auto grid max-w-4xl gap-3 max-sm:grid-cols-1 md:grid-cols-2">
         <article className="aspect-[3/4] bg-[#F5F0E7] p-[8%] text-[#211F1B] shadow-[0_20px_45px_-30px_rgba(0,0,0,0.6)]">
           <div className="flex items-center justify-between border-b border-[#211F1B] pb-3 text-[9px] font-bold uppercase tracking-[0.16em]">
             <span>Field Notes</span><span>04 / 2026</span>
@@ -314,5 +314,5 @@ export function ArtifactThumbnail({ id }: { id: string }) {
   if (id === "field-report") {
     return <div className="h-full bg-[#F5F0E7] p-5 text-[#211F1B]"><div className="flex justify-between border-b border-black pb-2 text-[8px] font-bold uppercase tracking-[0.15em]"><span>Field Notes</span><span>04 / 2026</span></div><div className="mt-5 border-l-4 border-[#E54832] pl-4"><div className="text-[8px] font-bold uppercase tracking-[0.17em] text-[#E54832]">Research brief</div><div className="mt-2 max-w-[9ch] font-serif text-[28px] leading-[0.9] tracking-[-0.05em]">The quiet infrastructure of trust.</div></div></div>;
   }
-  return <div className="relative h-full overflow-hidden bg-[#0B0C0A] text-[#D7FF3F]"><div className="absolute left-4 top-4 z-10 text-[9px] font-black uppercase tracking-[0.2em]">After Dark</div><div className="absolute -bottom-7 -left-5 rotate-[-12deg] text-[150px] font-black leading-none tracking-[-0.16em]">25</div><div className="absolute bottom-4 right-4 text-right text-[9px] font-black uppercase tracking-[0.13em] text-white">12.07<br />Seoul</div></div>;
+  return <div className="relative h-full overflow-hidden bg-[#0B0C0A] text-[#D7FF3F]"><div className="absolute left-4 top-12 z-10 text-[9px] font-black uppercase tracking-[0.2em]">After Dark</div><div className="absolute -bottom-7 -left-5 rotate-[-12deg] text-[150px] font-black leading-none tracking-[-0.16em]">25</div><div className="absolute bottom-4 right-4 text-right text-[9px] font-black uppercase tracking-[0.13em] text-white">12.07<br />Seoul</div></div>;
 }

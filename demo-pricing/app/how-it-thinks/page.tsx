@@ -94,7 +94,7 @@ export default function HowItThinks() {
       {/* hero */}
       <section className="border-b border-neutral-200 bg-gradient-to-b from-white to-neutral-50">
         <div className="mx-auto max-w-3xl px-6 pb-16 pt-14">
-          <Link href="/" className="mb-10 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900">
+          <Link href="/" className="mb-10 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900 max-sm:min-h-11">
             <ArrowLeft size={15} /> StyleSeed
           </Link>
           <div className="text-[12px] font-bold uppercase tracking-[0.18em]" style={{ color: ACCENT }}>
@@ -115,14 +115,16 @@ export default function HowItThinks() {
             for every product.
           </p>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/coherence-mixed-vs-unified.svg"
-          alt="Two consumer-summary cards illustrate one way to coordinate action colors, type, and container shapes. Other role systems can use multiple colors and radii."
-          width={1200}
-          height={680}
-          className="mx-auto mt-2 w-full max-w-3xl px-6 pb-10"
-        />
+        <a href="/coherence-mixed-vs-unified.svg" target="_blank" rel="noopener" className="block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/coherence-mixed-vs-unified.svg"
+            alt="Two consumer-summary cards illustrate one way to coordinate action colors, type, and container shapes. Other role systems can use multiple colors and radii."
+            width={1200}
+            height={680}
+            className="mx-auto mt-2 w-full max-w-3xl px-6 pb-10"
+          />
+        </a>
       </section>
 
       {/* reasoning blocks */}
@@ -260,7 +262,7 @@ export default function HowItThinks() {
         >
           <div className="rounded-xl bg-white p-5" style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.05), 0 6px 18px rgba(0,0,0,0.06)" }}>
             <div className="space-y-2 text-[12px]">
-              <div className="flex items-center gap-2 text-neutral-700"><Check size={14} style={{ color: "#16A34A" }} /> CTA press → <span className="font-semibold">Spring</span> (stiffness 300, damping 18)</div>
+              <div className="flex items-center gap-2 text-neutral-700"><Check size={14} style={{ color: "#16A34A" }} /> <span className="sm:contents">CTA press → <span className="font-semibold">Spring</span> (stiffness 300, damping 18)</span></div>
               <div className="flex items-center gap-2 text-neutral-700"><Check size={14} style={{ color: "#16A34A" }} /> Card entrance → near-zero, content-first</div>
               <div className="flex items-center gap-2 text-neutral-700"><Check size={14} style={{ color: "#16A34A" }} /> Balance → no motion; the number is the point</div>
             </div>

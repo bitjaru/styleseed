@@ -184,7 +184,7 @@ export default function CodexUiDesignPage() {
 
       <header className="border-b border-neutral-950/15">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold max-sm:min-h-11">
             <ArrowLeft size={15} /> StyleSeed
           </Link>
           <Link
@@ -272,7 +272,7 @@ export default function CodexUiDesignPage() {
           </p>
           <pre className="mt-3 whitespace-pre-wrap break-words bg-neutral-950 p-5 text-[13px] leading-relaxed text-neutral-100"><code>$styleseed Help improve this screen. Preserve our existing design choices and show me what needs a decision.</code></pre>
           <p className="mt-3 text-sm leading-relaxed text-neutral-600">
-            You do not need to memorize the individual workflows. Describe the problem; the router selects the first step.
+            You do not need to memorize the individual workflows. Describe the problem; the router selects the first step.{" "}
              <Link href="/faq" className="underline underline-offset-4">Start with common UI problems</Link>.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-4">
@@ -309,7 +309,7 @@ export default function CodexUiDesignPage() {
             </p>
           </div>
 
-          <div className="mt-12 flex flex-wrap gap-3">
+          <div className="mt-12 flex flex-wrap gap-3 max-sm:flex-col">
             <a href="https://github.com/bitjaru/styleseed" className="inline-flex items-center gap-2 bg-neutral-950 px-5 py-3 text-sm font-bold text-white">
               Inspect StyleSeed on GitHub <ArrowRight size={14} />
             </a>

@@ -141,7 +141,7 @@ export default function FaqPage() {
 
       <section className="border-b border-neutral-200 bg-gradient-to-b from-white to-neutral-50">
         <div className="mx-auto max-w-3xl px-6 pb-12 pt-14">
-          <Link href="/" className="mb-10 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900">
+          <Link href="/" className="mb-10 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900 max-sm:min-h-11">
             <ArrowLeft size={15} /> StyleSeed
           </Link>
           <div className="text-[12px] font-bold uppercase tracking-[0.18em] text-neutral-400">FAQ</div>

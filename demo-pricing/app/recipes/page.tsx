@@ -129,15 +129,15 @@ export default function RecipesPage() {
 
       <section className="border-b border-neutral-200 bg-[linear-gradient(135deg,#f7f7fb_0%,#fff_48%,#f4fbfa_100%)]">
         <div className="mx-auto max-w-6xl px-6 py-14 sm:py-20">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-500 hover:text-neutral-950">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-500 hover:text-neutral-950 max-sm:min-h-11">
             <ArrowLeft size={14} /> StyleSeed home
           </Link>
           <p className="mt-12 text-[11px] font-bold uppercase tracking-[0.2em] text-violet-600">
             Brand recipes · morphology layer
           </p>
           <h1 className="mt-3 max-w-5xl text-[clamp(44px,7vw,78px)] font-bold leading-[0.98] tracking-[-0.05em]">
-            One design method.
-            <br />
+            One design method.{" "}
+            <br className="max-sm:hidden" />
             Not one brand-shaped result.
           </h1>
           <p className="mt-6 max-w-3xl text-[18px] leading-relaxed text-neutral-600">
@@ -145,7 +145,7 @@ export default function RecipesPage() {
             collection patterns, density, and motion. The same product job can now take on a
             genuinely different morphology without copying Toss—or any other company.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
+          <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold max-sm:flex-col">
             <a
               href="https://github.com/bitjaru/styleseed/blob/main/engine/BRAND-RECIPES.md"
               className="inline-flex items-center gap-1.5 bg-neutral-950 px-5 py-3 text-white hover:bg-black"
@@ -194,7 +194,7 @@ export default function RecipesPage() {
             >
               <RecipePreview recipe={recipe.id} />
               <div className="px-2 pb-2 pt-5">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-4 max-sm:flex-col max-sm:gap-1">
                   <h3 className="text-lg font-bold tracking-tight">{recipe.label}</h3>
                   <code className="text-[10px] text-neutral-400">{recipe.id}</code>
                 </div>
@@ -216,8 +216,8 @@ export default function RecipesPage() {
               Three separate decisions
             </p>
             <h2 className="mt-2 text-4xl font-bold tracking-[-0.035em]">
-              Grammar is not recipe.
-              <br />
+              Grammar is not recipe.{" "}
+              <br className="max-sm:hidden" />
               Recipe is not skin.
             </h2>
           </div>
@@ -266,7 +266,7 @@ function RecipePreview({ recipe }: { recipe: (typeof RECIPES)[number]["id"] }) {
 
   return (
     <div className="min-h-[280px] bg-white p-4">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between max-sm:gap-3">
         <div>
           <div className={`font-bold tracking-tight ${editorial ? "font-serif text-xl" : "text-sm"}`}>
             {editorial ? "Quarterly operating brief" : publicService ? "Check your application" : "Workspace overview"}

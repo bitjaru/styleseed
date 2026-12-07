@@ -21,7 +21,7 @@ const TEMPERATURES: PaletteTemperature[] = ["neutral", "warm", "cool"];
 
 function Segmented<T extends string>({ value, items, onChange }: { value: T; items: Array<{ value: T; label: string }>; onChange: (value: T) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-1 rounded-xl bg-black/[0.055] p-1 sm:flex">
+    <div className={`grid ${items.length === 3 ? "grid-cols-3" : "grid-cols-2"} gap-1 rounded-xl bg-black/[0.055] p-1 sm:flex`}>
       {items.map((item) => (
         <button
           type="button"
@@ -160,7 +160,7 @@ export function PaletteLab() {
 
               <div className="grid lg:grid-cols-[1fr_0.9fr]">
                 <div className="border-b border-black/12 p-5 sm:p-7 lg:border-b-0 lg:border-r">
-                  <div className="flex items-center justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/38">Generated reference ramps</p><p className="mt-1 text-xs text-black/48">OKLCH lightness steps; components consume semantic roles.</p></div><button type="button" onClick={copyCss} className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 py-2 text-[10px] font-bold"><Clipboard size={12} />{copied ? "Copied" : "Copy CSS"}</button></div>
+                  <div className="flex items-center justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/38">Generated reference ramps</p><p className="mt-1 text-xs text-black/48">OKLCH lightness steps; components consume semantic roles.</p></div><button type="button" onClick={copyCss} className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 py-2 text-[10px] font-bold max-sm:shrink-0 max-sm:whitespace-nowrap"><Clipboard size={12} />{copied ? "Copied" : "Copy CSS"}</button></div>
                   <div className="mt-5 space-y-3">
                     {(["primary", "accent"] as const).map((rampName) => (
                       <div key={rampName}>
@@ -169,7 +169,7 @@ export function PaletteLab() {
                       </div>
                     ))}
                   </div>
-                  <div className="mt-6 grid grid-cols-6 gap-2">
+                  <div className="mt-6 grid grid-cols-6 gap-2 max-sm:grid-cols-3">
                     {["background", "surface", "chrome", "primary", "accent", "focus"].map((role) => <div key={role} className="min-w-0"><div className="h-10 rounded-lg border border-black/10" style={{ background: roles[role] }} /><p className="mt-1 truncate text-center text-[8px] font-bold text-black/35">{role}</p></div>)}
                   </div>
                 </div>

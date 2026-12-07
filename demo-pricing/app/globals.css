@@ -24,3 +24,9 @@ html, body {
 * {
   border-color: var(--border);
 }
+
+/* Korean breaks between words, not inside them; a word wider than its line may still break. */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

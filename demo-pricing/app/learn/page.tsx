@@ -121,7 +121,7 @@ export default function LearnPage() {
 
       <header className="border-b border-neutral-950/15">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-bold max-sm:min-h-11">
             <ArrowLeft size={15} /> StyleSeed
           </Link>
           <Link href="/architecture" className="text-xs font-bold uppercase tracking-[0.14em] text-neutral-500 hover:text-neutral-950">

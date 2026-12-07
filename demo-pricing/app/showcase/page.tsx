@@ -105,7 +105,7 @@ export default function ShowcasePage() {
 
       <section className="border-b border-neutral-200 bg-[radial-gradient(circle_at_top_left,rgba(124,58,237,0.09),transparent_36%),linear-gradient(to_bottom,#fff,#fafafa)]">
         <div className="mx-auto max-w-6xl px-6 pb-14 pt-10">
-          <Link href="/" className="text-sm font-medium text-neutral-500 hover:text-neutral-950">
+          <Link href="/" className="text-sm font-medium text-neutral-500 hover:text-neutral-950 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
             ← StyleSeed home
           </Link>
           <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-end">

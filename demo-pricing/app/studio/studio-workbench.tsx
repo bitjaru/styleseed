@@ -327,7 +327,7 @@ export function StudioWorkbench() {
                     className="min-w-0 bg-[#15181b] p-3"
                   >
                     <div className="font-mono text-[8px] text-white/25">{number}</div>
-                    <div className="mt-4 truncate text-[9px] font-semibold text-white/70">{label}</div>
+                    <div className="mt-4 truncate text-[9px] font-semibold text-white/70 max-sm:whitespace-normal">{label}</div>
                     <div className="mt-1 text-[8px] text-white/25">{duration} · {source}</div>
                   </motion.div>
                 ))}

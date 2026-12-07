@@ -35,7 +35,7 @@ export default function GuidesIndex() {
   return (
     <main className="min-h-screen bg-neutral-50 px-6 py-14 text-neutral-900">
       <div className="mx-auto max-w-5xl">
-        <Link href="/" className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900">
+        <Link href="/" className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900 max-sm:min-h-11">
           <ArrowLeft size={15} /> StyleSeed
         </Link>
 

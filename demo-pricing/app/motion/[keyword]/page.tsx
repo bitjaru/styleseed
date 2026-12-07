@@ -113,7 +113,7 @@ export default async function MotionKeywordPage({
       <div className="mx-auto max-w-3xl">
         <Link
           href="/motion"
-          className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 transition-colors hover:text-neutral-900"
+          className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 transition-colors hover:text-neutral-900 max-sm:min-h-11"
         >
           <ArrowLeft size={15} /> All motion keywords
         </Link>

@@ -57,7 +57,7 @@ export default function StudioPage() {
       <section className="border-b border-white/10">
         <div className="mx-auto max-w-[1480px] px-5 py-8 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-5">
-            <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/55 hover:text-white">
+            <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/55 hover:text-white max-sm:min-h-11">
               <ArrowLeft size={14} /> StyleSeed home
             </Link>
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
@@ -72,8 +72,8 @@ export default function StudioPage() {
                 Creative direction compiler · interaction grammar · media pipeline
               </p>
               <h1 className="mt-4 max-w-5xl text-[clamp(46px,7vw,94px)] font-semibold leading-[0.9] tracking-[-0.06em]">
-                From a vague brief
-                <br />
+                From a vague brief{" "}
+                <br className="max-sm:hidden" />
                 to a working scene.
               </h1>
             </div>

@@ -52,7 +52,7 @@ export function ShowcaseFrame({
 
   return (
     <div className="overflow-hidden rounded-xl border border-gray-200">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 bg-gray-50 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 bg-gray-50 px-3 py-2 max-sm:gap-y-4">
         {proof === "interactive" ? (
           <>
             <Toggle
@@ -115,11 +115,11 @@ function Toggle({
   onPick: (id: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 max-sm:flex-col max-sm:items-start">
       <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
         {label}
       </span>
-      <div className="flex flex-wrap gap-1">
+      <div className="flex flex-wrap gap-1 max-sm:gap-y-2">
         {items.map((item) => (
           <button
             key={item.id}
@@ -127,7 +127,7 @@ function Toggle({
             onClick={() => onPick(item.id)}
             title={item.tooltip}
             className={
-              "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors " +
+              "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-9 " +
               (active === item.id
                 ? "bg-white text-gray-900 shadow-sm"
                 : "text-gray-600 hover:text-gray-900")

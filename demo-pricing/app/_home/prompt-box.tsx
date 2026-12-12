@@ -103,7 +103,7 @@ export function InstallCommand({ tone = "light", agent = "default", onCopied, va
             Install for {target}
           </span>
           <code ref={commandRef} className="mt-1 block whitespace-normal break-words font-mono text-[12px] font-semibold sm:text-[15px]">
-            {command}
+            {command.split(" ").map((argument, index) => <Fragment key={`${index}-${argument}`}>{index > 0 ? " " : ""}<span className="whitespace-nowrap">{argument}</span></Fragment>)}
           </code>
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-2 text-[13px] font-bold group-hover:bg-white/20">
@@ -183,7 +183,7 @@ export function PromptBox({
   return (
     <div>
       <div
-        className={`relative rounded-xl p-4 pr-24 text-left ring-1 ${
+        className={`relative rounded-xl p-4 pr-24 text-left ring-1 max-sm:pr-4 max-sm:pt-14 ${
           dark ? "bg-black/35 ring-white/10" : "bg-neutral-950 ring-black/10"
         }`}
       >

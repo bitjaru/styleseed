@@ -64,7 +64,7 @@ export default function MotionGuidePage() {
         {/* Back link */}
         <Link
           href="/motion"
-          className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 transition-colors hover:text-neutral-900"
+          className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 transition-colors hover:text-neutral-900 max-sm:min-h-11"
         >
           <ArrowLeft size={15} /> Motion Keywords
         </Link>
@@ -271,7 +271,7 @@ function LayerCard({
 
 function Code({ children }: { children: string }) {
   return (
-    <pre className="overflow-x-auto rounded-2xl bg-neutral-900 p-5 text-[13px] leading-relaxed text-neutral-100">
+    <pre className="overflow-x-auto rounded-2xl bg-neutral-900 p-5 text-[13px] leading-relaxed text-neutral-100 max-sm:whitespace-pre-wrap max-sm:wrap-break-word">
       <code>{children}</code>
     </pre>
   );

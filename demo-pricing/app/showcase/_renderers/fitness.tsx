@@ -97,7 +97,7 @@ export function FitnessPage({ skin, seed: seedId }: { skin: string; seed: SeedId
                   <span className="text-[20px] font-bold leading-none" style={{ color: ring.color }}>
                     {ring.value}
                   </span>
-                  <span className="text-[12px]" style={{ color: textTertiary }}>
+                  <span className="text-[12px] max-sm:whitespace-nowrap" style={{ color: textTertiary }}>
                     /{ring.goal} {ring.unit}
                   </span>
                 </div>

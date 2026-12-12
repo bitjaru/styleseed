@@ -63,7 +63,7 @@ export function DemoStage({
             </>
           )}
         </button>
-        <pre className="overflow-x-auto rounded-2xl bg-neutral-900 p-5 text-[13px] leading-relaxed text-neutral-100">
+        <pre className="overflow-x-auto rounded-2xl bg-neutral-900 p-5 text-[13px] leading-relaxed text-neutral-100 max-sm:pt-14">
           <code>{snippet}</code>
         </pre>
       </div>
@@ -71,7 +71,7 @@ export function DemoStage({
       <button
         type="button"
         onClick={() => setTrigger((t) => t + 1)}
-        className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-neutral-500 hover:text-neutral-900"
+        className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-neutral-500 hover:text-neutral-900 max-sm:min-h-11"
       >
         <RefreshCw size={12} /> replay the demo
       </button>

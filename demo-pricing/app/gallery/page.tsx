@@ -19,7 +19,7 @@ export default function GalleryPage() {
     <main className="min-h-screen bg-white text-gray-900">
       <div className="mx-auto max-w-6xl px-6 py-12">
         <header className="mb-12">
-          <Link href="/" className="text-sm text-gray-500 hover:text-gray-900">
+          <Link href="/" className="text-sm text-gray-500 hover:text-gray-900 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
             ← StyleSeed home
           </Link>
           <h1 className="mt-4 text-4xl font-bold tracking-tight">Gallery</h1>
@@ -94,7 +94,7 @@ export default function GalleryPage() {
             Each skin defines colors, radius, shadows, motion via CSS variables. Apply with{" "}
             <code className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs">data-skin="..."</code>.
           </p>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1 md:grid-cols-3 lg:grid-cols-4">
             {reg.skins.map((skin) => (
               <div
                 key={skin.id}

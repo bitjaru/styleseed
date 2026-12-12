@@ -62,7 +62,7 @@ export default function WhyPage() {
       <div className="mx-auto max-w-6xl">
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 transition-colors hover:text-neutral-900"
+          className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 transition-colors hover:text-neutral-900 max-sm:min-h-11"
         >
           <ArrowLeft size={15} /> StyleSeed
         </Link>
@@ -72,8 +72,8 @@ export default function WhyPage() {
             Why StyleSeed
           </div>
           <h1 className="text-[clamp(30px,5vw,44px)] font-bold leading-tight tracking-tight">
-            Why does AI-generated UI
-            <br />
+            Why does AI-generated UI{" "}
+            <br className="max-sm:hidden" />
             all look the <span className="text-violet-600">same</span>?
           </h1>
           <p className="mt-4 text-[16px] leading-relaxed text-neutral-600">

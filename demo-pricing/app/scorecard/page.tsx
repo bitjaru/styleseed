@@ -124,7 +124,7 @@ export default function Scorecard() {
         <div className="mx-auto max-w-3xl px-6 pb-14 pt-14">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-neutral-500 hover:text-neutral-900"
+            className="inline-flex items-center gap-1.5 text-[14px] font-bold text-neutral-500 hover:text-neutral-900 max-sm:min-h-11"
           >
             <ArrowLeft size={15} /> StyleSeed
           </Link>
@@ -154,13 +154,15 @@ export default function Scorecard() {
       <section className="mx-auto max-w-4xl px-6 pt-14">
         <figure>
           <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)]">
-            <Image
-              src="/v26-compare.png"
-              alt="The same landing before and after StyleSeed: before has default indigo, gradient text, a sparkle badge and a placeholder mock; after has one chosen accent, the real product as the focal point, and a numbered flow that reads designed."
-              width={1516}
-              height={1008}
-              className="h-auto w-full"
-            />
+            <a href="/v26-compare.png" target="_blank" rel="noopener" className="block">
+              <Image
+                src="/v26-compare.png"
+                alt="The same landing before and after StyleSeed: before has default indigo, gradient text, a sparkle badge and a placeholder mock; after has one chosen accent, the real product as the focal point, and a numbered flow that reads designed."
+                width={1516}
+                height={1008}
+                className="h-auto w-full"
+              />
+            </a>
           </div>
           <figcaption className="mt-3 text-center text-[13px] text-neutral-500">
             The tells the gate deducts for, annotated on a before/after build — default indigo,

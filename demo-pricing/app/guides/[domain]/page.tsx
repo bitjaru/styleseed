@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Star, X } from "lucide-react";
 import { DOMAINS, DOMAIN_BY_SLUG } from "@/lib/domains";
+import { keepWords } from "@/lib/keep-words";
 
 const BASE = "https://styleseed-demo.vercel.app";
 
@@ -69,7 +70,7 @@ export default async function DomainGuidePage({
     <main className="min-h-screen bg-neutral-50 px-6 py-14 text-neutral-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mx-auto max-w-3xl">
-        <Link href="/guides" className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900">
+        <Link href="/guides" className="mb-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-neutral-500 hover:text-neutral-900 max-sm:min-h-11">
           <ArrowLeft size={15} /> All design guides
         </Link>
 
@@ -77,7 +78,7 @@ export default async function DomainGuidePage({
           <div className="mb-3 text-[12px] font-bold uppercase tracking-[0.18em]" style={{ color: d.accent }}>
             Design guide
           </div>
-          <h1 className="text-[clamp(30px,5vw,42px)] font-bold leading-tight tracking-tight">{d.seoName}</h1>
+          <h1 className="text-[clamp(30px,5vw,42px)] font-bold leading-tight tracking-tight max-sm:text-balance">{d.seoName}</h1>
           <p className="mt-4 text-[17px] leading-relaxed text-neutral-600">{d.dna}</p>
         </header>
 
@@ -154,7 +155,7 @@ export default async function DomainGuidePage({
         {/* CTA */}
         <section className="mt-10 flex flex-col items-start gap-4 rounded-2xl bg-neutral-900 p-7 text-white sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="text-[18px] font-bold">Make your AI design {d.name.toLowerCase()} right</div>
+            <div className="text-[18px] font-bold">Make your AI design {keepWords(d.name.toLowerCase())} right</div>
             <div className="mt-1 text-[14px] text-neutral-400">Open source design engine for Claude Code, Codex & Cursor. MIT.</div>
           </div>
           <a href="https://github.com/bitjaru/styleseed" target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-5 py-3 text-[14px] font-bold text-neutral-900 transition-transform hover:scale-[1.03]">
@@ -167,7 +168,7 @@ export default async function DomainGuidePage({
           <h2 className="text-[16px] font-bold tracking-tight text-neutral-500">Other design guides</h2>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {others.map((o) => (
-              <Link key={o.slug} href={`/guides/${o.slug}`} className="rounded-xl bg-white p-3 text-[14px] font-semibold text-neutral-800 hover:shadow-md" style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04)" }}>
+              <Link key={o.slug} href={`/guides/${o.slug}`} className="rounded-xl bg-white p-3 text-[14px] font-semibold text-neutral-800 hover:shadow-md max-sm:text-balance" style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04)" }}>
                 {o.seoName} →
               </Link>
             ))}

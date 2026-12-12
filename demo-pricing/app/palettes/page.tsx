@@ -67,15 +67,15 @@ export default function PalettesPage() {
 
       <section className="border-b border-black/15">
         <div className="mx-auto max-w-[1280px] px-5 py-10 sm:px-8 sm:py-14">
-          <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-black/55 hover:text-black">
+          <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-black/55 hover:text-black max-sm:min-h-11">
             <ArrowLeft size={14} /> StyleSeed home
           </Link>
           <div className="mt-12 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.19em] text-[#A64005]">Semantic color generator · OKLCH · deterministic contrast</p>
               <h1 className="mt-4 max-w-4xl text-[clamp(46px,7vw,88px)] font-semibold leading-[0.91] tracking-[-0.06em]">
-                Start with one color.
-                <br />Derive the system.
+                Start with one color.{" "}
+                <br className="max-sm:hidden" />Derive the system.
               </h1>
             </div>
             <div>

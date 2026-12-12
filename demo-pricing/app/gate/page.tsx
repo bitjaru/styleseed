@@ -138,7 +138,7 @@ export default function Gate() {
           <div>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-[14px] font-bold text-neutral-500 transition-colors hover:text-neutral-950"
+              className="inline-flex items-center gap-1.5 text-[14px] font-bold text-neutral-500 transition-colors hover:text-neutral-950 max-sm:min-h-11"
             >
               <ArrowLeft size={15} /> StyleSeed
             </Link>
@@ -169,7 +169,7 @@ export default function Gate() {
                 ["0", "failed"],
                 ["2 pt", "judge spread"],
               ].map(([value, label]) => (
-                <div key={label} className="bg-white px-4 py-4 sm:px-5">
+                <div key={label} className="bg-white px-4 py-4 max-sm:flex max-sm:flex-col max-sm:justify-between sm:px-5">
                   <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">
                     {label}
                   </dt>

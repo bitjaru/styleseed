@@ -19,8 +19,8 @@ function Heading({ children }: { children: ReactNode }) {
 
 function ExampleRow({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-4 border-t border-gray-200/60 py-3 first:border-t-0">
-      <div className="w-40 shrink-0 text-xs text-gray-500">{label}</div>
+    <div className="flex flex-wrap items-center gap-4 border-t border-gray-200/60 py-3 first:border-t-0 max-sm:gap-2">
+      <div className="w-40 shrink-0 text-xs text-gray-500 max-sm:w-full">{label}</div>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">{children}</div>
     </div>
   );
@@ -77,18 +77,18 @@ export function ContractSection({ contract, skins }: { contract: ComponentContra
       {contract.variants.length > 0 && (
         <div className="mt-8">
           <Heading>Variants</Heading>
-          <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-            <thead><tr className="border-b border-gray-200 text-xs text-gray-500"><th className="py-2 pr-4 font-medium">Code</th><th className="py-2 pr-4 font-medium">Designer name</th><th className="py-2 font-medium">Use when</th></tr></thead>
-            <tbody>{contract.variants.map((v) => <tr key={v.code ?? v.designer} className="border-b border-gray-100 align-top"><td className="py-2 pr-4 font-mono text-xs">{v.code}</td><td className="py-2 pr-4">{v.designer}</td><td className="py-2 text-gray-700"><Rich text={v.use} /></td></tr>)}</tbody>
+          <div className="overflow-x-auto"><table className="w-full text-left text-sm max-sm:block">
+            <thead className="max-sm:block"><tr className="border-b border-gray-200 text-xs text-gray-500 max-sm:flex"><th className="py-2 pr-4 font-medium">Code</th><th className="py-2 pr-4 font-medium">Designer name</th><th className="py-2 font-medium">Use when</th></tr></thead>
+            <tbody className="max-sm:block">{contract.variants.map((v) => <tr key={v.code ?? v.designer} className="border-b border-gray-100 align-top max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:py-2"><td className="py-2 pr-4 font-mono text-xs max-sm:py-0">{v.code}</td><td className="py-2 pr-4 max-sm:py-0">{v.designer}</td><td className="py-2 text-gray-700 max-sm:basis-full max-sm:pb-0 max-sm:pt-1"><Rich text={v.use} /></td></tr>)}</tbody>
           </table></div>
         </div>
       )}
 
       <div className="mt-8">
         <Heading>States</Heading>
-        <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-          <thead><tr className="border-b border-gray-200 text-xs text-gray-500"><th className="py-2 pr-4 font-medium">State</th><th className="py-2 pr-4 font-medium">Looks</th><th className="py-2 font-medium">Note</th></tr></thead>
-          <tbody>{contract.states.map((s) => <tr key={s.state} className="border-b border-gray-100 align-top"><td className="py-2 pr-4 font-medium">{s.state}</td><td className="py-2 pr-4 text-gray-700"><Rich text={s.looks} /></td><td className="py-2 text-gray-700"><Rich text={s.note} /></td></tr>)}</tbody>
+        <div className="overflow-x-auto"><table className="w-full text-left text-sm max-sm:block">
+          <thead className="max-sm:block"><tr className="border-b border-gray-200 text-xs text-gray-500 max-sm:flex"><th className="py-2 pr-4 font-medium">State</th><th className="py-2 pr-4 font-medium">Looks</th><th className="py-2 font-medium">Note</th></tr></thead>
+          <tbody className="max-sm:block">{contract.states.map((s) => <tr key={s.state} className="border-b border-gray-100 align-top max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:py-2"><td className="py-2 pr-4 font-medium max-sm:py-0">{s.state}</td><td className="py-2 pr-4 text-gray-700 max-sm:py-0"><Rich text={s.looks} /></td><td className="py-2 text-gray-700 max-sm:py-0"><Rich text={s.note} /></td></tr>)}</tbody>
         </table></div>
       </div>
 

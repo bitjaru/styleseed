@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShareExample, SpacingDemo, ProofPrompt, ProofInstall } from "./spacing-demo";
 import proof from "@/content/spacing-proof.json";
+import { keepWords } from "@/lib/keep-words";
 const BASE = "https://styleseed-demo.vercel.app";
 const title = "Why is my AI-generated UI spacing wrong?";
 const description = "Check grouping, computed CSS, and nested spacing tokens before adding more padding. Try a real 64px to 12px CSS regression example for Claude Code and Codex.";
@@ -20,7 +21,7 @@ export default function SpacingGuide() {
       <Link href="/faq" className="inline-flex min-h-11 items-center text-sm font-semibold text-teal-800 underline underline-offset-4">StyleSeed / UI problems</Link>
       <header className="mt-8">
         <p className="text-xs font-semibold uppercase tracking-widest text-neutral-600">UI spacing guide · September 30, 2026</p>
-        <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{title}</h1>
+        <h1 className="mt-4 text-4xl font-bold leading-tight tracking-tight max-sm:text-balance sm:text-5xl">{keepWords(title)}</h1>
         <p className="mt-5 text-lg leading-relaxed text-neutral-700">Start with grouping and the CSS value that actually reaches the element. More padding can hide a broken token or an inherited gap. It can also push mobile controls out of view.</p>
         <p lang="ko" className="mt-4 text-base leading-relaxed text-neutral-600">AI가 만든 화면의 간격이 어색하다면, 같은 그룹과 다른 그룹의 간격을 나누고 실제 적용된 CSS 값을 확인하세요. 부모의 간격이 자식 화면에 넘어오는지도 살펴봅니다.</p>
       </header>

@@ -21,7 +21,7 @@ export function PromptCard({ prompt, maps }: { prompt: string; maps?: string }) 
   }
   return (
     <div
-      className="flex items-start gap-3 rounded-2xl bg-white p-4"
+      className="flex items-start gap-3 rounded-2xl bg-white p-4 max-sm:flex-col"
       style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.06)" }}
     >
       <div className="flex-1">

@@ -39,7 +39,7 @@ export default function MotionLibraryPage() {
 
         {/* which motion when — a light rule, not a mandate */}
         <section className="mb-14">
-          <div className="mb-1 flex items-baseline gap-3">
+          <div className="mb-1 flex items-baseline gap-3 max-sm:flex-col max-sm:gap-1">
             <h2 className="text-[20px] font-bold tracking-tight">Which motion when</h2>
             <span className="text-[13px] text-neutral-500">a starting point, not a mandate</span>
           </div>
@@ -49,21 +49,21 @@ export default function MotionLibraryPage() {
             payload</strong> — don&rsquo;t bounce a balance, price, or search result into view.
           </p>
           <div className="overflow-hidden rounded-2xl bg-white" style={{ boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.06)" }}>
-            <table className="w-full text-left text-[13px]">
-              <thead>
-                <tr className="border-b border-neutral-100 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+            <table className="w-full text-left text-[13px] max-sm:block">
+              <thead className="max-sm:block">
+                <tr className="border-b border-neutral-100 text-[11px] font-bold uppercase tracking-wider text-neutral-400 max-sm:flex">
                   <th className="px-4 py-3 font-bold">Use case</th>
                   <th className="px-4 py-3 font-bold">Reach for</th>
                   <th className="hidden px-4 py-3 font-bold sm:table-cell">Why</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="max-sm:block">
                 {MOTION_BY_USECASE.map((u) => (
-                  <tr key={u.useCase} className="border-b border-neutral-50 last:border-0">
-                    <td className="px-4 py-2.5 font-semibold text-neutral-800">{u.useCase}</td>
-                    <td className="px-4 py-2.5">
+                  <tr key={u.useCase} className="border-b border-neutral-50 last:border-0 max-sm:block max-sm:py-2.5">
+                    <td className="px-4 py-2.5 font-semibold text-neutral-800 max-sm:block max-sm:py-0">{u.useCase}</td>
+                    <td className="px-4 py-2.5 max-sm:block max-sm:pb-0 max-sm:pt-2">
                       <code
-                        className="rounded-md px-2 py-1 text-[12px] font-bold"
+                        className="rounded-md px-2 py-1 text-[12px] font-bold max-sm:inline-block max-sm:whitespace-nowrap"
                         style={
                           u.recommend === "none"
                             ? { background: "#F1F5F9", color: "#64748B" }
@@ -147,7 +147,7 @@ function KeywordCard({ entry }: { entry: MotionKeyword }) {
       {/* meta */}
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-center justify-between">
-          <Link href={`/motion/${entry.key}`} className="text-[15px] font-bold hover:underline">
+          <Link href={`/motion/${entry.key}`} className="text-[15px] font-bold hover:underline max-sm:inline-flex max-sm:min-h-11 max-sm:items-center">
             {entry.label}
           </Link>
           <button

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import palette from "@/content/site-docs-palette.json";
@@ -192,8 +192,20 @@ export default function EvaluatePage() {
               </span>
               <span className="shrink-0 whitespace-nowrap font-mono text-xs text-white/50">~3 min</span>
             </div>
-            <pre className="w-max min-w-full whitespace-pre font-mono text-[13px] leading-7 sm:text-sm">
-              <code>{INSTALL.map((line) => `$ ${line}`).join("\n")}</code>
+            <pre className="w-max min-w-full whitespace-pre font-mono text-[13px] leading-7 max-sm:w-auto max-sm:whitespace-pre-wrap max-sm:wrap-break-word max-sm:pl-[2ch] max-sm:[text-indent:-2ch_each-line] sm:text-sm">
+              <code>
+                {INSTALL.map((line, i) => (
+                  <Fragment key={line}>
+                    {i > 0 ? "\n" : ""}{"$ "}
+                    {line.split(" ").map((token, j) => (
+                      <Fragment key={j}>
+                        {j > 0 ? " " : ""}
+                        {token.startsWith("https://") ? token : <span className="max-sm:whitespace-nowrap">{token}</span>}
+                      </Fragment>
+                    ))}
+                  </Fragment>
+                ))}
+              </code>
             </pre>
           </div>
         </div>

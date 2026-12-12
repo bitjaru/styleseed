@@ -78,7 +78,7 @@ export function MarketingPage({ skin, seed: seedId }: { skin: string; seed: Seed
             </div>
             <span className="text-[14px] font-bold tracking-tight">StyleSeed</span>
           </div>
-          <nav className="flex items-center gap-5 text-[13px]" style={{ color: textSecondary }}>
+          <nav className="flex items-center gap-5 text-[13px] max-sm:hidden" style={{ color: textSecondary }}>
             <span>Engine</span>
             <span>Skins</span>
             <span>Docs</span>
@@ -90,7 +90,7 @@ export function MarketingPage({ skin, seed: seedId }: { skin: string; seed: Seed
             type="button"
             {...m.hover}
             {...m.press}
-            className="px-3 py-1.5 text-[12px] font-semibold"
+            className="px-3 py-1.5 text-[12px] font-semibold max-sm:hidden"
             style={{ color: textSecondary }}
           >
             Star on GitHub
@@ -130,7 +130,7 @@ export function MarketingPage({ skin, seed: seedId }: { skin: string; seed: Seed
         </motion.div>
         <motion.h1
           {...delayed(m.entrance, 0.05)}
-          className="mx-auto mt-6 max-w-2xl text-[52px] font-bold leading-[1.05] tracking-tight"
+          className="mx-auto mt-6 max-w-2xl text-[52px] font-bold leading-[1.05] tracking-tight max-sm:text-[40px] max-sm:text-balance"
         >
           Design that scales without you redrawing it.
         </motion.h1>
@@ -144,13 +144,13 @@ export function MarketingPage({ skin, seed: seedId }: { skin: string; seed: Seed
         </motion.p>
         <motion.div
           {...delayed(m.entrance, 0.18)}
-          className="mt-8 flex items-center justify-center gap-3"
+          className="mt-8 flex items-center justify-center gap-3 max-sm:flex-wrap"
         >
           <motion.button
             type="button"
             {...m.hover}
             {...m.press}
-            className="flex items-center gap-1.5 px-5 py-3 text-[14px] font-bold"
+            className="flex items-center gap-1.5 px-5 py-3 text-[14px] font-bold max-sm:whitespace-nowrap"
             style={{
               background: brand,
               color: brandFg,
@@ -164,7 +164,7 @@ export function MarketingPage({ skin, seed: seedId }: { skin: string; seed: Seed
             type="button"
             {...m.hover}
             {...m.press}
-            className="px-5 py-3 text-[14px] font-bold"
+            className="px-5 py-3 text-[14px] font-bold max-sm:whitespace-nowrap"
             style={{
               border: `1px solid ${border}`,
               borderRadius: 12,

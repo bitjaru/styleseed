@@ -245,7 +245,7 @@ export function NotesPage({ skin, seed: seedId }: { skin: string; seed: SeedId }
 
         <article className="px-4 py-8 sm:px-6 md:px-12 md:py-10">
           {/* Title */}
-          <motion.div {...m.entrance} className="flex items-baseline gap-3">
+          <motion.div {...m.entrance} className="flex items-baseline gap-3 max-sm:flex-col max-sm:gap-2">
             <span className="text-[42px] leading-none">{current.emoji}</span>
             <h1 className="text-[34px] font-bold leading-tight tracking-tight">
               {current.title}

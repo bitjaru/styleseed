@@ -15,7 +15,7 @@ export default function InteractionsPage() {
         <header className="mb-12">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900"
+            className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900 max-sm:min-h-11"
           >
             <ArrowLeft size={14} />
             StyleSeed home

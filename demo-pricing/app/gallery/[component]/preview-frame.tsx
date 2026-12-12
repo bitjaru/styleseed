@@ -31,7 +31,7 @@ export function PreviewFrame({ preview, skins }: Props) {
             key={s.id}
             onClick={() => onSelect(s.id)}
             className={
-              "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors " +
+              "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-sm:min-h-11 " +
               (active === s.id
                 ? "bg-white shadow-sm text-gray-900"
                 : "text-gray-600 hover:text-gray-900")

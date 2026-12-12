@@ -113,7 +113,7 @@ export default function ArchitecturePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-neutral-600 hover:text-neutral-950">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-neutral-600 hover:text-neutral-950 max-sm:min-h-11">
           <ArrowLeft size={14} /> Home
         </Link>
         <div className="mt-12 max-w-3xl">
@@ -149,8 +149,10 @@ export default function ArchitecturePage() {
             <Link href="/studio" className="inline-flex min-h-11 items-center gap-2 hover:underline">Open Studio workbench <ArrowRight size={14} /></Link>
             <Link href="/palettes" className="inline-flex min-h-11 items-center gap-2 hover:underline">Browse {versionInfo.palettes} palettes <ArrowRight size={14} /></Link>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/styleseed-architecture.svg" alt="StyleSeed architecture: direction, grammar, palette, interaction and media plans feed the context compiler and evidence gates" className="mt-8 w-full rounded-3xl border border-neutral-200 bg-white" />
+          <a href="/styleseed-architecture.svg" target="_blank" rel="noopener" className="block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/styleseed-architecture.svg" alt="StyleSeed architecture: direction, grammar, palette, interaction and media plans feed the context compiler and evidence gates" className="mt-8 w-full rounded-3xl border border-neutral-200 bg-white" />
+          </a>
         </section>
 
         <section className="mt-16 grid gap-4 md:grid-cols-2">

@@ -21,8 +21,12 @@ html, body {
   font-family: var(--font-display);
 }
 
-* {
-  border-color: var(--border);
+/* In the base layer, so a border-colour utility (border-gray-200, border-[#E54832], ...) takes the colour it names.
+   Unlayered, this rule beat every utility, and outside a skin, where --border is unset, it drew the text colour. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 /* Korean breaks between words, not inside them; a word wider than its line may still break. */

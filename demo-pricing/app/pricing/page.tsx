@@ -1,9 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { Check, Sparkles } from "lucide-react";
 import { SKINS, TIERS, type Skin, type Tier } from "./pricing-data";
+
+// The Toss skin defines neither --gradient-brand nor --brand-foreground, so the selected pill, the yearly switch,
+// the "Most popular" badge and the Pro button had no fill. On Toss they take its own brand tokens; Raycast and Arc
+// are left as they are.
+const TOSS_BRAND = {
+  "--gradient-brand": "var(--brand)",
+  "--brand-foreground": "var(--primary-foreground)",
+} as CSSProperties;
 
 export default function Page() {
   const [skin, setSkin] = useState<Skin>("toss");
@@ -16,6 +24,7 @@ export default function Page() {
       style={{
         background: "var(--background)",
         color: "var(--foreground)",
+        ...(skin === "toss" ? TOSS_BRAND : null),
       }}
     >
       <div className="mx-auto max-w-6xl px-6 py-16 sm:py-24">

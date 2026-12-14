@@ -16,13 +16,16 @@
 // - Controls are the counted ones of the visible-control-box block of observe-design.mjs. The block is cut out of
 //   that function's text, not copied. It caches rectangles, so it is used once, to find the boxes; every size is read
 //   from the box element itself.
+// - A height is the layout height (offsetHeight): the rectangle of a button under `zoom` or `transform: scale` is not
+//   the height its CSS gives it, and moves by another amount than the variable.
 // - A corner is the box's raw computed border-top-left-radius. The block's own radius returns 999 when a corner is
 //   half the height, so a fixed 16px corner on a 32px button would change when only the height does.
 // - The test values are far from what is drawn, or a change could not be seen: a height of 60px, above the 44px touch
 //   floor, so a control that keeps `max(44px, …)` still moves; a corner of 3px.
 //
 // Known limits: an outline that a ::before or a covering child draws has its corner read from the box itself; a
-// control that another one stretches moves with it and reads as following.
+// control that another one stretches moves with it and reads as following; controls in a column of a fixed height (a
+// flex column of 100vh) shrink to fit it when the test height no longer does, and read as not following.
 import { observeDesign } from '../../ss-reference/scripts/observe-design.mjs';
 import { SYSTEM_FILE_MARKER } from '../../ss-resolve/scripts/system-css.mjs';
 
@@ -42,7 +45,7 @@ async function sizesProbe({ maxElements = 5000, marker = 'MARKER' } = {}) {
   const r1 = n => Math.round(n * 10) / 10;
   const pxOf = text => (/^-?\d+(?:\.\d+)?px$/.test(text) ? Math.round(parseFloat(text) * 100) / 100 : null);
   const variable = (el, name) => pxOf(getComputedStyle(el).getPropertyValue(name).trim());
-  const heightOf = el => el.getBoundingClientRect().height;
+  const heightOf = el => r1(el.offsetHeight ?? el.getBoundingClientRect().height);
   const cornerOf = el => pxOf(getComputedStyle(el).borderTopLeftRadius.split(' ')[0]);
   const frames = () => new Promise(done => { setTimeout(done, 1000); requestAnimationFrame(() => requestAnimationFrame(done)); });
 
@@ -75,7 +78,7 @@ async function sizesProbe({ maxElements = 5000, marker = 'MARKER' } = {}) {
     if (!control || !control.counts || boxes.has(control.box)) continue;
     boxes.add(control.box);
     const b = control.box.getBoundingClientRect();
-    controls.push({ el: control.box, control: control.control, variable: variable(control.box, HEIGHT), height: [r1(b.height)], corner: [cornerOf(control.box)], box: [b.left + window.scrollX, b.top + window.scrollY, b.width, b.height].map(Math.round) });
+    controls.push({ el: control.box, control: control.control, variable: variable(control.box, HEIGHT), height: [heightOf(control.box)], corner: [cornerOf(control.box)], box: [b.left + window.scrollX, b.top + window.scrollY, b.width, b.height].map(Math.round) });
   }
   const surfaces = shown.filter(el => !boxes.has(el)).map(el => ({ el, before: cornerOf(el) }));
 
@@ -100,7 +103,7 @@ async function sizesProbe({ maxElements = 5000, marker = 'MARKER' } = {}) {
     await settle();
   };
   const at = { marker: getComputedStyle(root).getPropertyValue(marker).trim() !== '', height: variable(root, HEIGHT), controlRadius: variable(root, CONTROL), fieldRadius: variable(root, FIELD) };
-  await step(HEIGHT, test.height, () => { for (const entry of controls) entry.height.push(r1(heightOf(entry.el))); });
+  await step(HEIGHT, test.height, () => { for (const entry of controls) entry.height.push(heightOf(entry.el)); });
   await step(CONTROL, test.controlRadius, () => { for (const entry of controls) if (entry.control === 'button') entry.corner.push(cornerOf(entry.el)); });
   await step(FIELD, test.fieldRadius, () => { for (const entry of controls) if (entry.control === 'field') entry.corner.push(cornerOf(entry.el)); });
   let cards = 0;

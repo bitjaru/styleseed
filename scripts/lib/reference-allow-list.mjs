@@ -57,7 +57,7 @@ recordVersion screen access hosted self-hosted httpStatus overlayShare design fi
 anatomy fieldGaps panelGaps cells textLines panels texts trail under ring plain helper border tone border-shadow border-tone shadow-tone border-shadow-tone head square rounded valueKind single set console service radius label padRatio textWeight shape iconSize iconGap textMatchesField style borderWidth fieldGap separation panelNotSmaller bodyRowHeight cellPadX headerHeavier nav sideWidth topBarHeight lineRatio pageTitle sectionTitle grid4Share onGrid4 steps sizeCount stepCount valueCount heightCount buttonPad fieldPad labelGap panelInset panelGap cellPad
 touch use complete flag buckets tableRowHeights listItemHeights headingSizes primariesPerSection transitionDurations
 styleseed system-inventory axes counted total reported shared majority byKind controlBoxVersion boxes with a visible
-loaded differs found corner cards none what notFollowing follows
+loaded differs reset look found corner cards none what notFollowing follows
 `.split(/\s+/u).filter(Boolean));
 
 const COLOUR = /(?:rgba?|hsla?|lab|lch|oklab|oklch|color)\([\d\s.,%/-]*\)|#[0-9a-f]{3,8}\b/giu;

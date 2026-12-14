@@ -1,10 +1,11 @@
 // Decide from the numbers of the sizes probe (observe-sizes.mjs) whether a screen uses the sizes the project draws.
 // Pure: no I/O, no browser, no clock. A result is a measurement, not a design judgment, and nothing is scored.
 //
-// `drift-report.mjs --sizes --gate` fails for three things only: the project's `.styleseed/system.css` is not loaded,
-// a recorded value is not the one on <html>, or at a measured viewport no counted button (or no counted field)
-// follows a size it should. One control of a fixed size can be right, so anything in between is listed and passes.
-import { SYSTEM_CSS_PATH, SYSTEM_FILE_MARKER } from '../../ss-resolve/scripts/system-css.mjs';
+// `drift-report.mjs --sizes --gate` fails for four things only: the project's `.styleseed/system.css` is not loaded,
+// it does not hold what the ledger records, a recorded value is not the one on <html>, or at a measured viewport no
+// counted button (or no counted field) follows a size it should. One control of a fixed size can be right, so anything
+// in between is listed and passes. So is a size of the look that another rule of the project sets on <html>.
+import { SYSTEM_CSS_PATH, SYSTEM_FILE_MARKER, systemCssDraws } from '../../ss-resolve/scripts/system-css.mjs';
 
 // The touch floor of CRAFT-control-heights: a control written `max(44px, var(--ss-control-height))`, or one with a
 // 44px minimum, is 44px tall while the variable is smaller.
@@ -14,14 +15,22 @@ const AT_ROOT = Object.freeze({ '--ss-control-height': 'height', '--ss-control-r
 
 /**
  * The project's file on disk: whether it is there, whether it carries the marker the probe looks for (a file from
- * before the marker does not), and what it records.
+ * before the marker does not), what it records, the look's height and button corner, and where it differs from the
+ * ledger: one entry per variable whose recorded value or id is not the ledger's (null: that side records none).
  * @param {string | null} text
- * @returns {{exists: boolean, marker: boolean, recorded: {id: string, variable: string, value: number}[]}}
+ * @param {object[]} decisions the normalized ledger, `.styleseed/decisions.json`
+ * @returns {{exists: boolean, marker: boolean, recorded: {id: string, variable: string, value: number}[],
+ *   look: Record<string, number>, stale: {variable: string, ledger: object | null, file: object | null}[]}}
  */
-export function readSystemFile(text) {
-  if (typeof text !== 'string') return { exists: false, marker: false, recorded: [] };
+export function readSystemFile(text, decisions = []) {
+  if (typeof text !== 'string') return { exists: false, marker: false, recorded: [], look: {}, stale: [] };
   const recorded = [...text.matchAll(/^[ \t]*(--ss-[a-z-]+): (\d+)px; \/\* (D-\d+) \*\/\r?$/gmu)].filter(match => Object.hasOwn(AT_ROOT, match[1])).map(match => ({ id: match[3], variable: match[1], value: Number(match[2]) }));
-  return { exists: true, marker: text.includes(`${SYSTEM_FILE_MARKER}:`), recorded };
+  const marker = text.includes(`${SYSTEM_FILE_MARKER}:`);
+  const look = Object.fromEntries([...text.matchAll(/^[ \t]*(--ss-[a-z-]+): (\d+(?:\.\d+)?)px;\r?$/gmu)].filter(match => Object.hasOwn(AT_ROOT, match[1])).map(match => [match[1], Number(match[2])]));
+  const ledger = systemCssDraws(decisions).drawn.map(({ variable, value, entry }) => ({ id: entry.id, variable, value }));
+  const stale = !marker ? [] : Object.keys(AT_ROOT).map(variable => ({ variable, ledger: ledger.find(entry => entry.variable === variable) ?? null, file: recorded.find(entry => entry.variable === variable) ?? null }))
+    .filter(entry => entry.ledger?.value !== entry.file?.value || entry.ledger?.id !== entry.file?.id);
+  return { exists: true, marker, recorded, look, stale };
 }
 
 /**
@@ -60,13 +69,17 @@ export function sizesReport(screens, file) {
       const buttons = count('button'), fields = count('field');
       const loaded = sizes.root.marker;
       const differs = loaded ? file.recorded.filter(entry => sizes.root[AT_ROOT[entry.variable]] !== entry.value).map(entry => ({ ...entry, found: sizes.root[AT_ROOT[entry.variable]] })) : [];
+      // A size the ledger does not record is the look's. Another value on <html> can be right (a copied recipes.css) and
+      // the page cannot say where it comes from, so it is listed and passes.
+      const reset = !loaded ? [] : Object.entries(AT_ROOT).filter(([variable, key]) => !file.recorded.some(entry => entry.variable === variable) && sizes.root[key] !== (file.look[variable] ?? null))
+        .map(([variable, key]) => ({ variable, look: file.look[variable] ?? null, found: sizes.root[key] }));
       const none = [];
       if (buttons.counted && !buttons.height) none.push({ control: 'button', what: 'height', counted: buttons.counted });
       if (buttons.counted && !buttons.corner) none.push({ control: 'button', what: 'corner', counted: buttons.counted });
       if (fields.counted && !fields.height) none.push({ control: 'field', what: 'height', counted: fields.counted });
       if (fields.counted && fieldCorner && !fields.corner) none.push({ control: 'field', what: 'corner', counted: fields.counted });
       return {
-        viewport: sizes.viewport.width, loaded, differs, buttons, fields, cards: sizes.cards, none,
+        viewport: sizes.viewport.width, loaded, differs, reset, buttons, fields, cards: sizes.cards, none,
         notFollowing: controls.filter(entry => !entry.follows.height || !entry.follows.corner).map(({ control, height, corner, box, follows }) => ({ control, height: height[0], corner: corner[0], follows, box })),
         ...(sizes.truncated ? { truncated: true } : {}),
       };
@@ -80,8 +93,12 @@ export function sizesReport(screens, file) {
 const VARIABLE = { button: { height: '--ss-control-height', corner: '--ss-control-radius' }, field: { height: '--ss-control-height', corner: FIELD_RADIUS } };
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const px = value => (value === null ? 'not a px value' : `${value}px`);
+const RESOLVE = 'resolve again (ss-resolve/scripts/resolve-context.mjs)';
+const recordedAs = entry => (entry ? `${entry.value}px (${entry.id})` : 'not set');
+// What fails for the project and not for one screen: the file was not written from the ledger as it is now.
+const staleLine = file => (file.stale.length ? `${SYSTEM_CSS_PATH} is not what the ledger records: ${file.stale.map(({ variable, ledger, file: held }) => `${variable} is ${recordedAs(ledger)} in .styleseed/decisions.json, ${recordedAs(held)} in the file`).join(', ')}; ${RESOLVE}` : null);
 const importLine = file => (file.marker ? 'import it once in the global stylesheet, outside every @layer'
-  : file.exists ? `the file in the project is from before this check: resolve again (ss-resolve/scripts/resolve-context.mjs), and import it once in the global stylesheet, outside every @layer`
+  : file.exists ? `the file in the project is from before this check: ${RESOLVE}, and import it once in the global stylesheet, outside every @layer`
     : `the project has no such file: resolve (ss-resolve/scripts/resolve-context.mjs), and import it once in the global stylesheet, outside every @layer`);
 
 // What fails on one viewport of one screen, in words; [] when it passes.
@@ -92,28 +109,51 @@ function failures(view, file) {
     ...view.none.map(entry => `${entry.counted === 1 ? `the one counted ${entry.control} does not follow` : `none of ${entry.counted} ${entry.control}s follows`} the ${entry.what} (${VARIABLE[entry.control][entry.what]})`),
   ];
 }
-// One entry per distinct failure of a screen, with the viewports it fails at.
-function screenFailures(screen, file) {
+// One entry per distinct line of a screen, with the viewports it holds at.
+const atViewports = (screens, textOf) => screens.flatMap(screen => {
   const found = new Map();
-  for (const view of screen.viewports) for (const text of failures(view, file)) found.set(text, [...(found.get(text) ?? []), view.viewport]);
-  return [...found].map(([text, at]) => `${screen.label} ${at.map(width => `@${width}`).join(' and ')}: ${text}`);
-}
+  for (const view of screen.viewports) for (const text of textOf(view)) found.set(text, [...(found.get(text) ?? []), view.viewport]);
+  return [...found].map(([text, at]) => `${screen.label} ${at.map(width => `@${width}`).join(' and ')}${text}`);
+});
+const screenFailures = (screen, file) => atViewports([screen], view => failures(view, file).map(text => `: ${text}`));
 
-export function sizesVerdict({ screens, file }) {
+// The sizes of the look that <html> has at another value, each with the screens and viewports it was found at.
+const resets = screens => {
+  const found = new Map();
+  for (const screen of screens) for (const view of screen.viewports) for (const { variable, look, found: value } of view.reset) {
+    const text = `${variable} is ${px(value)} on <html>, and the look ${look === null ? 'sets none' : `has ${look}px`}`;
+    found.set(text, [...(found.get(text) ?? []), `${screen.label} @${view.viewport}`]);
+  }
+  return [...found].map(([text, at]) => `${text} (${at.join(', ')})`);
+};
+const capped = screens => atViewports(screens, view => (view.truncated ? [''] : []));
+
+export function sizesVerdict(report) {
+  const { screens, file } = report;
+  const reset = resets(screens), cut = capped(screens);
+  return [
+    ...(file.stale.length ? [`${staleLine(file)}.`] : []),
+    screensVerdict(report),
+    ...(reset.length ? [`Not gated: ${reset.join('; ')}. A rule of the project sets it, one of its own or its recipes.css, or the page was built before the last resolve.`] : []),
+    ...(cut.length ? [`Not all of ${cut.join(', ')} was read: the page has more elements than the probe reads (--max-elements).`] : []),
+  ].join(' ');
+}
+function screensVerdict({ screens, file }) {
   const failed = screens.filter(screen => screenFailures(screen, file).length);
   const k = plural(screens.length, 'screen');
-  if (failed.length) return `${failed.length} of ${k} ${failed.length === 1 ? 'does' : 'do'} not use the sizes this project draws: ${failed.map(screen => screen.label).join(', ')}.`;
+  const sizes = file.stale.length ? 'the sizes of that file' : 'the sizes this project draws';
+  if (failed.length) return `${failed.length} of ${k} ${failed.length === 1 ? 'does' : 'do'} not use ${sizes}: ${failed.map(screen => screen.label).join(', ')}.`;
   const empty = screens.filter(screen => screen.viewports.every(view => !view.buttons.counted && !view.fields.counted)).map(screen => screen.label);
   const listed = screens.reduce((sum, screen) => sum + Math.max(...screen.viewports.map(view => view.notFollowing.length), 0), 0);
   const nothing = empty.length ? ` No button or field was counted on ${empty.join(', ')}.` : '';
   if (empty.length === screens.length) return `The project's sizes are loaded on ${k}.${nothing}`;
-  return `${screens.length - empty.length === 1 ? 'The screen uses' : `${screens.length - empty.length} screens use`} the sizes this project draws; ${listed ? `${plural(listed, 'control')} ${listed === 1 ? 'does' : 'do'} not follow a size (listed, not gated)` : 'every counted control follows them'}.${nothing}`;
+  return `${screens.length - empty.length === 1 ? 'The screen uses' : `${screens.length - empty.length} screens use`} ${sizes}; ${listed ? `${plural(listed, 'control')} ${listed === 1 ? 'does' : 'do'} not follow a size (listed, not gated)` : 'every counted control follows them'}.${nothing}`;
 }
 
 // --gate: one line naming each failure, its screen, and its viewports, or null. State variants count like screens at rest.
 export function sizesGateFailure(report) {
   if (!report) return null;
-  const lines = report.screens.flatMap(screen => screenFailures(screen, report.file));
+  const lines = [staleLine(report.file), ...report.screens.flatMap(screen => screenFailures(screen, report.file))].filter(Boolean);
   return lines.length ? `sizes gate: FAIL — ${lines.join('; ')}` : null;
 }
 
@@ -122,7 +162,7 @@ export function renderSizesMarkdown(report, meta = {}) {
   const { screens, file } = report;
   const lines = [];
   lines.push(`# Sizes — ${plural(screens.length, 'screen')}${meta.observedAt ? `, ${meta.observedAt}` : ''}`, '');
-  lines.push(`Measured by \`drift-report.mjs --sizes\`${meta.browser ? ` with ${meta.browser}` : ''} at 1440×900 and 390×844, after every other probe of the same page loads. Each size variable of \`${SYSTEM_CSS_PATH}\` is changed alone, and a control follows it when it changes with it. This says whether a screen uses the sizes of the project, not whether they are right. Boxes are \`[x, y, w, h]\` in document pixels.`, '');
+  lines.push(`Measured by \`drift-report.mjs --sizes\`${meta.browser ? ` with ${meta.browser}` : ''} at 1440×900 and 390×844, after every other probe of the same page loads. Each size variable of \`${SYSTEM_CSS_PATH}\` is changed alone, and a control follows it when it changes with it. Buttons and fields are counted; a link is counted as a button only when its class names it one (\`btn\`, \`button\`, or \`cta\`). Heights are read before \`zoom\` and \`transform\`. This says whether a screen uses the sizes of the project, not whether they are right. Boxes are \`[x, y, w, h]\` in document pixels.`, '');
   lines.push(`**Verdict:** ${report.verdict}`, '');
   lines.push(`The file records ${file.recorded.length ? file.recorded.map(entry => `\`${entry.variable}\` ${entry.value}px (${entry.id})`).join(', ') : 'no value; it draws the sizes of the look'}.`, '');
   lines.push('| Screen | Viewport | File | Recorded values on `<html>` | Buttons: height · corner | Fields: height · corner | Boxes that follow the card corner |', '|---|---|---|---|---|---|---|');
@@ -132,7 +172,7 @@ export function renderSizesMarkdown(report, meta = {}) {
     lines.push(`| ${cell(screen.label)} | ${view.viewport} | ${view.loaded ? 'loaded' : 'not loaded'} | ${recorded} | ${counts(view.buttons)} | ${counts(view.fields)} | ${view.cards} |`);
   }
   lines.push('');
-  const failing = screens.flatMap(screen => screenFailures(screen, file));
+  const failing = [staleLine(file), ...screens.flatMap(screen => screenFailures(screen, file))].filter(Boolean);
   lines.push('## What fails `--gate`', '', ...(failing.length ? failing.map(text => `- ${text}`) : ['None.']), '');
   lines.push('## Controls that do not follow a size', '');
   let any = false;
@@ -145,7 +185,5 @@ export function renderSizesMarkdown(report, meta = {}) {
     lines.push('');
   }
   if (!any) lines.push('None.', '');
-  const capped = screens.flatMap(screen => screen.viewports.filter(view => view.truncated).map(view => `${screen.label} @${view.viewport}`));
-  if (capped.length) lines.push(`Lower bound on ${capped.join(', ')}: the page has more elements than the probe reads.`, '');
   return `${lines.join('\n').trimEnd()}\n`;
 }

@@ -40,9 +40,10 @@
 // variable at a time and reads which buttons, fields, and cards change with it (observe-sizes.mjs,
 // analyze-sizes.mjs). drift.json, DRIFT.md, and the fault files are byte for byte what the same run writes
 // without the flag. It needs --project-root of a project with a lock and is refused in a registry project, which
-// has no such file. With --gate, a screen that does not load the file, a recorded value that is not the one on
-// <html>, or a viewport where no counted button (or field) follows a size exits 3; a single control that does not
-// follow is listed and passes.
+// has no such file, and for another adapter than product-ui, whose file draws no look. With --gate, a file that is not
+// what the ledger records, a screen that does not load it, a recorded value that is not the one on <html>, or a
+// viewport where no counted button (or field) follows a size exits 3; a single control that does not follow is listed
+// and passes.
 //
 // --inventory also counts what the screens at rest render (system-inventory.mjs) from the same
 // observations and writes inventory.json and INVENTORY.md beside the drift files: every control
@@ -207,13 +208,19 @@ export function loadDecisions({ projectRoot = null, decisions = null } = {}, cat
 }
 
 // The file `--sizes` checks the screens against, read before a browser starts. A registry project never gets one, so
-// there is nothing to check; a directory with neither a lock nor the file is not a StyleSeed project.
-export function loadSystemFile(projectRoot) {
+// there is nothing to check; a directory with neither a lock nor the file is not a StyleSeed project. The ledger is the
+// one the resolver writes the file from, also when --decisions names another.
+export function loadSystemFile(projectRoot, catalog = contextCatalog()) {
   const root = resolve(projectRoot);
   if (['project.json', 'artifacts/index.json'].some(name => existsSync(join(root, '.styleseed', name)))) throw new Error(`--sizes: this project has a registry, and only a project with a lock (STYLESEED.md) gets ${SYSTEM_CSS_PATH}, the file the sizes are read from`);
   const path = safeProjectPath(root, SYSTEM_CSS_PATH);
   if (!existsSync(path) && !existsSync(join(root, 'STYLESEED.md'))) throw new Error(`--sizes: --project-root has neither STYLESEED.md nor ${SYSTEM_CSS_PATH}; pass the root of a project with a lock`);
-  return readSystemFile(existsSync(path) ? readFileSync(path, 'utf8') : null);
+  const ledger = safeProjectPath(root, '.styleseed/decisions.json');
+  const manifest = safeProjectPath(root, '.styleseed/manifest.json');
+  let adapter = null;
+  try { adapter = parseStrictJson(readFileSync(manifest, 'utf8')).selection?.adapter ?? null; } catch { /* never resolved: the gate says to resolve */ }
+  if (adapter !== null && adapter !== 'product-ui') throw new Error(`--sizes: this project uses the adapter ${adapter}, and only product-ui gets the sizes of a look`);
+  return readSystemFile(existsSync(path) ? readFileSync(path, 'utf8') : null, existsSync(ledger) ? loadDecisions({ decisions: ledger }, catalog) : []);
 }
 
 // --gate: at-rest drift on accent, ink, canvas, or spacing base is INV-05 territory, and a value
@@ -234,7 +241,7 @@ export function gateFailure(result) {
 export async function report(args, log = console.log, { loadBrowserImpl = loadBrowser, catalog = contextCatalog() } = {}) {
   const decisions = loadDecisions(args, catalog);
   const plan = planScreens(args);
-  const systemFile = args.sizes ? loadSystemFile(args.projectRoot) : null;
+  const systemFile = args.sizes ? loadSystemFile(args.projectRoot, catalog) : null;
   // --reference: refuse a draft before any browser starts, then turn on what the comparison needs.
   let reference = null;
   if (args.reference) {

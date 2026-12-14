@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "contractVersion": 2,
   "scannerVersion": 2,
-  "revision": "sha256:f132e75eb36b8b96e3dcfec9cb5bc21d9c0c6405ed21a2c864bc13293fd7b9d2",
+  "revision": "sha256:f26f57e8959d3478af51f519c1f718f55626e2699d3aff60cd2b093e1ffcd837",
   "files": [
     {
       "path": "extensions/learning/runtime/catalog.json",
-      "sha256": "sha256:913484ec847041746173c2facfe95e331e80fd0f17939afe4e2faf85beb4ca0d"
+      "sha256": "sha256:066a10b5fb16fb1575876c17a3a7a2951220f4ae1caf0bb8ea57dba527d3e3b7"
     },
     {
       "path": "extensions/learning/skills/ss-learn/scripts/learning-contract.mjs",

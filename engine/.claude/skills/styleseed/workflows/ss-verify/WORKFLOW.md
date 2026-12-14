@@ -223,14 +223,15 @@ flag. Definitions, thresholds, and limits: [render faults](references/render-fau
 With `--sizes` (and `--project-root`, the root of a project with a lock), a last probe answers one question
 per screen: does it use the sizes `.styleseed/system.css` draws? Reading the heights cannot tell, because a
 36px button written by hand can be inside the recorded family. The probe changes one size variable at a time
-in the loaded page and reads which buttons, fields, and cards change with it. `SIZES.md` and `sizes.json` say,
-per screen and viewport, whether the file is loaded, how many of the counted buttons and fields follow the
-height and the corner, and how many boxes follow the card corner, and they list each control that does not
-follow with its height, corner, and box. `--gate` exits 3 when a screen does not load the file, when a
-recorded value is not the one on `<html>`, or when none of the buttons, or none of the fields, follows a size
-at a measured viewport (the field corner counts only when the ledger records one). One control that does not
-follow is listed and passes: a fixed size can be right. A registry project has no such file, so the flag is
-refused there. The drift files are byte for byte what the run writes without the flag.
+in the loaded page and reads which buttons, fields, and cards change with it. A link is counted as a button only
+when its class names it one (`btn`, `button`, or `cta`); look at the others yourself. `SIZES.md` and `sizes.json`
+say, per screen and viewport, whether the file is loaded and how many of the counted controls follow, and list each
+one that does not. `--gate` exits 3 when the file is not what the ledger records, when a screen does not load it,
+when a recorded value is not the one on `<html>`, or when none of the buttons, or none of the fields, follows a size
+at a measured viewport (the field corner counts only when the ledger records one). One control that does not follow
+is listed and passes: a fixed size can be right. Controls that shrink to fit a column of a fixed height read as not
+following. The flag is refused in a registry project and for another adapter than `product-ui`. The drift files are
+byte for byte what the run writes without the flag.
 
 With `--inventory`, the run also counts what the screens at rest render, from the same observations, and
 writes `INVENTORY.md` and `inventory.json` beside the drift files: every control height (fields and

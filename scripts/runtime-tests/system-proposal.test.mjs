@@ -1563,8 +1563,8 @@ test("the corner rows: recorded control and field corners, equal to the look's o
   assert.deepEqual(cellsOf(p, "controlRadius"), ["pill", SYSTEM_CSS_DRAWS("D-002", "the brand recipe's 3px")]);
   assert.deepEqual(cellsOf(p, "fieldRadius"), ["the skin's corner", "the skin, not measured; no brand recipe sets it"]);
   assert.deepEqual(p.system.corners, { controlRadius: { id: "D-002", value: 999 }, fieldRadius: null });
-  assert.deepEqual(p.system.notes, ["The drift report does not check a button's or a field's corner."]);
-  assert.ok(firstSection(mdOf(p)).endsWith("| Side margin of the page | 24px | the brand recipe, not measured |\n\nThe drift report does not check a button's or a field's corner.\n\n"), firstSection(mdOf(p)));
+  assert.deepEqual(p.system.notes, ["The drift table does not compare a button's or a field's corner."]);
+  assert.ok(firstSection(mdOf(p)).endsWith("| Side margin of the page | 24px | the brand recipe, not measured |\n\nThe drift table does not compare a button's or a field's corner.\n\n"), firstSection(mdOf(p)));
   p = sys({ decisions: [field(8)] });
   assert.deepEqual(cellsOf(p, "fieldRadius"), ["8px", SYSTEM_CSS_DRAWS("D-003", "the skin's corner")]);
   assert.deepEqual(p.system.corners, { controlRadius: null, fieldRadius: { id: "D-003", value: 8 } });
@@ -1581,7 +1581,7 @@ test("the corner rows: recorded control and field corners, equal to the look's o
   assert.deepEqual(cellsOf(registry([control(999)]), "controlRadius"), ["pill", "recorded as D-002. Not drawn for a registry project: the components draw the brand recipe's 3px."]);
   assert.deepEqual(cellsOf(registry([control(3)]), "controlRadius"), ["3px", "recorded as D-002; the brand recipe draws the same corner."]);
   assert.deepEqual(cellsOf(registry([field(8)]), "fieldRadius"), ["8px", "recorded as D-003. Not drawn for a registry project: the components draw the skin's corner."]);
-  assert.deepEqual(registry([field(8)]).system.notes, ["The drift report does not check a button's or a field's corner."]);
+  assert.deepEqual(registry([field(8)]).system.notes, ["The drift table does not compare a button's or a field's corner."]);
   assert.deepEqual(sys().system.notes, [], "no corner recorded: no note");
   assert.deepEqual(sys().system.corners, { controlRadius: null, fieldRadius: null });
 });

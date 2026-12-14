@@ -30,7 +30,7 @@ place of the look's value, or sets it and keeps it if the look changes when it e
 project records and does not draw, and the row says so. The height row also says when the recorded default is a
 look's own default (the file leaves it to the look), when the look now draws another height, and when the recorded
 control heights name no default height; when block 1 proposes a height, it says from where. A recorded corner adds
-one line under the table: the drift report does not check a button's or a field's corner. The counts stay under
+one line under the table: the drift table does not compare a button's or a field's corner. The counts stay under
 "Details and counts".
 
 "To take it" prints the first of these that applies:

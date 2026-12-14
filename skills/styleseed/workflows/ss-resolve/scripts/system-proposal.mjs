@@ -1045,7 +1045,7 @@ function systemFor(input, proposal, corners) {
 
   // Under the table: the corner note, then the touch floor of the default height drawn here.
   const notes = [];
-  if (control || field) notes.push("The drift report does not check a button's or a field's corner.");
+  if (control || field) notes.push("The drift table does not compare a button's or a field's corner.");
   const drawnHere = heightRow === "H1" && !registry ? D : X;
   if (touch && drawnHere < TOUCH_FLOOR.px) notes.push(`Floor: rule \`${TOUCH_FLOOR.rule}\` says "${TOUCH_FLOOR.clause}". The default height drawn here, ${drawnHere}px, is under it.`);
 

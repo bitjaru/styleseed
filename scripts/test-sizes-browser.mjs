@@ -138,7 +138,7 @@ try {
   const tailwind = await import(pathToFileURL(fromDemo.resolve('@tailwindcss/node')).href);
   const candidates = [...new Set([...SHIPPED['shipped-html'].matchAll(/class="([^"]*)"/gu)].flatMap(match => match[1].split(/\s+/u)).filter(Boolean))];
   const compile = async (name, layer) => {
-    const imports = [`'${fromDemo.resolve('tailwindcss/index.css')}'`, "'./theme.css'", "'./base.css'", "'./recipes.css'", `'../../.styleseed/system.css'${layer}`];
+    const imports = [`'${fromDemo.resolve('tailwindcss/index.css').replace(/\\/gu, '/')}'`, "'./theme.css'", "'./base.css'", "'./recipes.css'", `'../../.styleseed/system.css'${layer}`];
     writeFileSync(join(root, `out/${name}.css`), (await tailwind.compile(imports.map(text => `@import ${text};`).join('\n'), { base: join(root, 'src/styles'), onDependency: () => {} })).build(candidates));
   };
   const four = ['shipped-html', 'shipped-body', 'shipped-nested', 'shipped-absent'];

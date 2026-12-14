@@ -22,7 +22,11 @@ offset by appearance points. Plain scoring does not run or attach functional evi
 an authorized build/test task. An artifact with no functional contract is unverified for
 functionality, even when its other gates pass.
 
-For the executable contract and stable diagnostics, run the canonical checker:
+**In a project without a registry** (set up with `STYLESEED.md` alone) the checker and the evidence gate do not run; the
+checker ends with `SS000`. Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the
+number is your own reading.
+
+In a registry project, for the executable contract and stable diagnostics, run the canonical checker:
 
 ```bash
 node <installed-ss-score>/scripts/styleseed-check.mjs scan \

@@ -25,6 +25,8 @@ import { safeProjectPath } from "../../ss-resolve/scripts/runtime-contract.mjs";
 
 export const DETECTOR_REVISION = "styleseed-check-v3";
 const HARD_ID = "SS000";
+// A project set up with a lock has no registry: the workflows say the same (ss-score, ss-build Step 4).
+const NO_REGISTRY = "In a project without a registry this checker and the evidence gate do not run: score against `.styleseed/effective-rules.md`, run the greps of ss-lint, and report that the number is your own reading.";
 const RULES = Object.freeze({
   SS001: { name: "hardcoded-color", help: "Use a registered semantic token or theme value." },
   SS002: { name: "arbitrary-pixel-value", help: "Use the selected spacing or sizing token." },
@@ -162,8 +164,8 @@ function scanSource(root, artifact, inventory) {
   return findings.sort((left, right) => left.file.localeCompare(right.file) || left.line - right.line || left.id.localeCompare(right.id) || left.evidence.localeCompare(right.evidence));
 }
 
-function hardFinding(file, message, evidence = "") {
-  return finding(HARD_ID, file, 1, evidence, message, "Fix the contract, path, or hash before relying on this check.", "error");
+function hardFinding(file, message, evidence = "", fix = "Fix the contract, path, or hash before relying on this check.") {
+  return finding(HARD_ID, file, 1, evidence, message, fix, "error");
 }
 
 function validateManifest(root, artifactId, registry) {
@@ -200,7 +202,7 @@ function scanArtifact(root, artifactId) {
   try { registry = loadProjectRegistry(root, { catalog: defaultCatalog }); } catch (error) {
     return { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), findings: [hardFinding(".styleseed/artifacts/index.json", error.message)] };
   }
-  if (!registry) return { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), findings: [hardFinding(".styleseed/project.json", "StyleSeed registry is missing.")] };
+  if (!registry) return { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), findings: [hardFinding(".styleseed/project.json", NO_REGISTRY, "", "Nothing to fix: a registry is optional.")] };
   const entry = registry.artifactMap.get(artifactId);
   if (!entry) return { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), findings: [hardFinding(".styleseed/artifacts/index.json", `Unknown artifact: ${artifactId}`)] };
   let manifest;

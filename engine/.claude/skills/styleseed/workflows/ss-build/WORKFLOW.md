@@ -102,7 +102,9 @@ with a high code score. If the available runner cannot execute the project, repo
 unverified outcome; do not omit its requirement to obtain a pass. Static artifacts may omit
 functional scenarios with an explicit not-applicable explanation.
 
-Run `/ss-score` on the actual implementation. The score must name the effective rule set and
+Run `/ss-score` on the actual implementation. In a project without a registry the checker and the evidence gate do not
+run: score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the number is your own
+reading. The score must name the effective rule set and
 check both core invariants and grammar-specific tells. Fix the highest-gain failures and
 re-score for at most three correction passes, stopping earlier on ≥80. Prioritize broken flows
 and core failures before optional score gains. If it cannot pass, report the actual score and

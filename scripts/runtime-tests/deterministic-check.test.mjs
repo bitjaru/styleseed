@@ -127,6 +127,33 @@ test("scan turns manifest and source-root drift into hard errors", () => {
   } finally { rmSync(projectRoot, { recursive: true, force: true }); }
 });
 
+test("a project without a registry: one sentence says the checker does not run there and what to do; ss-score and ss-build say the same (WO-27 3.2)", () => {
+  const projectRoot = root("styleseed-check-no-registry-");
+  try {
+    writeFileSync(resolve(projectRoot, "STYLESEED.md"), "# StyleSeed — Design Lock\n");
+    const expected = "In a project without a registry this checker and the evidence gate do not run: score against `.styleseed/effective-rules.md`, run the greps of ss-lint, and report that the number is your own reading.";
+    for (const args of [["--artifact", "app"], ["--all"]]) {
+      const result = run(projectRoot, [...args, "--format", "json"]);
+      assert.equal(result.status, 2, "it still does not pass");
+      const report = JSON.parse(result.stdout);
+      const [finding, ...rest] = report.findings ?? report.artifacts[0].findings;
+      assert.deepEqual(rest, []);
+      assert.deepEqual([finding.id, finding.severity, finding.blocking, finding.message, finding.fix], ["SS000", "error", true, expected, "Nothing to fix: a registry is optional."]);
+    }
+    const doc = (name) => readFileSync(resolve(repoRoot, "engine/.claude/skills/styleseed/workflows", name, "WORKFLOW.md"), "utf8").replace(/\s+/gu, " ");
+    const same = "do not run: score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the number is your own reading.";
+    const build = doc("ss-build");
+    assert.ok(build.slice(build.indexOf("## Step 4"), build.indexOf("## Step 5")).includes(`In a project without a registry the checker and the evidence gate ${same}`));
+    assert.ok(doc("ss-score").includes("the checker and the evidence gate do not run; the checker ends with `SS000`. Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the number is your own reading."));
+    // One registry file alone is a broken registry, not a project without one.
+    mkdirSync(resolve(projectRoot, ".styleseed"), { recursive: true });
+    writeFileSync(resolve(projectRoot, ".styleseed/project.json"), "{}\n");
+    const broken = JSON.parse(run(projectRoot, ["--artifact", "app", "--format", "json"]).stdout).findings[0];
+    assert.equal(broken.id, "SS000");
+    assert.notEqual(broken.message, expected);
+  } finally { rmSync(projectRoot, { recursive: true, force: true }); }
+});
+
 test("scan runs when invoked through a symlinked skill directory", () => {
   const projectRoot = root("styleseed-check-symlink-");
   try {

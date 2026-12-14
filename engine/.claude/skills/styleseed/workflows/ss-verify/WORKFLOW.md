@@ -260,8 +260,9 @@ Read it as measurement, not judgment. A `different` accent may be an approved ex
 recorded yet. A `none`
 accent usually means the primary action only appears in a state (a save bar, a dialog), so
 re-measure with `--states`. No page text, screenshots, or URLs beyond the ones you passed are
-written. The method is described in `engine/REFERENCE-COMPILER.md`, "Measurement and evidence
-levels".
+written. The method is described in "Measurement and evidence levels" of
+https://github.com/bitjaru/styleseed/blob/main/engine/REFERENCE-COMPILER.md. When it cannot be opened, go
+on with this workflow's own rules.
 
 ## Step 6 — Transition frame jumps (measured, optional)
 

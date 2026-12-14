@@ -95,7 +95,10 @@ Rule set: operations-console × SaaS × dashboard × enterprise-workbench × swi
 ## What to score
 
 Score the file (or each file in a directory) on **eight weighted categories** that
-map to the design language. Total = 100.
+map to the design language. Total = 100. The sections named in the table are those of
+https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md and
+https://github.com/bitjaru/styleseed/blob/main/engine/VISUAL-CRAFT.md. When they cannot be opened, go on
+with this workflow's own rules: the deductions below.
 
 | Category | Weight | Reads from |
 |---|---|---|

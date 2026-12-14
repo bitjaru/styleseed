@@ -2976,9 +2976,11 @@ test("setup asks once: the flow first, one message with the picture, the name on
   const has = (heading, sentences) => { const text = flat(section(setup, heading)); for (const words of sentences) assert.ok(text.includes(words), `${heading}: ${words}`); return text; };
   has("### 1. Work out the selection", [
     "Ask about the product only when the request does not say what is being made.",
-    "Always settle a key colour: the person's when they gave one, else the primary of the palette you chose, reported as your choice.",
+    "Always settle a key colour: the person's when they gave one, else the primary of the palette you chose (in its `--show palettes:<id>` text), reported as your choice.",
     "Do not write `STYLESEED.md` yet.",
   ]);
+  const choosing = has("## How to choose", ["node <installed-ss-resolve>/scripts/resolve-context.mjs --list node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer-service", "`--show recipes` and `--show palettes` also say what `auto` picks.", "Read the texts of what you are about to choose."]);
+  assert.ok(!choosing.includes("catalog.json"), "setup does not send the agent into the catalog");
   has("### 2. Draw it", [
     "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --draw --words .styleseed/words.json",
     "Use `--surface pointer` when the product is used with a mouse first, and add `--like <id>` when the request already names one of the measured systems of step 4.",
@@ -3043,7 +3045,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
   assert.deepEqual(ids(choose.slice(choose.indexOf("Lower controls:"), choose.indexOf("It is not a company clone"))), round.filter((id) => defaults.recipes[id].controlHeight < 40));
   // section() stops at a line that starts with #: none inside a code fence but the lock's own heading.
   const fences = setup.split(/^```/gmu).filter((_, index) => index % 2 === 1 && !_.startsWith("markdown"));
-  assert.equal(fences.length, 6);
+  assert.equal(fences.length, 7);
   for (const fence of fences) for (const line of fence.split("\n")) assert.ok(!line.startsWith("#"), line);
   // The words file of the example is one the command takes.
   assert.doesNotThrow(() => normalizeDrawingWords(JSON.parse(section(setup, "### 2. Draw it").match(/```json\n([\s\S]*?)```/u)[1])));

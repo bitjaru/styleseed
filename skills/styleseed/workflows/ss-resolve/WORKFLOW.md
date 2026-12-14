@@ -114,8 +114,9 @@ node <installed-ss-resolve>/scripts/resolve-context.mjs \
   --profile swiss
 ```
 
-Use `--list` to print supported IDs. `--recipe auto` maps the selected grammar to a maintained
-default; `--palette auto` maps that recipe to a contrast-verified semantic palette. Pass explicit
+Use `--list` to print supported IDs, and `--show <kind>[:<id>]` to print the text of one, or of every one of a kind
+(`grammars`, `adapters`, `domains`, `pages`, `recipes`, `palettes`, `profiles`). Neither needs a project.
+`--recipe auto` maps the selected grammar to a maintained default; `--palette auto` maps that recipe to a contrast-verified semantic palette. Pass explicit
 values when the product needs a different morphology or color posture. The default
 output directory is `.styleseed/` in the
 project root. For a project-local reference grammar, pass `reference:<slug>` and ensure

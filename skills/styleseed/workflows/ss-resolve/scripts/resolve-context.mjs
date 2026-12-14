@@ -82,7 +82,24 @@ Options:
   --stdout
   --check
   --list
+  --show <kind>[:<id>]  (grammars|adapters|domains|pages|recipes|palettes|profiles)
 `;
+}
+
+// `--show <kind>[:<id>]`: the catalog's own text of one id, or of every id of a kind. It reads the skill's files alone.
+const SHOW_KINDS = ["grammars", "adapters", "domains", "pages", "recipes", "palettes", "profiles"];
+const AUTO_PICKS = { recipes: ["brand recipe", "output grammar", AUTO_RECIPE_BY_GRAMMAR], palettes: ["palette recipe", "brand recipe", AUTO_PALETTE_BY_RECIPE] };
+function showTexts(selector) {
+  const [kind, ...rest] = selector.split(":");
+  const id = rest.length ? rest.join(":") : null;
+  if (!SHOW_KINDS.includes(kind)) return { error: `--show ${selector}: unknown kind "${kind}"; the kinds are ${SHOW_KINDS.join(", ")}` };
+  const ids = Object.keys(catalog[kind]);
+  const picks = Object.hasOwn(AUTO_PICKS, kind) ? AUTO_PICKS[kind] : null;
+  const auto = picks && [`# ${kind}:auto`, "", `The ${picks[0]} that \`auto\` picks, by the ${picks[1]}:`, "", ...Object.entries(picks[2]).map(([from, to]) => `- \`${from}\`: \`${to}\``)].join("\n");
+  if (id === null) return { text: [...ids.map((each) => `# ${kind}:${each}\n\n${catalog[kind][each]}`), ...(auto ? [auto] : [])].join("\n\n") };
+  if (id === "auto" && auto) return { text: auto };
+  if (!ids.includes(id)) return { error: `--show ${selector}: unknown id "${id}"; the ids are ${[...(auto ? ["auto"] : []), ...ids].join(", ")}` };
+  return { text: catalog[kind][id] };
 }
 
 function parseLegacyLock(path) {
@@ -337,6 +354,13 @@ if (args.list) {
     profiles: ["none", ...Object.keys(catalog.profiles)],
   }, null, 2));
   process.exit(0);
+}
+
+if (args.show !== undefined) {
+  // A pipe is written in the background on some systems: exit once the text is out.
+  const { text, error } = showTexts(args.show);
+  await new Promise((done) => (error ? process.stderr : process.stdout).write(`${error ?? text}\n`, done));
+  process.exit(error ? 1 : 0);
 }
 
 const projectRoot = resolve(args["project-root"] ?? process.cwd());

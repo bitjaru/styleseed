@@ -28,8 +28,8 @@ what a design system is.
 Infer it from the request and the project, as "How to choose" below says: what is being made, who uses it, and whether
 with a mouse or by touch. Ask about the product only when the request does not say what is being made.
 
-Always settle a key colour: the person's when they gave one, else the primary of the palette you chose, reported as
-your choice. Without one the resolver fills in a purple of its own.
+Always settle a key colour: the person's when they gave one, else the primary of the palette you chose (in its
+`--show palettes:<id>` text), reported as your choice. Without one the resolver fills in a purple of its own.
 
 Resolve with the selection as flags (`--agent codex` in Codex):
 
@@ -151,8 +151,14 @@ manifest paths, the files changed, the entries recorded, the score, and what was
 
 ## How to choose
 
-`/ss-resolve --list` (Claude Code) or `$ss-resolve --list` (Codex) prints the supported ids. The text of each one is
-under its key in `../ss-resolve/references/catalog.json`.
+These two commands read the skill's own files and need no project. The first prints the ids; the second the text of one,
+or of every one of a kind (`grammars`, `adapters`, `domains`, `pages`, `recipes`, `palettes`, `profiles`).
+`--show recipes` and `--show palettes` also say what `auto` picks. Read the texts of what you are about to choose.
+
+```bash
+node <installed-ss-resolve>/scripts/resolve-context.mjs --list
+node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer-service
+```
 
 - **Surface adapter**: `product-ui` (also a website), `social-carousel`, `slide-deck`, `document-report`, or
   `single-frame`.

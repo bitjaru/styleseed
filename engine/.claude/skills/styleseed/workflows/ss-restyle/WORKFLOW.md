@@ -13,14 +13,21 @@ Before this workflow, follow the once-per-session [update preflight](../ss-updat
 
 When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, resolve the requested artifact ID first, then read only `.styleseed/bundles/<artifact-id>.md` and `.styleseed/manifests/<artifact-id>.json`. Never fall back to the global legacy bundle for a registry project. Legacy projects may use `.styleseed/effective-rules.md` only when no registry exists.
 
-Read `PRODUCT-PRINCIPLES.md`, `RULESETS.md`, `PRESETS.md`, and `STYLESEED.md`. Profiles are
-coordinated visual axes; output grammars organize attention, information, and action. Keep them
-separate.
+Read `STYLESEED.md`, the text of its output grammar, and the texts of the profiles:
+
+```bash
+node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:<id>
+node <installed-ss-resolve>/scripts/resolve-context.mjs --show profiles
+```
+
+Read also https://github.com/bitjaru/styleseed/blob/main/engine/PRODUCT-PRINCIPLES.md. When it cannot
+be opened, go on with this workflow's own rules. Profiles are coordinated visual axes; output grammars organize
+attention, information, and action. Keep them separate.
 
 ## Workflow
 
 1. Validate that the lock has one output grammar. If not, run `/ss-setup` first.
-2. Select exactly one profile from `PRESETS.md`, or `none`. Never stack profiles.
+2. Select exactly one of those profiles, or `none`. Never stack profiles.
 3. Apply its coordinated radius, density, type, palette temperature, elevation, motion,
    composition accent, and signature move **inside the output grammar's allowed ranges**.
 4. Preserve deliberate brand values and required fonts when compatible. If incompatible, the

@@ -16,7 +16,12 @@ motion effects.
 
 ## Start the run
 
-Read `STUDIO-PIPELINE.md`, `PRODUCT-PRINCIPLES.md`, and the resolved project rules first. If the
+Read the resolved project rules first, and these two. When one cannot be opened, go on with this workflow's own rules.
+
+- https://github.com/bitjaru/styleseed/blob/main/engine/STUDIO-PIPELINE.md
+- https://github.com/bitjaru/styleseed/blob/main/engine/PRODUCT-PRINCIPLES.md
+
+If the
 project has no valid `STYLESEED.md`, run setup and resolve before Studio.
 
 Initialize a durable run:

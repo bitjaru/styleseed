@@ -149,7 +149,7 @@ fault under an invariant always counts.
 ## Proposed from a reference contract
 
 An approved generated reference contract (`.styleseed/rulesets/<slug>/evidence.json`, see
-`engine/REFERENCE-COMPILER.md`) can propose entries for its kept facts and kept token axes:
+https://github.com/bitjaru/styleseed/blob/main/engine/REFERENCE-COMPILER.md) can propose entries for its kept facts and kept token axes:
 
 ```bash
 node <installed-ss-reference>/scripts/compile-contract.mjs --project-root . --slug ops-console --propose-decisions

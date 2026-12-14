@@ -1199,7 +1199,7 @@ function section(text, heading) {
   const next = rest.search(new RegExp(`\\n#{1,${level}} `, "u"));
   return heading + (next < 0 ? rest : rest.slice(0, next));
 }
-// The lock template of ss-setup step 8, as it was before this order: the workflow still writes it unchanged.
+// The lock template of ss-setup, as it was before WO-20: the workflow still writes it unchanged.
 const LOCK_TEMPLATE = `\`\`\`markdown
 # StyleSeed — Design Lock
 <!-- Selections persist here. This file cannot waive StyleSeed core invariants. -->
@@ -2794,7 +2794,7 @@ test("--draw alone in a registry project: the sentence a pick uses there, before
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-const DRAWN_AS = "In the drawing the page is `background`, the card is `surface` with `border` lines, the field and the plain button are `surface` with a `mutedForeground` edge, and the filled button is `primary`. Build the screen the same way.";
+const DRAWN_AS = "In the drawing the page is `background`, the card is `surface` with `border` lines, the field and the plain button are `surface` with a `mutedForeground` edge, and the filled button is `primary`.";
 
 test("the document of the look's drawing: the bundle's ten sizes and where each is from, the field's corner, touch, and nothing to record (WO-27 2.1)", () => {
   const command = (surface) => `propose-system.mjs --project-root . --surface ${surface}`;
@@ -3170,7 +3170,7 @@ test("the texts of the drawings and of touch: proposals.md says what --draw writ
     "Alone it is refused beside `--write`, `--json`, `--entry`, `--reference`, and `--own`.",
     "it names no size and no look; what the command prints names them, for the agent.",
     "`--draw` alone draws the look as the project draws it today, to `.styleseed/proposals/look.html`, and prints every size, where each comes from, and that there is nothing to record.",
-    "are roles of `.styleseed/palette.json`, as they are; the document names the role of each part, so the built screen can match. When one of them cannot be read the drawing is grey, and what the command prints says so.",
+    "are roles of `.styleseed/palette.json`, as they are; the document names the role of each part. When one of them cannot be read the drawing is grey, and what the command prints says so.",
     "an unknown key or a wrong type is refused by name.",
     "is the corner of list rows when the project records none, as the bundle says for a field the agent writes. A copied StyleSeed Input takes its skin's corner instead.",
     "Setup records nothing for it: the picture shows the controls at 44px, and they are written as `max(44px, var(--ss-control-height))`. Only a project that copied `engine/components` records the entry of that command, because those components read the variable alone;",

@@ -118,8 +118,7 @@ Once a picture is settled, whatever the answer was, write `STYLESEED.md` ("The d
 
 ### 5. Build the first screen
 
-Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.txt`: the sizes of the bundle, and the
-colour roles the document of step 2 names for each part. On a touch product, controls are
+Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.txt`. On a touch product, controls are
 `max(44px, var(--ss-control-height))`, as the bundle says.
 
 **Do not go through control height, text sizes, corners, row height, and spacing one by one.** The picture settled

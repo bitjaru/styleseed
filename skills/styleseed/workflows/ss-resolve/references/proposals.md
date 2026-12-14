@@ -117,8 +117,8 @@ the look as the project draws it today, to `.styleseed/proposals/look.html`, and
 from, and that there is nothing to record. With `--like <system>` (above) or `--default-height <px>` (below) it draws
 the screen now and after. It works in a project set up with a lock, for `product-ui`.
 
-- **Colours** are roles of `.styleseed/palette.json`, as they are; the document names the role of each part, so the
-  built screen can match. When one of them cannot be read the drawing is grey, and what the command prints says so.
+- **Colours** are roles of `.styleseed/palette.json`, as they are; the document names the role of each part.
+  When one of them cannot be read the drawing is grey, and what the command prints says so.
 - **Words** come from `--words`, a project-relative JSON file the agent writes in the person's language. Every key is
   optional: `lang` (a language tag such as `ko`), `heading`, `now`, `then`, and `other` (the titles of the panels),
   `title`, `rows` (one to three `[label, value]` pairs), `field`, `placeholder`, `secondary`, and `primary`. Each text

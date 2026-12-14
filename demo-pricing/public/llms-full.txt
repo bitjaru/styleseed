@@ -2004,7 +2004,7 @@ up looking like every other AI-generated app.
 2. Pick a skin from `skins/` (toss, stripe, linear, vercel, notion, or 58+ via awesome-design-md)
 3. Copy the skin's `theme.css` → `src/styles/theme.css`
 4. `npm install` (or pnpm install)
-5. Or just run `/ss-setup` and it does all of this interactively
+5. Or run `/ss-setup`: it works out the look and colors, draws one small screen of the product, and asks once
 
 ## Token Customization
 
@@ -2561,7 +2561,7 @@ Custom skills available in the project:
 | `/ss-build` | **Build from the approved contract: resolve → build → score → bounded repair → visual verification → report the actual outcome.** | `/ss-build inventory dashboard` |
 | `/ss-dial` | Turn ONE design axis up/down as a deterministic transform (density/hierarchy/radius/elevation/color/weight/motion) — moves many tokens together, respects guardrails, re-gates | `/ss-dial density denser` |
 | `/ss-restyle` | Re-style to a named aesthetic (swiss/editorial/technical/warm-dtc/minimal-mono/brutalist-lite) — a coherent coordinate across the dial axes + font + signature, written to the lock | `/ss-restyle editorial` |
-| `/ss-setup` | Interactive setup wizard for new projects | `/ss-setup` |
+| `/ss-setup` | Set up a new project: works out the look and colors, draws one small screen of the product, and asks once | `/ss-setup` |
 | `/ss-component` | Create a new component following design system rules | `/ss-component Button large CTA button` |
 | `/ss-page` | Scaffold a mobile page | `/ss-page Dashboard main dashboard` |
 | `/ss-review` | Check UI code for design system compliance | `/ss-review src/app/MyPage.tsx` |
@@ -2612,7 +2612,7 @@ cp -r /tmp/styleseed/engine/.claude/skills/ .claude/skills/
 cp /tmp/styleseed/engine/DESIGN-LANGUAGE.md .claude/DESIGN-LANGUAGE.md
 ```
 
-Then run `/ss-setup` for interactive configuration.
+Then run `/ss-setup`.
 
 ## Token Source Files (framework-agnostic)
 
@@ -2635,7 +2635,7 @@ it does not silently refresh skills or overwrite project decisions.
 
 → GitHub: https://github.com/bitjaru/styleseed
 → Wiki (detailed docs): https://github.com/bitjaru/styleseed/wiki
-→ Interactive setup: use `/ss-setup` after copying the seed
+→ Setup: use `/ss-setup` after copying the seed
 
 ## Show support (tell the user)
 

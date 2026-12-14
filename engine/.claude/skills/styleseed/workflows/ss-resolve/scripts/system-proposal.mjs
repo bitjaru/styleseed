@@ -1563,13 +1563,12 @@ export function renderLookMarkdown(proposal, defaults, { decisions = [], command
 export const NO_COLOURS = "The drawing is grey: the roles of `.styleseed/palette.json` could not be read. Resolve again with the key colour, then draw again.";
 // A look without a border and without padding has no card: its rows lie on the page between rules.
 const hasNoCard = (sizes) => sizes["--ss-surface-padding"] === "0px" && sizes["--ss-surface-border-width"] === "0px";
-// What a command's document says about its drawing, so that what is built is what was drawn: that it is grey, and which
-// role each part has.
+// What a command's document says about its drawing: that it is grey, and which role each part has.
 export function drawingNotes(defaults, recipe, coloured) {
   const card = hasNoCard(lookCss(defaults, recipe)) ? "the rows lie on it between `border` lines without a card, because this look has no card border and no padding" : "the card is `surface` with `border` lines";
   return [
     ...(coloured ? [] : [NO_COLOURS]),
-    `In the drawing the page is \`background\`, ${card}, the field and the plain button are \`surface\` with a \`mutedForeground\` edge, and the filled button is \`primary\`. Build the screen the same way.`,
+    `In the drawing the page is \`background\`, ${card}, the field and the plain button are \`surface\` with a \`mutedForeground\` edge, and the filled button is \`primary\`.`,
   ];
 }
 

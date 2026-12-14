@@ -35,8 +35,8 @@ Resolve with the selection as flags (`--agent codex` in Codex):
 
 ```bash
 node <installed-ss-resolve>/scripts/resolve-context.mjs --project-root . --agent claude --adapter product-ui \
-  --grammar commerce-conversion --domain ecommerce --page list --recipe auto \
-  --palette quiet-mineral --key-color "#14532D" --palette-character deep
+  --grammar consumer-service --domain booking --page form --recipe auto \
+  --palette civic-blue --key-color "#0B5CAD" --palette-character balanced
 ```
 
 Do not write `STYLESEED.md` yet. It is written on the answer, so a setup that stops here is still "missing design
@@ -49,18 +49,18 @@ to 60 characters, and `now`, `then`, and `other` name the pictures when there ar
 
 ```json
 {
-  "lang": "en", "heading": "The order screen, one small part", "now": "Now", "then": "Like GitHub", "other": "Round buttons",
-  "title": "Today's orders", "rows": [["Received", "12"], ["Ready today", "5"], ["Not paid yet", "3"]],
-  "field": "Customer name", "placeholder": "Name or phone number", "secondary": "Cancel", "primary": "Add order"
+  "lang": "en", "heading": "The booking screen, one small part", "now": "Now", "then": "Like GitHub", "other": "Round buttons",
+  "title": "Book a repair", "rows": [["Bicycle", "City bike"], ["Repair", "New brakes"], ["Drop-off", "Tuesday"]],
+  "field": "What is wrong with it?", "placeholder": "The brakes squeak", "secondary": "Back", "primary": "Book this day"
 }
 ```
 
 ```bash
-node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface pointer --draw --words .styleseed/words.json
+node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --draw --words .styleseed/words.json
 ```
 
-Use `--surface touch` when the product is used by touch first, and add `--like <id>` when the request already names one
-of the measured systems of step 4. The command writes one page under `.styleseed/proposals/` and prints a document for
+Use `--surface pointer` when the product is used with a mouse first, and add `--like <id>` when the request already
+names one of the measured systems of step 4. The command writes one page under `.styleseed/proposals/` and prints a document for
 you; the sizes are in the document, and none is in the drawing.
 
 A deck, a report, a carousel, or a single graphic has no drawing: describe the choice in two or three plain sentences
@@ -81,10 +81,10 @@ One message, in the person's language, in this order:
 5. What else they may answer: say what looks wrong, give their brand colour, or name one of the measured systems.
 
 ```text
-You are making an order screen for a laundry, for the staff at the counter, used with a mouse.
+You are making a booking screen for a bicycle repair shop, for its customers, used by touch on a phone.
 I drew a small part of it. Open this file in a browser: /full/path/.styleseed/proposals/look.html
-It shows today's orders in a white card, a name field, and two buttons, in your green.
-This is StyleSeed's default for a small shop. It is not measured.
+It shows the repair and the day in a white card, a field for what is wrong, and two buttons, in your blue.
+This is StyleSeed's default for a booking service. It is not measured.
 Shall I build it like this?
 You can also say what looks wrong, give me your brand colour, or name a design system you like.
 Design systems we measured: https://styleseed-demo.vercel.app/systems
@@ -118,7 +118,8 @@ Once a picture is settled, whatever the answer was, write `STYLESEED.md` ("The d
 
 ### 5. Build the first screen
 
-Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.txt`. On a touch product, controls are
+Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.txt`: each part takes the palette role
+the drawing's document names for it, the edges of fields and plain buttons included. On a touch product, controls are
 `max(44px, var(--ss-control-height))`, as the bundle says.
 
 **Do not go through control height, text sizes, corners, row height, and spacing one by one.** The picture settled

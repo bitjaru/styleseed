@@ -58,6 +58,7 @@ const AXIS_DEF = new Map(PROPOSAL_AXES.map((entry) => [entry.axis, entry]));
 const cornerClause = (v) => (v === 0 ? "have square corners" : v === 999 ? "are pills" : `use ${an(v)} ${v}px corner`);
 const cornerWords = (v) => (v === 0 ? "square corners" : v === 999 ? "pill corners" : `${v}px`);
 const isCorner = (value) => Number.isInteger(value) && value >= 0 && (value <= 200 || value === 999);
+const CORNERS_NOT_IN_TABLE = "The drift table does not compare a button's or a field's corner.";
 export const RECORD_ONLY_DEF = Object.freeze({
   controlRadius: Object.freeze({ axis: "controlRadius", title: "Control corner", unit: "px", sentence: (v) => `Buttons and the other controls that share their corner ${cornerClause(v[0])}.` }),
   fieldRadius: Object.freeze({ axis: "fieldRadius", title: "Field corner", unit: "px", sentence: (v) => `Inputs, selects, and textareas ${cornerClause(v[0])}.` }),
@@ -1052,7 +1053,7 @@ function systemFor(input, proposal, corners) {
 
   // Under the table: the corner note, then the touch floor of the default height drawn here.
   const notes = [];
-  if (control || field) notes.push("The drift table does not compare a button's or a field's corner.");
+  if (control || field) notes.push(CORNERS_NOT_IN_TABLE);
   const drawnHere = heightRow === "H1" && !registry ? D : X;
   if (touch && drawnHere < TOUCH_FLOOR.px) notes.push(`Floor: rule \`${TOUCH_FLOOR.rule}\` says "${TOUCH_FLOOR.clause}". The default height drawn here, ${drawnHere}px, is under it.`);
 
@@ -1343,7 +1344,7 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
     if (height) {
       const id = height.place.append ?? height.place.replace;
       const sizes = pick.look.values.filter((value) => !height.entry.values.includes(value));
-      out.push(`The drift report then reads any control height outside \`${id}\`'s values as \`violates\`${sizes.length ? `; where the file is not imported the components keep ${pick.look.height}px and it reads ${valuesText(sizes, "px")} so` : ""}. It does not check the corners.`, "");
+      out.push(`The drift report then reads any control height outside \`${id}\`'s values as \`violates\`${sizes.length ? `; where the file is not imported the components keep ${pick.look.height}px and it reads ${valuesText(sizes, "px")} so` : ""}. ${CORNERS_NOT_IN_TABLE}`, "");
     }
   } else {
     const thing = { height: "the buttons' height", controlCorner: "the buttons' corner", fieldCorner: "the fields' corner" };
@@ -1410,8 +1411,8 @@ export function drawingColours(palette) {
 // The words of a drawing, in English, about no product in particular. `--words` replaces any of them; the heading and
 // the titles of the panels come from the drawing itself (pickDrawing, heightDrawing, lookDrawing).
 const DRAWING_WORDS = Object.freeze({
-  lang: "en", title: "Orders", rows: Object.freeze([["Waiting", "12"], ["Ready today", "5"], ["Not paid yet", "3"]]),
-  field: "Customer name", placeholder: "Name or phone number", secondary: "Cancel", primary: "Add order",
+  lang: "en", title: "This week", rows: Object.freeze([["Planned", "12"], ["In progress", "5"], ["Done", "3"]]),
+  field: "Title", placeholder: "A few words", secondary: "Cancel", primary: "Save",
 });
 const WORD_KEYS = ["lang", "heading", "now", "then", "other", "title", "rows", "field", "placeholder", "secondary", "primary"];
 const isWords = (value) => typeof value === "string" && value.trim() !== "" && [...value].length <= 60 && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value);

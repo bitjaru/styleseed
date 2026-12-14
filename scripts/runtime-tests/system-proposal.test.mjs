@@ -1292,6 +1292,26 @@ test("a recommended brand recipe states its basis and gives the link in setup, C
   }
 });
 
+test("CLAUDE.md and AGENTS.md work the choices out and ask one question, as setup does; what to settle and the ban on the default indigo stay (WO-27)", () => {
+  const read = (path) => readFileSync(resolve(repoRoot, path), "utf8").replace(/\s+/gu, " ");
+  const claude = read("engine/CLAUDE.md");
+  for (const words of [
+    "work the missing ones out yourself. Ask one question about the result, not one for each choice, and do not ask again about an approved brief.",
+    "Work out everything in the list below, show the result, and ask one question: shall I build it like this? When `/ss-setup` is installed, run it: it draws one small screen of the product and asks. With only the resolver, draw that screen with its `propose-system.mjs --draw`.",
+    "Where neither is installed (the files were copied by hand), describe the choice in two or three plain sentences and ask once. Write the lock on the answer, then build. What to settle: 1. **App type + surface**",
+    "5. **Mood / vibe — take four aesthetic calls from the recipe, then lock.**", "change it when the user answers in their words", "8. **Motion seed** — follows from the Tone above:",
+    "9. **On the answer write the lock, then build, then check.**", "Ask once, for all of them together, before building.",
+    "**The unlocked default accent (`#5E6AD2`/`#4F46E5` generic indigo) is FORBIDDEN as a final choice**",
+  ]) assert.ok(claude.includes(words), `engine/CLAUDE.md: ${words}`);
+  for (const number of [1, 2, 3, 4, 5, 6, 7, 8, 9]) assert.ok(new RegExp(` ${number}\\. \\*\\*`, "u").test(claude.slice(claude.indexOf("What to settle:"), claude.indexOf("Ask once, for all of them together"))), `item ${number} stays`);
+  const agents = read("engine/AGENTS.md");
+  for (const words of [
+    "7. Work out the bounded brand/type/density/radius/elevation/imagery/motion values yourself. Then show the result and ask one question, whether to build it like this; do not ask choice by choice.",
+    "Where neither is installed, describe the choice in two or three plain sentences. On the answer write the lock, run `$styleseed resolve`, and read the effective bundle before implementation.",
+  ]) assert.ok(agents.includes(words), `engine/AGENTS.md: ${words}`);
+  for (const [name, text] of [["engine/CLAUDE.md", claude], ["engine/AGENTS.md", agents]]) for (const old of ["Confirm each choice", "Resolve the missing setup choices with the user", "Ask only for those unresolved choices", "ask 3–4 aesthetic calls", "confirm from the Tone", "Confirm bounded"]) assert.ok(!text.includes(old), `${name} still says: ${old}`);
+});
+
 // --- SYSTEM.md opens with the system (WO-20 S) ----------------------------------------------------------------------
 // Expected text is written from the order's words. A proposal rendered from the object gets the command `main` passes
 // when --page is given.
@@ -1935,7 +1955,7 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "",
     RESOLVE,
     "",
-    "The drift report then reads any control height outside `D-001`'s values as `violates`; where the file is not imported the components keep 36px and it reads 40, 48px so. It does not check the corners.",
+    "The drift report then reads any control height outside `D-001`'s values as `violates`; where the file is not imported the components keep 36px and it reads 40, 48px so. The drift table does not compare a button's or a field's corner.",
     "",
     "## Optional: pill buttons",
     "",
@@ -1989,7 +2009,7 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "",
     RESOLVE,
     "",
-    "The drift report then reads any control height outside `D-001`'s values as `violates`. It does not check the corners.",
+    "The drift report then reads any control height outside `D-001`'s values as `violates`. The drift table does not compare a button's or a field's corner.",
     "",
     "## Optional: buttons that are not pills",
     "",
@@ -2094,7 +2114,7 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "",
     RESOLVE,
     "",
-    "The drift report then reads any control height outside `D-001`'s values as `violates`; where the file is not imported the components keep 36px and it reads 40, 48px so. It does not check the corners.",
+    "The drift report then reads any control height outside `D-001`'s values as `violates`; where the file is not imported the components keep 36px and it reads 40, 48px so. The drift table does not compare a button's or a field's corner.",
     "",
   ].join("\n"));
 });
@@ -2633,13 +2653,13 @@ test("the words of a drawing: the person's in place of the English ones, every k
   assert.deepEqual(read.map((panel) => panel.title), ["지금", "깃허브처럼", "둥근 버튼"]);
   assert.deepEqual(read.map((panel) => panel.rows), [WORDS.rows, WORDS.rows, WORDS.rows]);
   for (const key of ["heading", "title", "field", "placeholder", "secondary", "primary"]) assert.ok(visibleText(html).includes(WORDS[key]), key);
-  assert.ok(!/Orders|Waiting|Customer|Cancel|Add order|Now|With AWS/u.test(html), "no English word is left");
+  assert.ok(!/This week|Planned|In progress|A few words|Cancel|Save|Now|With AWS/u.test(visibleText(html)), "no English word is left");
   // Without the file the words are English; with some keys the rest stay.
   const plain = renderDrawing(drawing);
   assert.ok(plain.startsWith("<!doctype html>\n<html lang=\"en\">"));
-  for (const word of ["Orders", "Customer name", "Name or phone number", "Cancel", "Add order"]) assert.ok(visibleText(plain).includes(word), word);
+  for (const word of ["This week", "Title", "A few words", "Cancel", "Save"]) assert.ok(visibleText(plain).includes(word), word);
   const part = visibleText(renderDrawing(drawing, { words: normalizeDrawingWords({ primary: "Send invite" }) }));
-  assert.ok(part.includes("Send invite") && part.includes("Cancel") && !part.includes("Add order"));
+  assert.ok(part.includes("Send invite") && part.includes("Cancel") && !part.includes("Save"));
 
   // Every key, with the five characters that can leave a text or an attribute.
   const sharp = "<b>\"a\" & 'b'</b>";
@@ -2898,6 +2918,32 @@ test("setup's commands in a new project: flags alone, the two drawings, then the
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test("setup's example: its commands run as written, and its message, words file, and colour are of one product (WO-27)", () => {
+  const setup = doc("ss-setup/WORKFLOW.md");
+  const root = mkdtempSync(join(tmpdir(), "ss-setup-example-"));
+  try {
+    const block = (heading, language, index = 0) => [...section(setup, heading).matchAll(new RegExp(`\`\`\`${language}\\n([\\s\\S]*?)\`\`\``, "gu"))][index][1];
+    const args = (text) => text.replace(/\\\n/gu, " ").trim().split(/\s+/u).map((word) => word.replaceAll("\"", ""));
+    const resolving = args(block("### 1. Work out the selection", "bash"));
+    assert.deepEqual(resolving.slice(0, 2), ["node", "<installed-ss-resolve>/scripts/resolve-context.mjs"]);
+    const resolved = spawnSync(process.execPath, [resolver, ...resolving.slice(2)], { cwd: root, encoding: "utf8" });
+    assert.equal(resolved.status, 0, resolved.stderr);
+    assert.match(resolved.stdout, /^StyleSeed [\d.]+: consumer-service × product-ui × booking × form × calm-consumer × civic-blue × none\n/u);
+    writeFileSync(join(root, ".styleseed/words.json"), block("### 2. Draw it", "json"));
+    const drawing = args(block("### 2. Draw it", "bash"));
+    assert.deepEqual(drawing.slice(0, 2), ["node", "<installed-ss-resolve>/scripts/propose-system.mjs"]);
+    const drawn = cli(root, drawing.slice(2));
+    assert.equal(drawn.status, 0, drawn.stderr);
+    const text = visibleText(readFileSync(join(root, ...LOOK_DRAWING_PATH.split("/")), "utf8"));
+    assert.ok(text.includes("Book a repair") && text.includes("Book this day"), text);
+    // "your blue" in the message: the blue part of the drawn primary is its largest.
+    const primary = JSON.parse(readFileSync(join(root, ".styleseed/palette.json"), "utf8")).roles.primary;
+    const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(primary.slice(at, at + 2), 16));
+    assert.ok(b > r && b > g, primary);
+    assert.ok(block("### 3. Ask one question", "text").includes("in your blue."));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test("setup asks once: the flow first, one message with the picture, the name only where entries are printed, no walk through the sizes outside the last section; ss-tokens points to it (WO-20 D, P4, P5, P8; WO-27 2.2)", () => {
   const setup = doc("ss-setup/WORKFLOW.md");
   const flat = (text) => text.replace(/\s+/gu, " ");
@@ -2910,8 +2956,8 @@ test("setup asks once: the flow first, one message with the picture, the name on
     "Do not write `STYLESEED.md` yet.",
   ]);
   has("### 2. Draw it", [
-    "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface pointer --draw --words .styleseed/words.json",
-    "Use `--surface touch` when the product is used by touch first, and add `--like <id>` when the request already names one of the measured systems of step 4.",
+    "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --draw --words .styleseed/words.json",
+    "Use `--surface pointer` when the product is used with a mouse first, and add `--like <id>` when the request already names one of the measured systems of step 4.",
     "describe the choice in two or three plain sentences and ask the same question.",
   ]);
   has("### 3. Ask one question", [
@@ -2930,6 +2976,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
     "**Nobody can answer.** Build the look as drawn, record nothing, and say in the report that nobody chose it.",
   ]);
   has("### 5. Build the first screen", [
+    "Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.txt`: each part takes the palette role the drawing's document names for it, the edges of fields and plain buttons included.",
     "`max(44px, var(--ss-control-height))`",
     "**Do not go through control height, text sizes, corners, row height, and spacing one by one.**",
     "Import it once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not through `@import … layer(…)`.",

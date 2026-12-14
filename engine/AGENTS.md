@@ -132,8 +132,12 @@ contract. Unknown values are resolver errors; they are not exemptions.
    once, `Design systems we measured: https://styleseed-demo.vercel.app/systems`.
 5. Select one palette recipe from `PALETTE-RECIPES.md`; revalidate project overrides.
 6. Select domain/page bias and at most one optional aesthetic profile.
-7. Confirm bounded brand/type/density/radius/elevation/imagery/motion values, write the lock,
-   then run `$styleseed resolve` and read the effective bundle before implementation.
+7. Work out the bounded brand/type/density/radius/elevation/imagery/motion values yourself. Then show
+   the result and ask one question, whether to build it like this; do not ask choice by choice.
+   `$styleseed setup` draws one small screen of the product for it; with only the resolver, use its
+   `propose-system.mjs --draw`. Where neither is installed, describe the choice in two or three plain
+   sentences. On the answer write the lock, run `$styleseed resolve`, and read the effective bundle
+   before implementation.
 
 Reference compilation produces evidence, confidence, tokens, anti-patterns, adapter metadata,
 and a transfer validation artifact under `.styleseed/rulesets/<slug>/`.

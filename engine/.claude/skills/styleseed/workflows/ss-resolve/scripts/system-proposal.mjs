@@ -13,7 +13,6 @@
 // draws it (WO-27, lookDrawing), now and with a picked system (pickDrawing), and now and at another default height
 // (heightDrawing).
 // Pure: no I/O, no clock; the same input gives the same bytes.
-import { contrast } from "./palette-generator.mjs";
 import { FACT_LEDGER, isApproved, proposeDecisions } from "./reference-contract.mjs";
 import { defaultHeightSource, parseDefaultHeight } from "./runtime-contract.mjs";
 import { LOOK_VALUE, ROW_NAMES, lookCssError, systemCssDraws, systemSizesTable } from "./system-css.mjs";
@@ -1578,8 +1577,9 @@ export const NO_COLOURS = "The drawing is grey: the roles of `.styleseed/palette
 const hasNoCard = (sizes) => sizes["--ss-surface-padding"] === "0px" && sizes["--ss-surface-border-width"] === "0px";
 /**
  * The line that says the filled button is not drawn in the key colour, with both values and the reason, or null when
- * it is, or when the palette cannot be read. The generator keeps the key's hue and sets the lightness from the palette's
- * character and mode (palette-generator.mjs), also where the text could be read on the key colour itself.
+ * it is, or when the palette cannot be read. The reason is the generator's (palette-generator.mjs): it keeps the key's
+ * hue and takes lightness and chroma from the palette's character and mode. It does not ask whether a text could be read
+ * on the key colour itself, so the line does not say that it could not.
  * @param {unknown} palette a parsed `.styleseed/palette.json`
  * @returns {string | null}
  */
@@ -1587,8 +1587,7 @@ export function keyColourLine(palette) {
   const key = palette?.input?.keyColor;
   const colours = drawingColours(palette);
   if (!colours || typeof key !== "string" || !/^#[0-9A-Fa-f]{6}$/u.test(key) || key.toUpperCase() === colours.primary.toUpperCase()) return null;
-  const reason = contrast(colours.primaryForeground, key) < 4.5 ? "the text of the filled button could not be read on the key colour" : "the palette keeps its hue and sets a lightness of its own for the filled button";
-  return `The key colour \`${key}\` is drawn as \`${colours.primary}\`: ${reason}.`;
+  return `The key colour \`${key}\` is drawn as \`${colours.primary}\`: the palette keeps its hue and sets how light and how strong it is.`;
 }
 // What a command's document says about its drawing: that it is grey, which role each part has, and that the key colour
 // is drawn as another one.

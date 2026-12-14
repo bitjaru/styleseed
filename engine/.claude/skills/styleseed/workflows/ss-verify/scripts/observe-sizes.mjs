@@ -25,7 +25,8 @@
 //
 // Known limits: an outline that a ::before or a covering child draws has its corner read from the box itself; a
 // control that another one stretches moves with it and reads as following; controls in a column of a fixed height (a
-// flex column of 100vh) shrink to fit it when the test height no longer does, and read as not following.
+// flex column of 100vh) shrink to fit it when the test height no longer does, and read as not following; the block counts
+// a button by the rectangle it is drawn at (24px to 80px), so a 28px button under `scale(.8)` is not counted.
 import { observeDesign } from '../../ss-reference/scripts/observe-design.mjs';
 import { SYSTEM_FILE_MARKER } from '../../ss-resolve/scripts/system-css.mjs';
 

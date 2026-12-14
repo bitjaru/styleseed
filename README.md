@@ -628,7 +628,7 @@ All seeds auto-respect `prefers-reduced-motion`, and the `/styleseed motion` ski
 | **[notion](skins/notion/)** | Warm — blue accent, friendly, warm neutrals | awesome-design-md |
 | **[raycast](skins/raycast/)** | Dark, punchy — red accent, snappy, launcher energy | awesome-design-md |
 | **[arc](skins/arc/)** | Playful — bold gradients, rounded, expressive | awesome-design-md |
-| **58+ more** | Any brand from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | Not included, and setup does not fetch it: [copy its colours by hand](skins/_from-awesome-design-md/) into a skin (tokens) |
+| **58+ more** | Any brand from [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | Not included, and setup does not fetch it: [copy its colors by hand](skins/_from-awesome-design-md/) into a skin (tokens) |
 
 ## Engine Contents
 

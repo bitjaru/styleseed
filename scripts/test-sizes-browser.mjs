@@ -72,7 +72,7 @@ const PAGES = {
 .grow{height:36px;border-radius:6px;transform:scale(.5);animation:grow .3s forwards}@keyframes grow{to{transform:none}}.pulse{animation:pulse 1s infinite alternate}@keyframes pulse{to{transform:scale(1.2)}}`, `<section class="card up"><button class="b">${TEXT.add}</button><button class="b pulse">${TEXT.done}</button><button class="grow">${TEXT.undo}</button></section><div class="show"><button class="b">${TEXT.call}</button><input class="i" aria-label="Phone"></div>`),
   // Two probes run before this one, so the delay is far longer than a run: only a finished animation shows the button.
   'fades-in': page('.h{height:36px;border-radius:6px;opacity:0;animation:in .4s 3600s forwards}@keyframes in{to{opacity:1}}', `<section class="card"><button class="h">${TEXT.add}</button></section>`),
-  zoomed: page('.z{zoom:1.1}.t{transform:scale(.9);transform-origin:0 0}', `<div class="z">${good}</div><div class="t">${good}</div>`),
+  zoomed: page('.z{zoom:1.1}.t{transform:scale(.8);transform-origin:0 0}', `<div class="z">${good}</div><div class="t">${good}</div>`),
   'set-on-html': page('html:root:root{--ss-control-height:36px}', good),
   'set-on-body': page('body{--ss-control-height:36px}', good),
 };
@@ -120,7 +120,9 @@ try {
   }
   assert.deepEqual(got.touch.views.map(view => view.viewport), [1440, 390]);
   for (const i of [0, 1]) {
-    assert.deepEqual(counts('zoomed', i).slice(0, 6), [6, 6, 6, 2, 2, 2], 'zoomed: a button reads its layout height under zoom and under a scale');
+    // Five of the six: the 28px button is drawn at 22.4px under the scale, and the shared block counts buttons drawn at
+    // 24px to 80px.
+    assert.deepEqual(counts('zoomed', i).slice(0, 6), [5, 5, 5, 2, 2, 2], 'zoomed: a button reads its layout height under zoom and under a scale');
     assert.deepEqual(counts('fades-in', i).slice(0, 3), [1, 0, 0], 'fades-in: a button that is not there yet is counted');
   }
   assert.equal(got['fades-in'].failure, 'sizes gate: FAIL — fades-in @1440 and @390: the one counted button does not follow the height (--ss-control-height); fades-in @1440 and @390: the one counted button does not follow the corner (--ss-control-radius)');

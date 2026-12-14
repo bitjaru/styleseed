@@ -2782,7 +2782,7 @@ test("--draw: alone it writes .styleseed/proposals/look.html and prints every si
     assert.deepEqual(files(root), [...before, LOOK_DRAWING_PATH].sort(), "the drawing and nothing else");
     assert.equal(readFileSync(join(root, ...LOOK_DRAWING_PATH.split("/")), "utf8"), renderDrawing(lookDrawing(proposal, defaults), { colours: drawingColours(palette) }), "the file is the drawing of this project");
     assert.equal(drawn.stdout, renderLookMarkdown(proposal, defaults, { command: "propose-system.mjs --project-root . --surface pointer", drawing: LOOK_DRAWING_PATH, coloured: true, keyLine: keyColourLine(palette) }));
-    assert.ok(drawn.stdout.includes(`\nThe key colour \`#6C5CE7\` is drawn as \`${palette.roles.primary}\`: the palette keeps its hue`), drawn.stdout);
+    assert.ok(drawn.stdout.includes(`\nThe key colour \`#6C5CE7\` is drawn as \`${palette.roles.primary}\`: the palette keeps its hue and sets how light and how strong it is.\n`), drawn.stdout);
     writeFileSync(join(root, ".styleseed/words.json"), JSON.stringify(WORDS));
     const worded = run("--draw", "--words", ".\\.styleseed\\words.json");
     assert.deepEqual([worded.status, worded.stderr, worded.stdout], [0, "", drawn.stdout], "the words change the drawing alone");
@@ -2846,14 +2846,16 @@ test("--draw alone in a registry project: the sentence a pick uses there, before
 
 const DRAWN_AS = "In the drawing the page is `background`, the card is `surface` with `border` lines, the field and the plain button are `surface` with a `mutedForeground` edge, and the filled button is `primary`.";
 
-test("a key colour that is drawn as another one: both values and the true reason, for any readable palette (WO-27 part 4, 19)", () => {
+test("a key colour that is drawn as another one: both values and the generator's reason (WO-27 part 4, 19)", () => {
   const line = (options) => keyColourLine(generatePalette(options));
-  const UNREADABLE = "the text of the filled button could not be read on the key colour.";
-  assert.equal(line({ keyColor: "#14532D", character: "deep" }), "The key colour `#14532D` is drawn as `#215A35`: the palette keeps its hue and sets a lightness of its own for the filled button.", "the text could be read on it too");
+  assert.equal(line({ keyColor: "#14532D", character: "deep" }), "The key colour `#14532D` is drawn as `#215A35`: the palette keeps its hue and sets how light and how strong it is.");
   for (const options of [{ keyColor: "#FFD400", character: "calm" }, { keyColor: "#14532D", mode: "dark" }]) {
     const palette = generatePalette(options);
-    assert.ok(contrast(palette.roles.primaryForeground, options.keyColor) < 4.5);
-    assert.equal(keyColourLine(palette), `The key colour \`${options.keyColor}\` is drawn as \`${palette.roles.primary}\`: ${UNREADABLE}`);
+    // The reason is not that a text could not be read: the generator moved no lightness for that, and one ink of the
+    // palette can be read on each of these key colours.
+    assert.equal(palette.decisions.primaryAdjustedForContrast, false);
+    assert.ok(Math.max(contrast(palette.roles.foreground, options.keyColor), contrast(palette.roles.background, options.keyColor)) >= 4.5);
+    assert.equal(keyColourLine(palette), `The key colour \`${options.keyColor}\` is drawn as \`${palette.roles.primary}\`: the palette keeps its hue and sets how light and how strong it is.`);
   }
   const palette = generatePalette({ keyColor: "#14532D" });
   for (const same of [generatePalette({ keyColor: "#1B1B1B" }), { ...palette, input: { keyColor: palette.roles.primary.toLowerCase() } }]) assert.equal(keyColourLine(same), null, "drawn as it is");
@@ -3019,7 +3021,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
   ]);
   has("### 3. Ask one question", [
     "An update notice waits for the report.",
-    "open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain sentence on what it shows. Say so when the exact shade is yours, and when the document says the key colour is drawn as another one, with its reason",
+    "open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain sentence on what it shows. Say so when the exact shade is yours, and when their colour is drawn as one that looks different, with the document's reason",
     "`This is StyleSeed's default for <kind of product>. It is not measured.`",
     "the button sizes are StyleSeed's reading of `<system>`", "the fields' height only when it was measured there), and the rest is what the sentence for your look says.",
     "`This is my recommendation from StyleSeed's built-in looks. It is not measured.`",

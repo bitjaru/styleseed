@@ -131,7 +131,7 @@ test("SIZES.md: one row per screen and viewport, one line per control that does 
   assert.ok(text.startsWith("# Sizes — 1 screen, 2026-12-14\n"));
   assert.ok(text.includes("The file records `--ss-control-height` 32px (D-001), `--ss-control-radius` 6px (D-002).\n"));
   assert.ok(text.includes("| orders | 1440 | loaded | the same | 2 of 3 · 2 of 3 | 1 of 1 · 1 of 1 | 2 |\n| orders | 390 | loaded | the same | 2 of 2 · 2 of 2 | 1 of 1 · 1 of 1 | 2 |\n"), text);
-  assert.ok(text.includes("a link is counted as a button only when its class names it one (`btn`, `button`, or `cta`). Heights are read before `zoom` and `transform`."));
+  assert.ok(text.includes("a link is counted as a button only when its class names it one (`btn`, `button`, or `cta`), and a button drawn under 24px or over 80px is not counted. Heights are read before `zoom` and `transform`."));
   assert.ok(text.includes("## What fails `--gate`\n\nNone.\n"));
   assert.ok(text.includes("### orders @1440\n\n- button [24, 120, 88, 36]: height 36px does not follow; corner 16px does not follow\n"));
   const many = renderSizesMarkdown(reportOf([at(1440, [...follows, ...Array.from({ length: 25 }, () => button([36, 36], [6, 6]))])]));

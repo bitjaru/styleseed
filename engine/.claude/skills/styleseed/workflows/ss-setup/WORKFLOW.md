@@ -74,8 +74,8 @@ One message, in the person's language, in this order. An update notice waits for
 
 1. What you understood: what they are making, who uses it, and whether with a mouse or by touch.
 2. The picture: open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain
-   sentence on what it shows. Say so when the exact shade is yours, and when the document says the key colour is
-   drawn as another one, with its reason ("your yellow is darker here, so that the words on the button can be read").
+   sentence on what it shows. Say so when the exact shade is yours, and when their colour is drawn as one that
+   looks different, with the document's reason ("your yellow is darker here: the palette sets how light a colour is").
 3. Where it comes from. With `--recipe auto`: `This is StyleSeed's default for <kind of product>. It is not measured.`
    With a look you named: `This is my recommendation from StyleSeed's built-in looks. It is not measured.` With
    `--like`: the button sizes are StyleSeed's reading of `<system>` (the fields' corner too, when the document changes

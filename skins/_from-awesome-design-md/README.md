@@ -1,6 +1,6 @@
 # Using Brands from awesome-design-md
 
-Any of the 58+ brands in [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) can be turned into a skin by hand. A skin is tokens: it changes the colours, not the layout.
+Any of the 58+ brands in [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) can be turned into a skin by hand. A skin is tokens: it changes the colors, not the layout.
 
 ## How It Works
 

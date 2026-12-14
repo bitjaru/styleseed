@@ -860,6 +860,10 @@ Full guide: [engine/UPDATE.md](engine/UPDATE.md)
 
 **Get notified:** Click **Watch** → **Custom** → **Releases** on this repo.
 
+## Sponsors
+
+StyleSeed is free and MIT licensed. [GitHub Sponsors](https://github.com/sponsors/bitjaru) helps pay for maintenance and outside design review.
+
 ## License
 
 [MIT](LICENSE)

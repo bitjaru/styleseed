@@ -133,10 +133,12 @@ Use `--agent claude` for Claude Code. Review changes to:
 - `.styleseed/effective-rules.md`;
 - `.styleseed/manifest.json`;
 - `.styleseed/palette.json` and `.styleseed/palette.css` when a key color is generated;
-- `.styleseed/system.css`, written on every resolve; it sets the sizes of the project's look and, over them, the
-  default control height and the corners the decisions ledger records. A project that does not import it yet imports
-  it once in its global stylesheet, outside every `@layer`. A project that imports it and has no `recipes.css` draws
-  the look's sizes from then on wherever its styles read these variables and do not set them.
+- `.styleseed/system.css`, written on every resolve; it sets the sizes of the project's look (`product-ui` only) and,
+  over them, the default control height and the corners the decisions ledger records. A project that does not import
+  it yet imports it once in its global stylesheet, outside every `@layer`. The look's sizes yield to a value the
+  project sets outside a layer, a `recipes.css` imported there included. They win over a value set inside a layer and
+  over a `recipes.css` imported into one: such a project, and one that has neither, draws the look's sizes from then
+  on wherever its styles read these variables.
 
 The manifest's `engineRevision` must match the published revision, and `--check` must exit 0.
 Report both the old and new bundle hashes.

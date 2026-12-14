@@ -322,6 +322,12 @@ function checkCompiled(projectRoot, compiled) {
   return 0;
 }
 
+// After a mismatch: the command that writes the outputs again, with the selection `--check` was given.
+function resolveAgainLine(argv) {
+  const rest = argv.filter((arg) => !["--check", "--stdout"].includes(arg)).map((arg) => (/^[\w.:/@=\\-]+$/u.test(arg) ? arg : `"${arg}"`));
+  return `Resolve again: node <installed-ss-resolve>/scripts/resolve-context.mjs ${rest.join(" ")}`.trimEnd();
+}
+
 function resolveTargets(registry, args) {
   if (!registry) return [];
   const artifacts = [...registry.artifacts].sort((left, right) => left.id.localeCompare(right.id));
@@ -393,7 +399,11 @@ if (!registry) {
     legacyLock: lock,
     mode: "legacy",
   });
-  if (args.check) process.exit(checkCompiled(projectRoot, compiled));
+  if (args.check) {
+    const status = checkCompiled(projectRoot, compiled);
+    if (status) console.error(resolveAgainLine(process.argv.slice(2)));
+    process.exit(status);
+  }
   if (args.stdout) {
     process.stdout.write(compiled.bundle);
     process.exit(0);
@@ -403,7 +413,7 @@ if (!registry) {
   console.log(`wrote ${resolve(projectRoot, compiled.manifest.bundle.path)} (${Buffer.byteLength(compiled.bundle)} bytes, ${compiled.manifest.bundle.sha256})`);
   console.log(`wrote ${resolve(projectRoot, compiled.manifestPath)}`);
   if (compiled.paletteJson) console.log(`wrote ${resolve(projectRoot, ".styleseed/palette.json")} and ${resolve(projectRoot, ".styleseed/palette.css")}`);
-  console.log(`wrote ${resolve(projectRoot, SYSTEM_CSS_PATH)} (${systemCssDrawsLine(normalized.project.decisions ?? [], compiled.manifest.selection.recipe)}); import it once in the global stylesheet, outside every @layer`);
+  console.log(`wrote ${resolve(projectRoot, SYSTEM_CSS_PATH)} (${systemCssDrawsLine(normalized.project.decisions ?? [], compiled.manifest.selection.adapter === "product-ui" ? compiled.manifest.selection.recipe : null)}); import it once in the global stylesheet, outside every @layer`);
   process.exit(0);
 }
 
@@ -426,6 +436,7 @@ const compiledTargets = targets.map((entry) => compileContext({
 if (args.check) {
   let status = 0;
   for (const compiled of compiledTargets) status = Math.max(status, checkCompiled(projectRoot, compiled));
+  if (status) console.error(resolveAgainLine(process.argv.slice(2)));
   process.exit(status);
 }
 if (args.stdout) {

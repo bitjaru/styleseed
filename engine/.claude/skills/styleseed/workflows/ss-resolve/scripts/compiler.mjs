@@ -55,8 +55,8 @@ const PALETTE_DEFAULTS_BY_RECIPE = {
   "expressive-brand": { character: "vivid", temperature: "warm" },
 };
 
-// The sizes of the resolved brand recipe, for the stylesheet and the bundle section of a project without a registry.
-// Read there only: a registry compile needs neither.
+// The sizes of the resolved brand recipe, for the stylesheet and the bundle section of a product-ui project without a
+// registry. Read there only: no other compile needs them.
 const ENGINE_DEFAULTS = "ss-resolve/references/engine-defaults.json";
 function readLook(recipe) {
   const reinstall = "reinstall the skill";
@@ -353,14 +353,15 @@ export function compileContext({
   // the file the ledger is empty and the bundle is unchanged). The rules section is a hashed source, so a
   // ledger change that reaches this artifact's bundle changes the method hash (registry) or the bundle
   // and its source entry (legacy), and --check reports it.
+  // Only a project without a registry gets .styleseed/system.css, and only product-ui is drawn at a look's sizes: its
+  // bundle lists them in a section of their own.
+  const look = !registryMode && selection.adapter === "product-ui" ? readLook(recipe) : null;
   const rulesContent = renderRulesSection(catalog.rules ?? [], {
     grammar: reference ? selection.fallback : selection.grammar,
     adapter: selection.adapter,
     domain: selection.domain,
     page: selection.page,
-  }, { decisions: normalizedProject.decisions ?? [], artifactId: registryMode ? normalizedArtifact.id : null, ledgerPath: registryMode ? ".styleseed/project.json" : ".styleseed/decisions.json" });
-  // Only a project without a registry gets .styleseed/system.css, so only its bundle lists what the file draws.
-  const look = registryMode ? null : readLook(recipe);
+  }, { decisions: normalizedProject.decisions ?? [], artifactId: registryMode ? normalizedArtifact.id : null, ledgerPath: registryMode ? ".styleseed/project.json" : ".styleseed/decisions.json", systemCss: !registryMode && !look });
   const sections = [
     { id: "agent-execution", path: "catalog:agents", content: catalog.agents[agent] },
     { id: "core", path: "catalog:core", content: catalog.core },
@@ -396,9 +397,9 @@ export function compileContext({
   const paletteOutput = paletteGeneration ?? tokenCanon?.result ?? null;
   const paletteJson = paletteOutput ? `${stableStringify(paletteOutput)}\n` : null;
   const paletteCss = paletteOutput ? `${paletteOutput.css}\n` : null;
-  // A project without a registry always gets .styleseed/system.css: the sizes of its look, then what its ledger
-  // records. A registry compile never emits it.
-  const systemCss = look ? renderSystemCss(normalizedProject.decisions ?? [], look) : null;
+  // A project without a registry always gets .styleseed/system.css: the sizes of its look (product-ui), then what its
+  // ledger records. A registry compile never emits it.
+  const systemCss = registryMode ? null : renderSystemCss(normalizedProject.decisions ?? [], look);
   const bundleEntry = outputEntry("bundle", bundlePath, bundle);
   const outputs = [
     bundleEntry,

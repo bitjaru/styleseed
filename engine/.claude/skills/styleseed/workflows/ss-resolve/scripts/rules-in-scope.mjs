@@ -3,6 +3,7 @@
 // intersects the selection. Order is deterministic (priority, then id) so bundles stay stable.
 // Project decisions from the ledger render above the invariants; with no applicable decision the
 // section is byte-identical to a project without a ledger.
+import { systemCssParagraph } from "./system-css.mjs";
 
 const PRIORITY_RANK = { blocks: 0, strong: 1, advisory: 2 };
 
@@ -61,8 +62,9 @@ function renderDecision(entry) {
 
 // `ledgerPath` is where the entries are recorded: `.styleseed/project.json` for a registry, the array in
 // `.styleseed/decisions.json` for a project without one. What such a project draws of them is in a bundle section of
-// its own (system-css.mjs systemCssSection).
-export function renderRulesSection(rules, selection = {}, { decisions = [], artifactId = null, ledgerPath = ".styleseed/project.json" } = {}) {
+// its own (system-css.mjs systemCssSection); `systemCss` is passed for an adapter that has no such section, and a
+// paragraph after the entries says what the file draws.
+export function renderRulesSection(rules, selection = {}, { decisions = [], artifactId = null, ledgerPath = ".styleseed/project.json", systemCss = false } = {}) {
   const { invariants, defaults } = selectRules(rules, selection);
   const applicable = decisionsFor(decisions, artifactId);
   if (!invariants.length && !defaults.length && !applicable.length) return "";
@@ -81,6 +83,7 @@ export function renderRulesSection(rules, selection = {}, { decisions = [], arti
       "",
       ...applicable.map(renderDecision),
       "",
+      ...(systemCss ? [systemCssParagraph(applicable), ""] : []),
     ] : []),
     "## Invariants",
     "",

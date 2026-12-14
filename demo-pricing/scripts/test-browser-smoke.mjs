@@ -79,8 +79,8 @@ const newProductQuestion = {
   id: "which-design-system",
   question: "Which design system should my app start from?",
   answer: "There is no single best one. It depends on what the product is and who uses it. Start from a few decisions that fit together: a look, a key colour, and how tall and how round the controls are. Before you pick, look at how public design systems draw the same parts. When a tool recommends something, ask where the recommendation comes from. A value measured on public design systems is evidence. A default is a starting point.",
-  // WO-20 D: setup can take three sizes of a measured system, drawn first.
-  fit: "StyleSeed’s setup recommends one of its built-in looks for the kind of product and says that this is its own default, not a measured value. For control height and text size it shows counts from public design systems where it has them; its other sizes are its own defaults and are labelled so. Setup can take the button height and the button and field corners from one of the measured systems: it draws them and asks before recording them.",
+  // WO-27: setup draws one screen and asks once; it can take three sizes of a measured system (WO-20 D).
+  fit: "StyleSeed’s setup picks one of its built-in looks for the kind of product, draws a small screen of your product with it, and asks whether to build it like that. It says that the look is its own default, not a measured value. It can take the button height and the button and field corners from one of the measured systems instead: it draws them and asks before recording them. If you want to decide the sizes yourself, it shows counts from public design systems for control height and text size where it has them; its other sizes are its own defaults and are labelled so.",
 };
 const entities = { amp: "&", quot: "\"", lt: "<", gt: ">", "#x27": "'", "#39": "'" };
 

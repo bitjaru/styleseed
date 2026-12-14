@@ -2983,27 +2983,30 @@ test("setup asks once: the flow first, one message with the picture, the name on
   assert.ok(!BANNED.test(tokens));
 });
 
-test("the public sentences: setup can take three sizes of a measured system after drawing them; the page, the FAQ entry, and llms.txt (WO-20 D.5)", () => {
+test("the public sentences: setup draws one screen and asks, and can take three sizes of a measured system; the page, the FAQ entry, and llms.txt (WO-20 D.5, WO-27 2.3)", () => {
   const read = (path) => readFileSync(resolve(repoRoot, path), "utf8");
   const page = read("demo-pricing/app/systems/page.tsx");
-  const small = "Setup can take the button height and the button and field corners from one of these systems: it draws them first and asks. Table rows and menu items are shown here and not taken.";
+  const small = "Setup can take the button height and the button and field corners from one of these systems: it draws a small screen of your product with them first, and asks. Table rows and menu items are shown here and not taken.";
   assert.ok(page.includes(`${small} Heights are rounded to the nearest 4px.`));
   assert.ok(!page.includes("This page is for looking.") && !page.includes("Setup does not take a system from here yet."));
   for (const word of ["recipe", "kit", "well-made", "best", "official"]) assert.ok(!small.toLowerCase().includes(word), `the page's banned substring ${word}`);
   const entry = JSON.parse(read("demo-pricing/content/design-questions.json")).find((question) => question.id === "which-design-system");
-  assert.ok(entry.fit.endsWith(". Setup can take the button height and the button and field corners from one of the measured systems: it draws them and asks before recording them."), entry.fit);
+  assert.equal(entry.fit, "StyleSeed’s setup picks one of its built-in looks for the kind of product, draws a small screen of your product with it, and asks whether to build it like that. It says that the look is its own default, not a measured value. It can take the button height and the button and field corners from one of the measured systems instead: it draws them and asks before recording them. If you want to decide the sizes yourself, it shows counts from public design systems for control height and text size where it has them; its other sizes are its own defaults and are labelled so.");
+  assert.ok(read("demo-pricing/scripts/test-browser-smoke.mjs").includes(entry.fit), "the browser check reads the same text");
   assert.ok(!entry.fit.includes("not built yet"));
-  assert.equal(entry.steps[2], "Ask your agent to propose a starting system, look at the sizes drawn side by side, and say in your own words what to change.");
-  assert.equal(entry.prompt, "Set up a design system for this product. Tell me which look you recommend and where that recommendation comes from, show me the sizes it would change, drawn, and wait for my decision before you build more.");
+  assert.equal(entry.steps[2], "Ask your agent to draw a small screen of your product in the look it suggests, and say in your own words what to change.");
+  assert.equal(entry.prompt, "Set up a design system for this product. Draw a small screen of it in the look you suggest, tell me where that suggestion comes from, and wait for my answer before you build more.");
   for (const text of [entry.fit, entry.prompt, ...entry.steps]) assert.ok(!text.includes("rendered screen") && !text.includes("one screen drawn"), text);
   const llms = read("demo-pricing/public/llms.txt");
   const first = (llms.split(/\n[ \t]*\n/u)[1] ?? "").replace(/\s+/gu, " ");
+  const flow = "Setup chooses a brand recipe and a palette (built from a key colour), draws one small screen of the product with them, and asks the person whether to build it like that. A brand recipe is StyleSeed's default and is not measured. For a person who wants to decide the sizes, control height and text size come with counts from public design systems where the shipped evidence has them;";
   const router = "setup can take a project's control height and button and field corners from one of them, after drawing them.";
+  assert.ok(first.includes(flow), first);
   assert.ok(first.includes(`A newer measurement of seven design systems is at https://styleseed-demo.vercel.app/systems; ${router}`), first);
   assert.ok(first.includes("/systems") && first.includes("is not measured"), "validate-engine's two phrases still hold");
   assert.ok(!llms.includes("setup does not read it yet") && !llms.includes("is not built yet"));
   assert.ok(llms.includes(entry.fit), "llms.txt carries the FAQ entry's fit line");
-  for (const text of [small, entry.fit, router]) assert.ok(!BANNED.test(text), text.match(BANNED)?.[0]);
+  for (const text of [small, entry.fit, flow, router]) assert.ok(!BANNED.test(text), text.match(BANNED)?.[0]);
 });
 
 // --- touch: 44px drawn and written, recorded only for copied components (WO-20 D.4, WO-27 2.1) ----------------------

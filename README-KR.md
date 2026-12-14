@@ -272,14 +272,12 @@ Claude Code: /styleseed setup
 Codex:       $styleseed setup   # 또는 /skills에서 styleseed 선택
 ```
 
-그러면 Claude Code가 하나씩 물어봅니다:
-1. 어떤 앱? (SaaS, 이커머스, 핀테크...)
-2. 브랜드 색상? (선택 또는 헥스 코드 입력)
-3. 참고할 브랜드 스타일? (Stripe, Linear, Vercel... awesome-design-md에서 선택)
-4. 폰트?
-5. 앱 이름 + 첫 페이지?
-
-자동으로 설정하고 첫 페이지까지 생성해줍니다.
+그러면 이렇게 진행됩니다:
+1. 요청을 읽고 제품의 종류, 룩, 색을 스스로 정합니다
+2. 그 색과 크기로 내 제품의 작은 화면 하나를 그립니다
+3. 한 번만 묻습니다. 이대로 만들까요? 이상한 곳을 말하거나, 브랜드 색을 주거나, 잰 디자인 시스템 이름을 말해도 됩니다
+4. `STYLESEED.md`를 쓰고 규칙 번들을 만듭니다
+5. 첫 화면을 만들고 점수를 매기고 렌더링해서 확인합니다
 
 ### 방법 2: Claude Code한테 URL 주기
 
@@ -369,7 +367,7 @@ AI 코딩 도구는 기능적인 UI를 잘 만듭니다. 하지만 **기능적 �
 | `/styleseed resolve` | STYLESEED.md에서 문법·어댑터·브랜드 레시피 등 선택값만 10–20KB 규칙 번들과 출처 해시 manifest로 컴파일 |
 | `/styleseed build` | **화면 하나를 데모 방식 그대로** — 락 → 빌드 → 게이트(≥80) → 수정 후에만 보여줌. UI는 프리핸드 말고 이걸로 |
 | `/styleseed reference` | 이미지·URL·Figma·기존 UI를 근거·신뢰도·토큰·금지규칙이 있는 프로젝트 전용 룰셋으로 컴파일 |
-| `/styleseed setup` | 출력 문법·서피스 어댑터·9개 브랜드 레시피·도메인·아티팩트와 제한된 브랜드 값을 설정 |
+| `/styleseed setup` | 요청에서 문법·룩·색을 정하고 내 제품의 작은 화면을 그린 뒤, 이대로 만들지 한 번만 물음 |
 | `/styleseed dial` | 디자인 축 하나를 결정론적으로 올리고/내리기 (density·radius·color 등 7축) |
 | `/styleseed restyle` | 프리셋으로 룩 전체 교체 (swiss · editorial · technical · warm-dtc · minimal-mono · brutalist-lite) |
 | `/styleseed verify` | **비주얼 게이트** — 렌더 → 스크린샷을 직접 보고 픽셀 기준 채점 (폰트 미로딩, 죽은 여백, 찾기 어려운 우선순위) |

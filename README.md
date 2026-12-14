@@ -429,12 +429,12 @@ Claude Code: /styleseed setup
 Codex:       $styleseed setup   # or open /skills and choose styleseed
 ```
 
-The wizard then walks you through:
-1. Product job, surface, and output grammar
-2. One of nine brand recipes for morphology (`enterprise-workbench`, `public-service`, etc.)
-3. Brand color or a custom/built-in token skin
-4. Font, density, motion, and one signature move
-5. A compiled rule bundle, first build, score, and rendered verification
+Setup then:
+1. Works out the product job, output grammar, brand recipe, and palette from your request
+2. Draws one small screen of your product in those colors and sizes
+3. Asks one question: shall I build it like this? You can say what looks wrong, give your brand color, or name a measured design system
+4. Writes `STYLESEED.md` and compiles the rule bundle
+5. Builds the first screen, scores it, and checks it rendered
 
 > Don't see the skills? For Claude Code, check `.claude/skills/` and use the
 > `/styleseed` command. For Codex, check `.agents/skills/`, open `/skills`, or invoke
@@ -667,7 +667,7 @@ engine/
 | `/styleseed reference` | **Compile references into a project grammar** — evidence, confidence, semantic tokens, anti-patterns, and a transfer validation artifact |
 | `/styleseed dial` | Turn one axis up/down deterministically — `density denser`, `radius sharper`, `color more-muted`, `weight bolder`. Moves many tokens together, keeps the guardrails, re-gates |
 | `/styleseed restyle` | Re-style to a named aesthetic — `swiss` · `editorial` · `technical` · `warm-dtc` · `minimal-mono` · `brutalist-lite`. A coherent coordinate, not a stacked filter |
-| `/styleseed setup` | **Interactive wizard** — select output grammar + adapter + brand recipe, then bounded brand/profile values |
+| `/styleseed setup` | **One question with a picture** — works out the grammar, look, and colors from your request, draws a small screen of your product, and asks whether to build it like that |
 
 ### UI — Build It Right
 | Skill | What It Does |

@@ -379,7 +379,7 @@ if (!registry) {
   console.log(`wrote ${resolve(projectRoot, compiled.manifest.bundle.path)} (${Buffer.byteLength(compiled.bundle)} bytes, ${compiled.manifest.bundle.sha256})`);
   console.log(`wrote ${resolve(projectRoot, compiled.manifestPath)}`);
   if (compiled.paletteJson) console.log(`wrote ${resolve(projectRoot, ".styleseed/palette.json")} and ${resolve(projectRoot, ".styleseed/palette.css")}`);
-  console.log(`wrote ${resolve(projectRoot, SYSTEM_CSS_PATH)} (${systemCssDrawsLine(normalized.project.decisions ?? [])}); import it once in the global stylesheet, outside every @layer`);
+  console.log(`wrote ${resolve(projectRoot, SYSTEM_CSS_PATH)} (${systemCssDrawsLine(normalized.project.decisions ?? [], compiled.manifest.selection.recipe)}); import it once in the global stylesheet, outside every @layer`);
   process.exit(0);
 }
 

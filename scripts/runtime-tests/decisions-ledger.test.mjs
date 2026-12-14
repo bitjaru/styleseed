@@ -421,7 +421,10 @@ test("legacy round trip: .styleseed/decisions.json compiles into the bundle, --c
     for (const [id, text] of [["D-001", "controlHeights = 32"], ["D-002", "typeSizes = 12, 14, 16"], ["D-003", "radii = 4"], ["D-004", "tableRowHeights = 40"], ["D-005", "spacingBase = 8"]]) {
       assert.ok(bundle.includes(`- **${id}** (decision · ${text} · approved by example-designer, 2026-11-13): Recorded `), id);
     }
-    assert.equal(bundle.replace(/## Project decisions\n[\s\S]*?\n\n## Invariants/u, "## Invariants"), bare, "only the section is added");
+    // The sizes section of a lock project gains one sentence: D-001 records heights and names no default.
+    const sentence = "D-001 names no default height that its values hold, so the height is the look's.\n\n";
+    assert.ok(bundle.includes(sentence));
+    assert.equal(bundle.replace(sentence, "").replace(/## Project decisions\n[\s\S]*?\n\n## Invariants/u, "## Invariants"), bare, "the section and that sentence are the only additions");
     assert.equal(legacyResolve(root, ["--check"]).status, 0);
     writeLedger(root, clone(LEGACY_FIVE).map((entry) => (entry.id === "D-001" ? { ...entry, values: [36] } : entry)));
     const drifted = legacyResolve(root, ["--check"]);

@@ -243,12 +243,12 @@ test("the engine-default control-height statement of every recipe on both surfac
   }
 });
 
-test("engine defaults: version 1 is refused with the rebuild hint, version 2 needs controlHeight and every recipe's control height; the pack still reads only 1", () => {
+test("engine defaults: versions 1 and 2 are refused with the rebuild hint, version 3 needs controlHeight and every recipe's control height and nine sizes; the pack still reads only 1", () => {
   const raw = JSON.parse(readFileSync(resolve(resolveDir, "references/engine-defaults.json"), "utf8"));
   const file = { file: "ss-resolve/references/engine-defaults.json" };
-  assert.equal(raw.schemaVersion, 2);
-  assert.throws(() => normalizeEngineDefaults({ ...raw, schemaVersion: 1 }, file), /^Error: ss-resolve\/references\/engine-defaults\.json: schemaVersion: is 1, older than this proposer reads \(2\); rebuild with `node scripts\/build-evidence-pack\.mjs`, or reinstall the skill$/u);
-  assert.throws(() => normalizeEngineDefaults({ ...raw, schemaVersion: 3 }, file), /schemaVersion: is 3, newer than this proposer reads \(2\)/u);
+  assert.equal(raw.schemaVersion, 3);
+  for (const older of [1, 2]) assert.throws(() => normalizeEngineDefaults({ ...raw, schemaVersion: older }, file), new RegExp(`^Error: ss-resolve/references/engine-defaults\\.json: schemaVersion: is ${older}, older than this proposer reads \\(3\\); rebuild with \`node scripts/build-evidence-pack\\.mjs\`, or reinstall the skill$`, "u"));
+  assert.throws(() => normalizeEngineDefaults({ ...raw, schemaVersion: 4 }, file), /schemaVersion: is 4, newer than this proposer reads \(3\)/u);
   const { controlHeight, ...withoutKey } = raw;
   assert.throws(() => normalizeEngineDefaults(withoutKey), /defaults: missing controlHeight/u);
   const bad = (over, pattern) => assert.throws(() => normalizeEngineDefaults({ ...raw, controlHeight: { ...controlHeight, ...over } }), pattern);
@@ -263,6 +263,14 @@ test("engine defaults: version 1 is refused with the rebuild hint, version 2 nee
   assert.throws(() => normalizeEngineDefaults(recipe(0)), /recipes\.enterprise-workbench\.controlHeight: must be a positive number/u);
   const { controlHeight: _, ...recipeWithout } = raw.recipes["native-mobile"];
   assert.throws(() => normalizeEngineDefaults({ ...raw, recipes: { ...raw.recipes, "native-mobile": recipeWithout } }), /recipes\.native-mobile: missing controlHeight/u);
+  // WO-27 1.1: the nine sizes of every look, each a px value or a clamp(); nothing that could end a declaration.
+  const css = (value) => ({ ...raw, recipes: { ...raw.recipes, "public-service": { ...raw.recipes["public-service"], css: value } } });
+  const nine = raw.recipes["public-service"].css;
+  const { "--ss-icon-radius": _icon, ...eight } = nine;
+  assert.throws(() => normalizeEngineDefaults(css(undefined)), /recipes\.public-service\.css: must map the nine size variables/u);
+  assert.throws(() => normalizeEngineDefaults(css(eight)), /recipes\.public-service\.css: missing --ss-icon-radius/u);
+  assert.throws(() => normalizeEngineDefaults(css({ ...nine, "--ss-surface-shadow": "none" })), /recipes\.public-service\.css: unknown key\(s\) --ss-surface-shadow/u);
+  for (const value of ["0", 12, "12", "1rem", "12px;", "12px} body{display:none", "var(--x)", "clamp(1px, 2vw, 3px); color: red", "clamp(1px, var(--x), 3px)", "-4px", "12px\n", "12px /* x */"]) assert.throws(() => normalizeEngineDefaults(css({ ...nine, "--ss-section-gap": value })), /recipes\.public-service\.css: --ss-section-gap must be a px value such as 12px or a clamp\(…\) of them/u, String(value));
   const { default: _root, ...withoutRoot } = raw.recipes;
   assert.throws(() => normalizeEngineDefaults({ ...raw, recipes: withoutRoot }), /recipes: must hold `default`/u);
   assert.deepEqual(normalizeEngineDefaults(raw), raw, "the committed file passes unchanged");

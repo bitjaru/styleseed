@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:66e6dba043f3f406049faf55a43f2ff11b099d9f4073fb16eddb3607b2aba1e8",
+  "engineRevision": "sha256:45910a5fb354580b587d8c030fdcfbc47f89260008a05299aff7932c59fee104",
   "distributionSource": {
     "schemaVersion": 1,
     "channel": "edge",
@@ -10,7 +10,7 @@
   },
   "distributions": {
     "core": {
-      "revision": "sha256:66e6dba043f3f406049faf55a43f2ff11b099d9f4073fb16eddb3607b2aba1e8",
+      "revision": "sha256:45910a5fb354580b587d8c030fdcfbc47f89260008a05299aff7932c59fee104",
       "files": [
         {
           "path": "LICENSE",
@@ -154,8 +154,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/engine-defaults.json",
-          "sha256": "1edfc5324233601983b3b5d5421b41fde13629af0d9f0c3666b62a33a097207e",
-          "bytes": 3375
+          "sha256": "9d79908bf7e2f641309cfc2df391ecc32a1b0ad6bb186876586cb677c83dd849",
+          "bytes": 6672
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/evidence-pack.json",
@@ -209,8 +209,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-          "sha256": "6271607e97c9fe24e7755dd3429e8b1f165bb3b51e5fa9ec32b03bab6c0d73ef",
-          "bytes": 25274
+          "sha256": "5297640315b3a58365224cd5b15cf06d2e255a4deba61db18613e91ea392c34d",
+          "bytes": 26283
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -259,13 +259,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-          "sha256": "80d1b3b721d9b098feb460420264e1735f3ea0cf3d7f63040dcbcc0fce4cdd8d",
-          "bytes": 19591
+          "sha256": "4ade98b3cfd08eee1231b5a803637e6f61db60365f4d64ab545c3e9819f45564",
+          "bytes": 19627
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-          "sha256": "5079301b0d614222e2c377d59331b1153e72233ee453e2da91112a96e29eb82e",
-          "bytes": 5496
+          "sha256": "664109b5be91aae984f3b10e6dd5da296692974896a0918e57017b7868e23469",
+          "bytes": 5283
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -289,13 +289,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-css.mjs",
-          "sha256": "47fd8721cd1454134ac9bd1ce3e5bf7cf00aa075971bb85e0a5b08428303869d",
-          "bytes": 7478
+          "sha256": "e45539d4a6ecde7383d758041956c0688fbdfac89b419ada3ac0416d75006170",
+          "bytes": 12311
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs",
-          "sha256": "05ff2313f510195d255d26e78d20e2a3ea5785dffaeb1a068df71d7ade3f5f41",
-          "bytes": 131023
+          "sha256": "705058045073cf7d9eceda72fe89d94a44142e84444e697e78dfc00cd80a92c6",
+          "bytes": 130714
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/token-canon.mjs",
@@ -665,7 +665,7 @@
       ]
     },
     "skills": {
-      "revision": "sha256:90d676426f895a71749a39973d7d4e841370767fbea768e0a5f189dac4c65f45",
+      "revision": "sha256:779570353815d7e4b3d0a2668aa9d48a1676f18df00154ec1df5af398cc0e1d2",
       "files": [
         {
           "path": "engine/.claude/skills/styleseed/SKILL.md",
@@ -799,8 +799,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/engine-defaults.json",
-          "sha256": "1edfc5324233601983b3b5d5421b41fde13629af0d9f0c3666b62a33a097207e",
-          "bytes": 3375
+          "sha256": "9d79908bf7e2f641309cfc2df391ecc32a1b0ad6bb186876586cb677c83dd849",
+          "bytes": 6672
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/evidence-pack.json",
@@ -854,8 +854,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-          "sha256": "6271607e97c9fe24e7755dd3429e8b1f165bb3b51e5fa9ec32b03bab6c0d73ef",
-          "bytes": 25274
+          "sha256": "5297640315b3a58365224cd5b15cf06d2e255a4deba61db18613e91ea392c34d",
+          "bytes": 26283
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -904,13 +904,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-          "sha256": "80d1b3b721d9b098feb460420264e1735f3ea0cf3d7f63040dcbcc0fce4cdd8d",
-          "bytes": 19591
+          "sha256": "4ade98b3cfd08eee1231b5a803637e6f61db60365f4d64ab545c3e9819f45564",
+          "bytes": 19627
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-          "sha256": "5079301b0d614222e2c377d59331b1153e72233ee453e2da91112a96e29eb82e",
-          "bytes": 5496
+          "sha256": "664109b5be91aae984f3b10e6dd5da296692974896a0918e57017b7868e23469",
+          "bytes": 5283
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -934,13 +934,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-css.mjs",
-          "sha256": "47fd8721cd1454134ac9bd1ce3e5bf7cf00aa075971bb85e0a5b08428303869d",
-          "bytes": 7478
+          "sha256": "e45539d4a6ecde7383d758041956c0688fbdfac89b419ada3ac0416d75006170",
+          "bytes": 12311
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs",
-          "sha256": "05ff2313f510195d255d26e78d20e2a3ea5785dffaeb1a068df71d7ade3f5f41",
-          "bytes": 131023
+          "sha256": "705058045073cf7d9eceda72fe89d94a44142e84444e697e78dfc00cd80a92c6",
+          "bytes": 130714
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/token-canon.mjs",
@@ -1303,8 +1303,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/engine-defaults.json",
-      "sha256": "1edfc5324233601983b3b5d5421b41fde13629af0d9f0c3666b62a33a097207e",
-      "bytes": 3375
+      "sha256": "9d79908bf7e2f641309cfc2df391ecc32a1b0ad6bb186876586cb677c83dd849",
+      "bytes": 6672
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/evidence-pack.json",
@@ -1358,8 +1358,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-      "sha256": "6271607e97c9fe24e7755dd3429e8b1f165bb3b51e5fa9ec32b03bab6c0d73ef",
-      "bytes": 25274
+      "sha256": "5297640315b3a58365224cd5b15cf06d2e255a4deba61db18613e91ea392c34d",
+      "bytes": 26283
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -1408,13 +1408,13 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-      "sha256": "80d1b3b721d9b098feb460420264e1735f3ea0cf3d7f63040dcbcc0fce4cdd8d",
-      "bytes": 19591
+      "sha256": "4ade98b3cfd08eee1231b5a803637e6f61db60365f4d64ab545c3e9819f45564",
+      "bytes": 19627
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-      "sha256": "5079301b0d614222e2c377d59331b1153e72233ee453e2da91112a96e29eb82e",
-      "bytes": 5496
+      "sha256": "664109b5be91aae984f3b10e6dd5da296692974896a0918e57017b7868e23469",
+      "bytes": 5283
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -1438,13 +1438,13 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/system-css.mjs",
-      "sha256": "47fd8721cd1454134ac9bd1ce3e5bf7cf00aa075971bb85e0a5b08428303869d",
-      "bytes": 7478
+      "sha256": "e45539d4a6ecde7383d758041956c0688fbdfac89b419ada3ac0416d75006170",
+      "bytes": 12311
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs",
-      "sha256": "05ff2313f510195d255d26e78d20e2a3ea5785dffaeb1a068df71d7ade3f5f41",
-      "bytes": 131023
+      "sha256": "705058045073cf7d9eceda72fe89d94a44142e84444e697e78dfc00cd80a92c6",
+      "bytes": 130714
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/token-canon.mjs",

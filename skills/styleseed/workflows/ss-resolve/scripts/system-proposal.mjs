@@ -14,7 +14,7 @@
 // Pure: no I/O, no clock; the same input gives the same bytes.
 import { FACT_LEDGER, isApproved, proposeDecisions } from "./reference-contract.mjs";
 import { defaultHeightSource, parseDefaultHeight } from "./runtime-contract.mjs";
-import { systemCssDraws } from "./system-css.mjs";
+import { ROW_NAMES, lookCssError, systemCssDraws } from "./system-css.mjs";
 
 export const PROPOSAL_VERSION = 2;
 // A corpus value is proposed when it leads on at least minLineages measured systems, on at least
@@ -89,7 +89,7 @@ function checker(file, hint = REBUILD) {
   return { fail, keys, array, version };
 }
 const PACK_SCHEMA = 1;
-const DEFAULTS_SCHEMA = 2;
+const DEFAULTS_SCHEMA = 3;
 const viewportOk = (value) => value === "both" || (Number.isInteger(value) && value > 0);
 const bucketValueOk = (value) => (typeof value === "number" && Number.isFinite(value)) || typeof value === "boolean" || value === "mixed";
 
@@ -204,8 +204,10 @@ export function normalizeEngineDefaults(input, { file = "engine-defaults.json" }
   if (!Object.hasOwn(input.recipes, "default")) fail("recipes", "must hold `default` (the :root block of recipes.css), the control height of a project that names no recipe");
   const recipes = {};
   for (const [id, recipe] of Object.entries(input.recipes)) {
-    keys(recipe, RECIPE_KEYS, `recipes.${id}`);
-    recipes[id] = Object.fromEntries(RECIPE_KEYS.map((key) => [key, key === "controlHeight" ? positive(recipe[key], `recipes.${id}.${key}`) : numberOrNull(recipe[key], `recipes.${id}.${key}`)]));
+    keys(recipe, [...RECIPE_KEYS, "css"], `recipes.${id}`);
+    const cssError = lookCssError(recipe.css);
+    if (cssError) fail(`recipes.${id}.css`, cssError);
+    recipes[id] = { ...Object.fromEntries(RECIPE_KEYS.map((key) => [key, key === "controlHeight" ? positive(recipe[key], `recipes.${id}.${key}`) : numberOrNull(recipe[key], `recipes.${id}.${key}`)])), css: { ...recipe.css } };
   }
   keys(input.controlHeight, ["variable", "offsets"], "controlHeight");
   if (input.controlHeight.variable !== CONTROL_HEIGHT_VARIABLE) fail("controlHeight.variable", `must be "${CONTROL_HEIGHT_VARIABLE}"`);
@@ -944,17 +946,6 @@ function readingSentence(measured, claim, source, value) {
   if (match[2] === measured.run && system.readings[claim].value !== value) return "";
   return ` From StyleSeed's reading of ${system.name}, run ${match[2]} (${MEASURED_PAGE}#${system.id}).`;
 }
-
-const ROW_NAMES = Object.freeze({
-  controlHeight: "Default height of controls (buttons, inputs, selects, tabs)",
-  controlRadius: "Corner of buttons and the controls that share it",
-  fieldRadius: "Corner of inputs, selects, and textareas",
-  insetRadius: "Corner of list rows",
-  surfaceRadius: "Corner of cards",
-  surfacePadding: "Padding inside a section card and the other pattern cards",
-  sectionGap: "Gap between sections",
-  pageGutter: "Side margin of the page",
-});
 
 /**
  * The system the project starts with: what the shipped components draw with its look, what its ledger records, and

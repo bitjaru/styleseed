@@ -10,14 +10,15 @@
 // the run that is in neither CLAIM_USES nor NOT_PACKED, until someone says how the proposer may use it.
 //
 // buildEngineDefaults reads what the engine ships (component heights and text sizes, recipe radii, gaps,
-// and control heights, the offsets from --ss-control-height that the shipped components draw, the
-// starting spacing set of a rule) from the source, so "not measured" is structural: these numbers live
-// in their own file and the proposer always labels them as unmeasured.
+// and control heights, the sizes of each recipe as CSS text, the offsets from --ss-control-height that
+// the shipped components draw, the starting spacing set of a rule) from the source, so "not measured" is
+// structural: these numbers live in their own file and the proposer always labels them as unmeasured.
 import { DECISION_AXES } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs";
+import { LOOK_SIZES, LOOK_VALUE } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-css.mjs";
 import { classFacts as readClassFacts, controlHeightOffset, controlHeightProblem, parseSource, splitClass } from "../build-component-contracts.mjs";
 
 export const PACK_VERSION = 1;
-export const DEFAULTS_VERSION = 2;
+export const DEFAULTS_VERSION = 3;
 export const GENERATED_BY = "scripts/build-evidence-pack.mjs";
 
 // claim id → how the proposer may use it. `use`: `value` = a numeric bucket is a candidate value of the
@@ -222,7 +223,20 @@ export function buildEngineDefaults({ sources, componentFiles, colours = new Set
     };
   }
 
+  // Beside the plain px numbers of recipeRadii, each recipe carries `css`: the text of its sizes as recipes.css
+  // writes them (a clamp() stays a clamp()), which the resolver copies into .styleseed/system.css.
   const recipes = recipeRadii(recipesCss);
+  for (const { id, selector, block } of recipeBlocks(recipesCss)) {
+    const css = {};
+    for (const { variable } of LOOK_SIZES) {
+      const value = recipeValue(block, variable.slice("--ss-".length));
+      css[variable] = value ?? null;
+      if (variable === CONTROL_HEIGHT_VARIABLE) continue; // its own message is below
+      if (value === undefined) problems.push(`engine/css/recipes.css: the ${selector} block does not declare ${variable}; every block states the nine sizes of its look`);
+      else if (!LOOK_VALUE.test(value)) problems.push(`engine/css/recipes.css: the ${selector} block declares ${variable}: ${value}; write a px value such as 12px (0px, not 0) or a clamp(…) of them`);
+    }
+    recipes[id].css = css;
+  }
   if (!Object.hasOwn(recipes, "default")) problems.push("engine/css/recipes.css: no :root block; the engine defaults read the fallback recipe from it");
   if (Object.keys(recipes).length < 2) problems.push("engine/css/recipes.css: no [data-styleseed-recipe=\"<id>\"] block; the engine defaults read recipe radii from them");
   // Every block states its control height (WO-17 B2); unlike the radii it is never null.

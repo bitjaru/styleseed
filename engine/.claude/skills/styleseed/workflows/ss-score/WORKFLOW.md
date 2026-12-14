@@ -247,7 +247,7 @@ a −4.
 Gate mode applies within an authorized build or fix task. Plain scoring stays read-only with
 respect to implementation and configuration. A low score is not permission to begin editing.
 
-1. Score the just-generated UI and run the deterministic check with `--gate`.
+1. Score the just-generated UI and, in a registry project, run the deterministic check with `--gate`.
 2. If **< 80** or **any blocking finding** exists, return findings to the authorized implementation
    step (blocking first), then re-score after fixes.
    `/ss-review` can explain findings but is read-only; it is not the editing step.

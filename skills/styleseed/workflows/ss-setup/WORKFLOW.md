@@ -60,8 +60,8 @@ node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surfac
 ```
 
 Use `--surface pointer` when the product is used with a mouse first, and add `--like <id>` when the request already
-names one of the measured systems of step 4. The command writes one page under `.styleseed/proposals/` and prints a document for
-you; the sizes are in the document, and none is in the drawing.
+names one of the measured systems of step 4. The command writes one page under `.styleseed/proposals/` and prints a
+document for you; the sizes are in the document, and none is in the drawing.
 
 A deck, a report, a carousel, or a single graphic has no drawing: describe the choice in two or three plain sentences
 and ask the same question.
@@ -241,10 +241,10 @@ spacing unit, a value and its basis, strongest first: what the project recorded,
 the measured design systems that ship with this skill, and last the engine default, labelled not measured.
 
 Present "The system this project starts with" and "To take it" first, then one axis at a time with its counts as
-printed, each with the date of its run: the page of measured systems shows more systems, from a later run. Where the
-counts split or are thin, show the distribution and what the choice depends on; do not pick for the person. They take
-the proposed value, another option, a value of their own, or skip the axis. For anything other than the printed entry,
-get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>` (with
+printed. Say the date of the run with each count and, when the corpus line names a later run on the page of measured
+systems, say that too. Where the counts split or are thin, show the distribution and what the choice depends on; do not
+pick for the person. They take the proposed value, another option, a value of their own, or skip the axis. For anything
+other than the printed entry, get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>` (with
 `--draw`, also a picture of it): one height recorded alone flags the other sizes of the shipped components. For an
 entry marked as one part of a set, ask for the remaining values first.
 

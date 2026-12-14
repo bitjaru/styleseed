@@ -145,6 +145,9 @@ test("a project without a registry: one sentence says the checker does not run t
     const build = doc("ss-build");
     assert.ok(build.slice(build.indexOf("## Step 4"), build.indexOf("## Step 5")).includes(`In a project without a registry the checker and the evidence gate ${same}`));
     assert.ok(doc("ss-score").includes("the checker and the evidence gate do not run; the checker ends with `SS000`. Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the number is your own reading."));
+    // No other sentence of these workflows asks for the checker without saying that it is a registry project's.
+    assert.ok(doc("ss-score").includes("1. Score the just-generated UI and, in a registry project, run the deterministic check with `--gate`."));
+    assert.ok(doc("ss-lint").includes("In a registry project, for a reproducible, artifact-bound scan") && doc("ss-lint").includes("In a registry project, use the canonical checker above for executable diagnostics; in a project without one it does not run."));
     // One registry file alone is a broken registry, not a project without one.
     mkdirSync(resolve(projectRoot, ".styleseed"), { recursive: true });
     writeFileSync(resolve(projectRoot, ".styleseed/project.json"), "{}\n");

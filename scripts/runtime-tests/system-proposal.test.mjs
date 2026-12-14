@@ -1247,7 +1247,7 @@ test("wording of the added documentation: counts only, no banned word; setup sti
   // WO-20 S: the first section, in each place that describes the document.
   const flat = (text) => text.replace(/\s+/gu, " ");
   assert.ok(flat(proposing).includes("Its `SYSTEM.md` opens with the system the project starts with: one table of what the shipped components draw with the project's look and what its ledger records, then one entry to take it or the reason there is none."), proposing);
-  assert.ok(flat(parts["ss-setup, the sizes"]).includes("Present \"The system this project starts with\" and \"To take it\" first, then one axis at a time with its counts as printed, each with the date of its run"), "setup: the first section first");
+  assert.ok(flat(parts["ss-setup, the sizes"]).includes("Present \"The system this project starts with\" and \"To take it\" first, then one axis at a time with its counts as printed."), "setup: the first section first");
   for (const name of ["ss-tokens propose"]) {
     assert.ok(flat(parts[name]).includes("The document opens with \"The system this project starts with\", one table of what the look draws and what the ledger records, and under \"To take it\" one entry or the reason there is none; present that first, then the blocks."), name);
     assert.ok(flat(parts[name]).includes("For a control height taken from the corpus or chosen by the person, get the entry from `--default-height <px>`: one height recorded alone flags the other sizes of the shipped components."), name);
@@ -3024,7 +3024,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
   for (const words of ["one axis at a time", "axis by axis", "--entry", "--write", "--default-height", "SYSTEM.md", "skipped axis"]) assert.ok(!flow.includes(words), `the flow says ${words}`);
   const last = has(LAST, [
     "It is not a step of the flow.", "propose-system.mjs --project-root . --surface pointer --write",
-    "then one axis at a time with its counts as printed, each with the date of its run: the page of measured systems shows more systems, from a later run.", "do not pick for the person.",
+    "then one axis at a time with its counts as printed. Say the date of the run with each count and, when the corpus line names a later run on the page of measured systems, say that too.", "do not pick for the person.",
     "get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>`", "one height recorded alone flags the other sizes of the shipped components.",
     "Never fill in a name yourself and never record a skipped axis.", "If nobody can answer, record nothing and report the proposals as open.",
   ]);

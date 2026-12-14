@@ -32,8 +32,8 @@ Description: $ARGUMENTS
 ## Instructions
 
 1. Read the design language reference:
-   - https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md,
-     sections on Microcopy Tone Guide and UX Writing. When it cannot be opened, go on with step 2.
+   - https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md
+     (the sections on Microcopy Tone Guide and UX Writing). When it cannot be opened, go on with step 2.
 
 2. Apply the voice principles:
 

@@ -27,8 +27,8 @@ Target: **$ARGUMENTS**
 1. Read the target file and identify all data-dependent areas.
 
 2. Read the design language reference:
-   - https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md,
-     sections on Loading States (Skeleton), Empty States, Error States. When it cannot be opened, go on with this
+   - https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md
+     (the sections on Loading States (Skeleton), Empty States, Error States). When it cannot be opened, go on with this
      workflow's own rules.
 
 3. For each data-dependent area, implement ALL 4 states:

@@ -18,8 +18,8 @@ When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, reso
 - For general framer-motion docs or learning → use the framer-motion site
 - For non-React motion (CSS-only transitions, GSAP) — this skill targets `motion.X` JSX only
 - For full scroll-linked timelines or parallax — out of scope for *this* skill (it does per-component
-  seeds/moves). Note these ARE allowed on a marketing/landing/brand page (§43,
-  Cinematic tier, of https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md; when it cannot
+  seeds/moves). Note these ARE allowed on a marketing/landing/brand page (see §43,
+  Cinematic tier, of https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md and, when it cannot
   be opened, go on with this workflow's own rules); just build them with a scroll library, not this skill. On app/data surfaces they
   stay banned.
 - For tweaking the existing FadeIn/FadeUp/Stagger wrappers — edit `engine/components/ui/motion.tsx` directly

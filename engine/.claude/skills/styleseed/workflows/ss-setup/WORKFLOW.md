@@ -29,14 +29,16 @@ Infer it from the request and the project, as "How to choose" below says: what i
 with a mouse or by touch. Ask about the product only when the request does not say what is being made.
 
 Always settle a key colour: the person's when they gave one, else the primary of the palette you chose (in its
-`--show palettes:<id>` text), reported as your choice. Without one the resolver fills in a purple of its own.
+`--show palettes:<id>` text), reported as your choice. When they gave it as a word, the colour is theirs and the exact
+shade is yours. Without one the resolver fills in a purple of its own.
 
-Resolve with the selection as flags (`--agent codex` in Codex):
+Resolve with the selection as flags (`--agent codex` in Codex). `--palette-mode` is the palette's own `Mode`, in the
+same text, unless the person asked for the other one; without it a dark palette comes out light.
 
 ```bash
 node <installed-ss-resolve>/scripts/resolve-context.mjs --project-root . --agent claude --adapter product-ui \
   --grammar consumer-service --domain booking --page form --recipe auto \
-  --palette civic-blue --key-color "#0B5CAD" --palette-character balanced
+  --palette civic-blue --palette-mode light --key-color "#0B5CAD" --palette-character balanced
 ```
 
 Do not write `STYLESEED.md` yet. It is written on the answer, so a setup that stops here is still "missing design
@@ -68,15 +70,16 @@ and ask the same question.
 
 ### 3. Ask one question
 
-One message, in the person's language, in this order:
+One message, in the person's language, in this order. An update notice waits for the report.
 
 1. What you understood: what they are making, who uses it, and whether with a mouse or by touch.
 2. The picture: open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain
-   sentence on what it shows.
+   sentence on what it shows. Say so when the exact shade is yours, and when the document says the key colour is
+   drawn as another one, with its reason ("your yellow is darker here, so that the words on the button can be read").
 3. Where it comes from. With `--recipe auto`: `This is StyleSeed's default for <kind of product>. It is not measured.`
    With a look you named: `This is my recommendation from StyleSeed's built-in looks. It is not measured.` With
    `--like`: the button sizes are StyleSeed's reading of `<system>` (the fields' corner too, when the document changes
-   it), and the rest is StyleSeed's default, not measured.
+   it; the fields' height only when it was measured there), and the rest is what the sentence for your look says.
 4. The question: shall I build it like this? With two pictures, ask about the second.
 5. What else they may answer: say what looks wrong, give their brand colour, or name one of the measured systems.
 
@@ -122,14 +125,13 @@ Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.
 the drawing's document names for it, the edges of fields and plain buttons included. On a touch product, controls are
 `max(44px, var(--ss-control-height))`, as the bundle says.
 
-**Do not go through control height, text sizes, corners, row height, and spacing one by one.** The picture settled
-them.
+**Do not go through control height, text sizes, corners, row height, and spacing one by one.** The picture settled them.
 
-The resolver also writes `.styleseed/system.css`, the sizes of the look and, over them, the recorded ones. Import it
-once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not
+The resolver also writes `.styleseed/system.css`, the sizes of the look (`product-ui` only) and, over them, the recorded
+ones, and `.styleseed/palette.css`, the colour roles of the palette it generated, which have no value without it. Import
+each once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not
 through `@import … layer(…)`. The path is relative to that stylesheet: `@import "../.styleseed/system.css";` from a
-Next.js `app/globals.css`, `@import "../../.styleseed/system.css";` from `src/styles/`. When the project has no global
-stylesheet yet, add the import when the stylesheet is created.
+Next.js `app/globals.css`, `@import "../../.styleseed/system.css";` from `src/styles/`.
 
 If the user asked for a first screen, run `/ss-score` to the gate floor, finish with `/ss-verify` when renderable, and
 measure the built screen. The command does not find the browser by itself:
@@ -139,15 +141,11 @@ node <installed-ss-verify>/scripts/drift-report.mjs <url> --out .styleseed/evide
   --structure --sizes --gate --browser <path to the project's playwright/index.mjs>
 ```
 
-When the project has no Playwright, do not install it and do not ask about it: say in the report that the screen was
-not checked in a browser.
+When the project has no Playwright, do not install it and do not ask about it; report the screen as not checked there.
 
 ### 6. Report
 
-First, in plain words: what the person chose; what is StyleSeed's default, not measured; what you chose yourself
-(always the text sizes and the row heights, and any colour the person did not give). Then the lock, bundle, and
-manifest paths, the files changed, the entries recorded, the score, and what was checked in a browser. Mention
-`/ss-reference` as the path for references that need their own grammar.
+Report as Step 6 of the [build workflow](../ss-build/WORKFLOW.md) says. An update notice comes last, in one sentence.
 
 ## How to choose
 
@@ -164,8 +162,7 @@ node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer
   `single-frame`.
 - **Output grammar**, exactly one, by the job: `consumer-service`, `operations-console`, `technical-instrument`,
   `editorial-reading`, `commerce-conversion`, `institutional-service`, `expressive-marketing`, `sequential-story`, or
-  `reference:<slug>` when `/ss-reference` already compiled one. Toss is one reference family for `consumer-service`,
-  not a universal default. If none fits and the user has references, route to `/ss-reference`.
+  `reference:<slug>` when `/ss-reference` compiled one. Toss is one reference family of the first, not a default for all.
 - **Domain and page type** control composition.
 - **Brand recipe**, the look: `auto` when the grammar's own fits, an explicit one when the product needs another
   geometry or density. From round to square buttons: `calm-consumer`, `native-mobile`, `expressive-brand`,
@@ -223,9 +220,10 @@ mapped, never generated. Spacing roles are recommended and kept per artifact wit
 - Locked: YYYY-MM-DD
 ```
 
-`--key-color` goes to `Key color` and `Primary action`; an `auto` stays `auto`. For a compiled grammar use its actual
-path and confidence. Reject unknown enum values rather than treating the lock as an exemption. Decided sizes go to the
-decisions ledger, not to lock lines.
+`--key-color` goes to `Key color` and `Primary action`; an `auto` stays `auto`. `Motion` is one of
+`spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`. For a compiled grammar use its actual path and
+confidence. The resolver refuses an unknown value for a flag and for `Motion`; it does not check the other lines, such as
+`Font`, `Radius`, and `Density`. Decided sizes go to the decisions ledger, not to lock lines.
 
 ## When the person wants to decide the sizes themselves
 
@@ -236,17 +234,16 @@ node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surfac
 ```
 
 Add `--artifact <id>` in a registry project and `--reference <slug>` for each reference measured with `/ss-reference`.
-It writes `.styleseed/proposals/SYSTEM.md`: for control height, type sizes, corner radius, table row height, and
-spacing unit, a value and its basis, strongest first: what the project recorded, what the person measured, counts over
-the measured design systems that ship with this skill, and last the engine default, labelled not measured.
+It writes `.styleseed/proposals/SYSTEM.md`: control height, type sizes, corner radius, table row height, and spacing
+unit, each with a value and what the value rests on.
 
 Present "The system this project starts with" and "To take it" first, then one axis at a time with its counts as
 printed. Say the date of the run with each count and, when the corpus line names a later run on the page of measured
 systems, say that too. Where the counts split or are thin, show the distribution and what the choice depends on; do not
 pick for the person. They take the proposed value, another option, a value of their own, or skip the axis. For anything
-other than the printed entry, get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>` (with
-`--draw`, also a picture of it): one height recorded alone flags the other sizes of the shipped components. For an
-entry marked as one part of a set, ask for the remaining values first.
+other than the printed entry, get the entry from `--entry <axis>=<values>`, and a control height from
+`--default-height <px>` (in a project without a registry, `--draw` adds a picture of it): one height recorded alone
+flags the other sizes of the shipped components. For an entry marked as one part of a set, ask for the other values first.
 
 Append only what the person chose to the ledger (`decisions` in `.styleseed/project.json`, or the array in
 `.styleseed/decisions.json` without a registry), numbered from the next free `D-` id, with `approvedBy` set to the name
@@ -256,7 +253,7 @@ answer, record nothing and report the proposals as open. Then resolve again. Det
 
 ## Rules
 
-- One question with a picture. A second one only for the name a measured system's sizes are recorded under.
-- Output grammar, brand recipe, and palette recipe are required; `auto` resolves to a maintained one.
+- One question with a picture. Another only where a step asks it: what is being made, which system was meant, which
+  picture to keep, and the name a measured system's sizes are recorded under.
 - A skin is tokens, not design judgment. Never fetch a brand `DESIGN.md` and treat its palette as a complete rule set.
 - Never scaffold an unscored first page or claim visual verification without a screenshot.

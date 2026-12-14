@@ -20,7 +20,7 @@ node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:<id>
 node <installed-ss-resolve>/scripts/resolve-context.mjs --show profiles
 ```
 
-Read also https://github.com/bitjaru/styleseed/blob/main/engine/PRODUCT-PRINCIPLES.md. When it cannot
+Read also https://github.com/bitjaru/styleseed/blob/main/engine/PRODUCT-PRINCIPLES.md and, when it cannot
 be opened, go on with this workflow's own rules. Profiles are coordinated visual axes; output grammars organize
 attention, information, and action. Keep them separate.
 

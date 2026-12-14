@@ -15,8 +15,8 @@ When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, reso
 
 Do not merely imitate the supplied screen. Read these first, then execute the compiler pipeline in full:
 
-- https://github.com/bitjaru/styleseed/blob/main/engine/REFERENCE-COMPILER.md, the pipeline
-- https://github.com/bitjaru/styleseed/blob/main/engine/RULESETS.md, "Required grammar contract"
+- https://github.com/bitjaru/styleseed/blob/main/engine/REFERENCE-COMPILER.md (the pipeline)
+- https://github.com/bitjaru/styleseed/blob/main/engine/RULESETS.md ("Required grammar contract")
 - https://github.com/bitjaru/styleseed/blob/main/engine/PRODUCT-PRINCIPLES.md
 
 When one cannot be opened, go on with this workflow's own rules. The built-in grammars and adapters are in the skill:
@@ -30,8 +30,8 @@ When one cannot be opened, go on with this workflow's own rules. The built-in gr
    is installed). It writes `measurements/observations.json`, `measurements/summary.json`,
    `measurements/facts.json` (structure facts with stable ids: regions, sections, columns, gaps,
    controls, tables, motion, breakpoints), a twelve-axis draft with a "Decision (person)" column,
-   and `case.draft.json` in the format of
-   https://github.com/bitjaru/styleseed/blob/main/research/cases/README.md. Within each page load the
+   and `case.draft.json` in the format
+   https://github.com/bitjaru/styleseed/blob/main/research/cases/README.md describes. Within each page load the
    window is scrolled to the bottom and back before measuring, so scroll-revealed content counts;
    `--no-scroll` measures the page as loaded. Pass `--robots` to check
    robots.txt first; follow "Sources and conduct" in `REFERENCE-COMPILER.md`. In a project, measure

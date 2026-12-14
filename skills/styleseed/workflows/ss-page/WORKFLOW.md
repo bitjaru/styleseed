@@ -30,9 +30,10 @@ Description: $ARGUMENTS
      `.styleseed/manifests/<id>.json`; never restart setup or use a legacy fallback on errors.
    - Only when neither registry file exists, resolve `STYLESEED.md` and read
      `.styleseed/effective-rules.md` and `.styleseed/manifest.json`. The resolver also writes
-     `.styleseed/system.css`, which sets the sizes the bundle lists under "Sizes this project draws": import it once
-     in the project's global stylesheet, with the other `@import` lines, as plain CSS, not inside `@layer` and not
-     through `@import … layer(…)`; when the project has no global stylesheet yet, add the import when the stylesheet
+     `.styleseed/system.css`, which sets the sizes the bundle lists under "Sizes this project draws", and
+     `.styleseed/palette.css`, the colour roles of a palette it generated, which have no value without it: import each
+     once in the project's global stylesheet, with the other `@import` lines, as plain CSS, not inside `@layer` and not
+     through `@import … layer(…)`; when the project has no global stylesheet yet, add the imports when the stylesheet
      is created.
    - For missing/stale outputs in this authorized build, resolve from the corresponding
      project-owned configuration and re-check without changing approved decisions.

@@ -109,6 +109,11 @@ test("--show prints the catalog's text of one id or of every id of a kind, and w
   } finally { rmSync(empty, { recursive: true, force: true }); }
 });
 
+test("no address in the skill is followed directly by punctuation, which a reader takes into the address (WO-27 part 4, 15)", () => {
+  const found = documents.flatMap((path) => [...read(path).matchAll(/https?:\/\/[^\s<>()`"'\]|]*[.,;:!?](?=\s|$)/gu)].map((match) => `${path}: ${match[0]}`));
+  assert.deepEqual(found, []);
+});
+
 test("setup, restyle, and reference print the catalog's texts instead of naming their source documents; the help and the resolve workflow name --show (WO-27 3.1)", () => {
   const flat = (name) => read(`workflows/${name}/WORKFLOW.md`).replace(/\s+/gu, " ");
   assert.ok(flat("ss-restyle").includes("resolve-context.mjs --show grammars:<id>") && flat("ss-restyle").includes("resolve-context.mjs --show profiles"));

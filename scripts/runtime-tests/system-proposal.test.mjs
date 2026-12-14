@@ -3006,7 +3006,8 @@ test("setup asks once: the flow first, one message with the picture, the name on
   const has = (heading, sentences) => { const text = flat(section(setup, heading)); for (const words of sentences) assert.ok(text.includes(words), `${heading}: ${words}`); return text; };
   has("### 1. Work out the selection", [
     "Ask about the product only when the request does not say what is being made.",
-    "Always settle a key colour: the person's when they gave one, else the primary of the palette you chose (in its `--show palettes:<id>` text), reported as your choice.",
+    "Always settle a key colour: the person's when they gave one, else the primary of the palette you chose (in its `--show palettes:<id>` text), reported as your choice. When they gave it as a word, the colour is theirs and the exact shade is yours.",
+    "`--palette-mode` is the palette's own `Mode`, in the same text, unless the person asked for the other one; without it a dark palette comes out light.",
     "Do not write `STYLESEED.md` yet.",
   ]);
   const choosing = has("## How to choose", ["node <installed-ss-resolve>/scripts/resolve-context.mjs --list node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer-service", "`--show recipes` and `--show palettes` also say what `auto` picks.", "Read the texts of what you are about to choose."]);
@@ -3017,9 +3018,11 @@ test("setup asks once: the flow first, one message with the picture, the name on
     "describe the choice in two or three plain sentences and ask the same question.",
   ]);
   has("### 3. Ask one question", [
-    "open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain sentence on what it shows.",
+    "An update notice waits for the report.",
+    "open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain sentence on what it shows. Say so when the exact shade is yours, and when the document says the key colour is drawn as another one, with its reason",
     "`This is StyleSeed's default for <kind of product>. It is not measured.`",
-    "the button sizes are StyleSeed's reading of `<system>`", "and the rest is StyleSeed's default, not measured.",
+    "the button sizes are StyleSeed's reading of `<system>`", "the fields' height only when it was measured there), and the rest is what the sentence for your look says.",
+    "`This is my recommendation from StyleSeed's built-in looks. It is not measured.`",
     "The question: shall I build it like this?",
     "say what looks wrong, give their brand colour, or name one of the measured systems.",
     "Do not name sizes or numbers, and use none of these words: axis, ledger, corpus, lineage, bucket, claim, kit, pooled, token, grammar, recipe, lock, radius.",
@@ -3035,13 +3038,26 @@ test("setup asks once: the flow first, one message with the picture, the name on
     "Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.txt`: each part takes the palette role the drawing's document names for it, the edges of fields and plain buttons included.",
     "`max(44px, var(--ss-control-height))`",
     "**Do not go through control height, text sizes, corners, row height, and spacing one by one.**",
-    "Import it once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not through `@import … layer(…)`.",
-    "--structure --sizes --gate --browser <path to the project's playwright/index.mjs>", "When the project has no Playwright, do not install it and do not ask about it",
+    "The resolver also writes `.styleseed/system.css`, the sizes of the look (`product-ui` only) and, over them, the recorded ones, and `.styleseed/palette.css`, the colour roles of the palette it generated, which have no value without it.",
+    "Import each once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not through `@import … layer(…)`.",
+    "--structure --sizes --gate --browser <path to the project's playwright/index.mjs>", "When the project has no Playwright, do not install it and do not ask about it; report the screen as not checked there.",
   ]);
-  has("### 6. Report", ["what the person chose; what is StyleSeed's default, not measured; what you chose yourself (always the text sizes and the row heights, and any colour the person did not give)."]);
+  has("### 6. Report", ["Report as Step 6 of the [build workflow](../ss-build/WORKFLOW.md) says. An update notice comes last, in one sentence."]);
+  // One report, in ss-build: plain words, no score, and what a person needs to use the screen.
+  const report = flat(section(doc("ss-build/WORKFLOW.md"), "## Step 6 — Present with proof"));
+  for (const words of [
+    "Report in plain words and in this order: - what the person chose; - what is StyleSeed's default, not measured; - what you chose yourself: always the text sizes and the row heights, and any colour or exact shade they did not give;",
+    "- how to open the finished screen and, when it keeps any data, where the data is kept;", "what still fails, and what was not checked;",
+    "The score and the rule set are your own record: leave them out,",
+  ]) assert.ok(report.includes(words), words);
+  for (const words of ["`Motion` is one of `spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`.", "it does not check the other lines, such as `Font`, `Radius`, and `Density`."]) assert.ok(flat(setup).includes(words), words);
+  has("## Rules", ["Another only where a step asks it: what is being made, which system was meant, which picture to keep, and the name a measured system's sizes are recorded under."]);
+  assert.ok(flat(doc("ss-update/references/update-preflight.md")).includes("While setup waits for the person's answer about the drawing, do not add any of this to the question: keep it for the final report, in one plain sentence."));
+  for (const name of ["ss-build", "ss-page"]) assert.match(flat(doc(`${name}/WORKFLOW.md`)), /`\.styleseed\/palette\.css`, the colour roles of a palette it generated, which have no value without it[.:] [Ii]mport each once in the project's global stylesheet/u, name);
+  assert.ok(setup.split("\n").length <= 263, "the setup workflow does not grow");
 
   assert.ok(flat(setup).includes("Decided sizes go to the decisions ledger, not to lock lines."));
-  assert.equal(flat(setup).split("Import it once in the project's global stylesheet").length, 2, "the import is said once");
+  assert.equal(flat(setup).split("Import each once in the project's global stylesheet").length, 2, "the import is said once");
 
   // The message the person gets: its four parts in order, none of the words it may not use, and no size.
   const message = section(setup, "### 3. Ask one question").match(/```text\n([\s\S]*?)```/u)[1];
@@ -3055,7 +3071,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
   const last = has(LAST, [
     "It is not a step of the flow.", "propose-system.mjs --project-root . --surface pointer --write",
     "then one axis at a time with its counts as printed. Say the date of the run with each count and, when the corpus line names a later run on the page of measured systems, say that too.", "do not pick for the person.",
-    "get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>`", "one height recorded alone flags the other sizes of the shipped components.",
+    "get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>` (in a project without a registry, `--draw` adds a picture of it)", "one height recorded alone flags the other sizes of the shipped components.",
     "Never fill in a name yourself and never record a skipped axis.", "If nobody can answer, record nothing and report the proposals as open.",
   ]);
   assert.ok(!BANNED.test(last), last.match(BANNED)?.[0]);

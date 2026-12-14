@@ -177,7 +177,7 @@ test("malicious legacy motion lock is rejected and legacy fixture retains old ou
 `);
     let result = run(root, ["--from-lock", "STYLESEED.md", "--agent", "codex"]);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Unsupported legacy Motion value/u);
+    assert.match(result.stderr, /Unsupported legacy Motion value: .+\. Write one of spring, silk, snap, float, pulse and one of restrained, standard, lively, for example "Motion: Spring restrained"\./u);
     writeFileSync(resolve(root, "STYLESEED.md"), `# StyleSeed — Design Lock
 - App domain: saas
 - Surface adapter: product-ui

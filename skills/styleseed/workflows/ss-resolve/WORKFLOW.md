@@ -49,8 +49,8 @@ entry to take it or the reason there is none. With `--like <system>` it prints, 
 page of measured systems, what taking it would change (the default control height and the two corners), what each
 change rests on, and the entries that record it. `--draw` writes one page under `.styleseed/proposals/`: a small
 screen of the product in the project's colours and the words of `--words <file>`, as the project draws it, or, beside
-`--like <system>` or `--default-height <px>`, now and after. It works in a project set up with a lock. The tool writes
-no ledger and no name. See [system proposals](references/proposals.md).
+`--like <system>` or `--default-height <px>`, now and after. It needs a resolve and a project without a registry. The
+tool writes no ledger and no name. See [system proposals](references/proposals.md).
 
 For spacing recommendations and scoped control, see the [spatial roles guide](references/spacing.md).
 Optional project/artifact `spacing` compiles into a role table and artifact-scoped CSS in the bundle.

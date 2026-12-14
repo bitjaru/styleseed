@@ -24,10 +24,10 @@
 // entry for a value set the person chose, on stdout; writes nothing. It also takes the two corner axes the
 // ledger records and no block proposes (controlRadius, fieldRadius: one value each; `--like` prints them with a
 // measured basis), refuses a corner already recorded, and says on stderr which recorded `radii` decision lacks the
-// value. --draw alone: in a project set up with a lock, one small screen at the sizes the project draws, in the
+// value. --draw alone: in a project without a registry, once it is resolved, one small screen at the sizes the project draws, in the
 // colours of .styleseed/palette.json and the words of --words (a project-relative JSON file the agent writes), to
 // .styleseed/proposals/look.html; stdout holds every size and where it comes from, for the agent, because no drawing
-// names one. --like <system>: in a project set up with a lock, what taking one of the measured systems of
+// names one. --like <system>: in such a project, what taking one of the measured systems of
 // references/measured-systems.json would change (the default control height and the two corners), what each rests
 // on, what stays, and the entries that record it; with --json the pick object. It records nothing; with --draw it
 // writes one file, .styleseed/proposals/pick-<system>.html, that screen now and with the system side by side
@@ -48,7 +48,7 @@ import { fileURLToPath } from "node:url";
 import { SAFE_ID, normalizeDecisions, parseDefaultHeight, parseStrictJson, safeProjectPath } from "./runtime-contract.mjs";
 import { getRegistryPaths, loadProjectRegistry } from "./project-registry.mjs";
 import { isApproved, isGeneratedEvidence, normalizeReferenceEvidence } from "./reference-contract.mjs";
-import { LIKE_REFUSALS, LOOK_DRAWING_REGISTRY, NO_COLOURS, PROPOSAL_AXES, RECORD_ONLY_DEF, TOUCH_FLOOR, defaultHeightEntryFor, drawingColours, drawingNotes, engineDefaultsTable, entryForValues, heightDrawing, heightDrawingLine, lookDrawing, normalizeDrawingWords, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory, normalizeMeasuredSystems, ownScreens, pickDrawing, proposePick, proposeSystem, referenceValues, renderDrawing, renderEngineDefaultsMarkdown, renderLookMarkdown, renderPickMarkdown, renderProposalMarkdown } from "./system-proposal.mjs";
+import { LIKE_REFUSALS, LOOK_DRAWING_REGISTRY, NO_COLOURS, PROPOSAL_AXES, RECORD_ONLY_DEF, TOUCH_FLOOR, defaultHeightEntryFor, drawingColours, drawingNotes, engineDefaultsTable, entryForValues, heightDrawing, heightDrawingLine, keyColourLine, lookDrawing, normalizeDrawingWords, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory, normalizeMeasuredSystems, ownScreens, pickDrawing, proposePick, proposeSystem, referenceValues, renderDrawing, renderEngineDefaultsMarkdown, renderLookMarkdown, renderPickMarkdown, renderProposalMarkdown } from "./system-proposal.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const REFERENCES = resolve(scriptDir, "../references");
@@ -271,9 +271,9 @@ export function loadWords(root, path) {
   return normalizeDrawingWords(raw, { file: path });
 }
 
-// The colours of a drawing, or null when the resolver's palette cannot be read: the drawing is grey then.
-function loadColours(root) {
-  try { return drawingColours(parseStrictJson(readFileSync(safeProjectPath(root, PALETTE_FILE), "utf8"))); } catch { return null; }
+// The resolver's palette, or null when it cannot be read: the drawing is grey then.
+function loadPalette(root) {
+  try { return parseStrictJson(readFileSync(safeProjectPath(root, PALETTE_FILE), "utf8")); } catch { return null; }
 }
 
 function parseEntry(text) {
@@ -333,7 +333,9 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
   const inputs = { pack, defaults, measured, project: loaded.project, context: { artifact: loaded.artifact, page, surface: args.surface }, references: references.map((ref) => ref.values), own };
   // --draw (WO-20 D, WO-27): the one file it writes, with the helper --write uses, before anything is printed.
   const words = args.words !== null ? loadWords(loaded.root, args.words) : null;
-  const colours = args.draw ? loadColours(loaded.root) : null;
+  const palette = args.draw ? loadPalette(loaded.root) : null;
+  const colours = drawingColours(palette);
+  const keyLine = keyColourLine(palette);
   const draw = (path, data) => {
     const html = renderDrawing(data, { colours, words });
     mkdirSync(safeProjectPath(loaded.root, PROPOSALS_DIR), { recursive: true });
@@ -344,14 +346,14 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
     const pick = proposePick(inputs, measured, args.like);
     const drawing = args.draw ? draw(pickDrawingPath(pick.system.id), pickDrawing(pick, defaults)) : null;
     if (args.json) stdout(`${JSON.stringify(drawing === null ? pick : { ...pick, drawing }, null, 2)}\n`);
-    else stdout(renderPickMarkdown(pick, { ledgerAt: loaded.project.ledger.path, command: `propose-system.mjs --project-root .${args.page !== null ? ` --page ${page}` : ""} --surface ${args.surface}`, drawing, notes: drawingNotes(defaults, pick.look.recipe, colours !== null) }));
+    else stdout(renderPickMarkdown(pick, { ledgerAt: loaded.project.ledger.path, command: `propose-system.mjs --project-root .${args.page !== null ? ` --page ${page}` : ""} --surface ${args.surface}`, drawing, notes: drawingNotes(defaults, pick.look.recipe, colours !== null, keyLine) }));
     return 0;
   }
   const proposal = proposeSystem(inputs);
   const command = `propose-system.mjs --project-root .${loaded.artifact ? ` --artifact ${loaded.artifact}` : ""}${args.page !== null ? ` --page ${page}` : ""}${args.references.map((slug) => ` --reference ${slug}`).join("")}${own ? ` --own ${own.path}` : ""} --surface ${args.surface}`;
   if (drawLook) {
     const drawing = draw(LOOK_DRAWING_PATH, lookDrawing(proposal, defaults));
-    stdout(renderLookMarkdown(proposal, defaults, { decisions: loaded.project.decisions, command, drawing, coloured: colours !== null }));
+    stdout(renderLookMarkdown(proposal, defaults, { decisions: loaded.project.decisions, command, drawing, coloured: colours !== null, keyLine }));
     return 0;
   }
   const ledgerLine = (place) => `${place}, with approvedBy set to the name the person gives and date to today.`;
@@ -379,7 +381,7 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
       const drawn = parseDefaultHeight(entry);
       if (drawn && !drawn.lookDefault) stderr(`${drawn.height !== look.height ? DEFAULT_HEIGHT_DRAWN.differs(drawn.height, lookText, look.height, sizes) : DEFAULT_HEIGHT_DRAWN.lookHeight(drawn.height, look.recipe ? "the brand recipe's height" : "the default height")}\n`);
     } else if (height !== look.height) stderr(`${DEFAULT_HEIGHT_DRAWN.registry(lookText, sizes)}\n`);
-    if (drawing !== null) stderr(`${heightDrawingLine(proposal, height)}${colours === null ? ` ${NO_COLOURS}` : ""}\n`);
+    if (drawing !== null) stderr(`${heightDrawingLine(proposal, height)}${colours === null ? ` ${NO_COLOURS}` : keyLine === null ? "" : ` ${keyLine}`}\n`);
     const keep = `Keep \`source\` as printed; it carries the default height. ${drawing === null ? "Nothing was written." : `Nothing was recorded; the drawing is at \`${drawing}\`.`}`;
     if (recorded) {
       stderr(`This entry replaces ${recorded}: a ledger holds one project-wide decision on an axis.\n`);

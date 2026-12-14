@@ -13,6 +13,7 @@
 // draws it (WO-27, lookDrawing), now and with a picked system (pickDrawing), and now and at another default height
 // (heightDrawing).
 // Pure: no I/O, no clock; the same input gives the same bytes.
+import { contrast } from "./palette-generator.mjs";
 import { FACT_LEDGER, isApproved, proposeDecisions } from "./reference-contract.mjs";
 import { defaultHeightSource, parseDefaultHeight } from "./runtime-contract.mjs";
 import { LOOK_VALUE, ROW_NAMES, lookCssError, systemCssDraws, systemSizesTable } from "./system-css.mjs";
@@ -1174,12 +1175,12 @@ export function renderProposalMarkdown(p, { command = commandFor(p.inputs) } = {
 export const PICK_VERSION = 1;
 const PILL = 999;
 // A pick and the look's drawing are refused in a registry project with one sentence.
-const NEEDS_LOCK = "works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height or corner.";
+const NO_REGISTRY = "works in a project without a registry, after a resolve: a registry project does not draw a recorded height or corner.";
 // The refusals of `propose-system.mjs --like`, each one sentence (the command prints them and exits 1).
 export const LIKE_REFUSALS = Object.freeze({
   flag: (flag) => `--like does not take ${flag}: a pick reads only the project, --surface, and --page.`,
-  registry: `\`--like\` ${NEEDS_LOCK}`,
-  artifact: "--like does not take --artifact: a project set up with a lock has no artifacts.",
+  registry: `\`--like\` ${NO_REGISTRY}`,
+  artifact: "--like does not take --artifact: a project without a registry has no artifacts.",
   unknown: (id, measured) => `--like ${id}: not one of the measured systems (${measured.systems.map((system) => system.id).join(", ")}); see ${MEASURED_PAGE}.`,
 });
 // The three sizes a pick can bring, in the order of Part S's table; each row's name is that table's.
@@ -1319,6 +1320,8 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
     return row.why === "touch-floor" ? `${text}; under the ${TOUCH_FLOOR.px}px floor for touch (rule \`${TOUCH_FLOOR.rule}\`)` : text;
   };
   out.push("## What it changes", "", `| | Now | With ${name} | Measured there |`, "|---|---|---|---|", ...pick.rows.map((row) => `| ${row.name} | ${nowText(row)} | ${thenText(row)} | ${measuredText(row)} |`), "");
+  const [tall] = pick.rows;
+  if (["entry", "same"].includes(tall.outcome) && tall.beside.value !== tall.reading.value) out.push(`${tall.beside.value === null ? "The height of fields was not measured there" : tall.beside.value === "mixed" ? "The height of fields has no single value there" : `Fields are about ${tall.beside.value}px there`}: here a field takes the buttons' height.`, "");
   if (pick.rows.find((row) => row.what === "fieldCorner").now.value === null) out.push(`The corner of fields is not set today: ${FIELD_NOT_SET}.`, "");
 
   const [table, menu] = pick.notApplied.map((item) => item.reading);
@@ -1386,9 +1389,9 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
 // --- the drawings (WO-20 D, WO-27) -----------------------------------------------------------------------------
 
 // `--draw` alone in a registry project, refused.
-export const LOOK_DRAWING_REGISTRY = `\`--draw\` ${NEEDS_LOCK}`;
+export const LOOK_DRAWING_REGISTRY = `\`--draw\` ${NO_REGISTRY}`;
 // `--default-height <px> --draw` in a registry project, refused: the recorded height would not be drawn.
-export const HEIGHT_DRAWING_REGISTRY = "`--default-height <px> --draw` works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height.";
+export const HEIGHT_DRAWING_REGISTRY = "`--default-height <px> --draw` works in a project without a registry, after a resolve: a registry project does not draw a recorded height.";
 
 // The colours of a drawing: these roles of `.styleseed/palette.json`, or the greys when one of them cannot be read.
 // All or none: one grey beside the project's colours could make a text unreadable.
@@ -1417,10 +1420,17 @@ const DRAWING_WORDS = Object.freeze({
   field: "Title", placeholder: "A few words", secondary: "Cancel", primary: "Save",
 });
 const WORD_KEYS = ["lang", "heading", "now", "then", "other", "title", "rows", "field", "placeholder", "secondary", "primary"];
-const isWords = (value) => typeof value === "string" && value.trim() !== "" && [...value].length <= 60 && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value);
+// A character a person sees: not a space, not a control or format character, and not one that is drawn as nothing
+// (zero-width characters, Hangul fillers, the blank braille pattern).
+const VISIBLE = /[^\p{White_Space}\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
+// Control characters, line and paragraph separators, and the controls that turn or isolate the direction of the text
+// around them. A right-to-left text needs none of these; its marks U+200E, U+200F, and U+061C are taken.
+const UNPRINTED = /[\p{Cc}\p{Zl}\p{Zp}\u202A-\u202E\u2066-\u2069]/u;
+const isWords = (value) => typeof value === "string" && VISIBLE.test(value) && [...value].length <= 60 && !UNPRINTED.test(value);
 /**
  * The words file of a drawing, checked: every key is optional, an unknown one or one of the wrong type is refused by
- * name. `lang` is a BCP 47 tag; `rows` is one to three pairs of label and value; every text has 1 to 60 characters.
+ * name. `lang` is a BCP 47 tag; `rows` is one to three pairs of label and value; every text has 1 to 60 characters,
+ * at least one of them visible, and no control character or direction control.
  * @param {unknown} raw the parsed file
  * @param {{file?: string}} [options] the path the refusals name
  */
@@ -1432,8 +1442,8 @@ export function normalizeDrawingWords(raw, { file = "the words file" } = {}) {
     if (key === "lang") {
       if (typeof value !== "string" || value.length > 35 || !/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/u.test(value)) refuse("\"lang\" must be a language tag such as ko, en, or pt-BR");
     } else if (key === "rows") {
-      if (!Array.isArray(value) || value.length < 1 || value.length > 3 || !value.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isWords))) refuse("\"rows\" must be one to three [label, value] pairs, each text 1 to 60 characters without control characters");
-    } else if (!isWords(value)) refuse(`"${key}" must be a text of 1 to 60 characters without control characters`);
+      if (!Array.isArray(value) || value.length < 1 || value.length > 3 || !value.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isWords))) refuse("\"rows\" must be one to three [label, value] pairs, each text 1 to 60 characters, at least one of them visible, without control characters or direction controls");
+    } else if (!isWords(value)) refuse(`"${key}" must be a text of 1 to 60 characters, at least one of them visible, without control characters or direction controls`);
   }
   return Object.fromEntries(WORD_KEYS.filter((key) => Object.hasOwn(raw, key)).map((key) => [key, key === "rows" ? raw.rows.map((pair) => [...pair]) : raw[key]]));
 }
@@ -1545,17 +1555,17 @@ function touchLines(height, command, drawn) {
  * there is nothing to record.
  * @param {object} proposal from proposeSystem, in a project without a registry
  * @param {object} defaults engine defaults, normalized
- * @param {{decisions?: object[], command: string, drawing: string, coloured: boolean}} options the normalized ledger,
- *   the command prefix printed before `--default-height`, the project-relative path of the drawing, and whether the
- *   project's palette was read
+ * @param {{decisions?: object[], command: string, drawing: string, coloured: boolean, keyLine?: string|null}} options the normalized ledger,
+ *   the command prefix printed before `--default-height`, the project-relative path of the drawing, whether the
+ *   project's palette was read, and the line about a key colour that is drawn as another one (keyColourLine)
  */
-export function renderLookMarkdown(proposal, defaults, { decisions = [], command, drawing, coloured }) {
+export function renderLookMarkdown(proposal, defaults, { decisions = [], command, drawing, coloured, keyLine = null }) {
   const { system, inputs } = proposal;
   const { recipe } = system.look;
   const today = drawnToday(system);
   const out = [`# ${recipe ? `The look \`${recipe}\`` : "StyleSeed's default look"}, drawn`, ""];
   out.push(`One small screen at the sizes below. Nothing was recorded; the drawing is at \`${drawing}\`. Show the person the drawing; the table is for you.`, "");
-  for (const note of drawingNotes(defaults, recipe, coloured)) out.push(note, "");
+  for (const note of drawingNotes(defaults, recipe, coloured, keyLine)) out.push(note, "");
   out.push(...systemSizesTable(decisions, { recipe, css: lookCss(defaults, recipe) }), "");
   if (today.field === null) out.push("The drawing gives the field the corner of list rows. A copied StyleSeed Input takes its skin's corner instead.", "");
   if (inputs.surface === "touch" && today.height < TOUCH_FLOOR.px) out.push(...touchLines(today.height, command, true), "");
@@ -1566,12 +1576,28 @@ export function renderLookMarkdown(proposal, defaults, { decisions = [], command
 export const NO_COLOURS = "The drawing is grey: the roles of `.styleseed/palette.json` could not be read. Resolve again with the key colour, then draw again.";
 // A look without a border and without padding has no card: its rows lie on the page between rules.
 const hasNoCard = (sizes) => sizes["--ss-surface-padding"] === "0px" && sizes["--ss-surface-border-width"] === "0px";
-// What a command's document says about its drawing: that it is grey, and which role each part has.
-export function drawingNotes(defaults, recipe, coloured) {
+/**
+ * The line that says the filled button is not drawn in the key colour, with both values and the reason, or null when
+ * it is, or when the palette cannot be read. The generator keeps the key's hue and sets the lightness from the palette's
+ * character and mode (palette-generator.mjs), also where the text could be read on the key colour itself.
+ * @param {unknown} palette a parsed `.styleseed/palette.json`
+ * @returns {string | null}
+ */
+export function keyColourLine(palette) {
+  const key = palette?.input?.keyColor;
+  const colours = drawingColours(palette);
+  if (!colours || typeof key !== "string" || !/^#[0-9A-Fa-f]{6}$/u.test(key) || key.toUpperCase() === colours.primary.toUpperCase()) return null;
+  const reason = contrast(colours.primaryForeground, key) < 4.5 ? "the text of the filled button could not be read on the key colour" : "the palette keeps its hue and sets a lightness of its own for the filled button";
+  return `The key colour \`${key}\` is drawn as \`${colours.primary}\`: ${reason}.`;
+}
+// What a command's document says about its drawing: that it is grey, which role each part has, and that the key colour
+// is drawn as another one.
+export function drawingNotes(defaults, recipe, coloured, keyLine = null) {
   const card = hasNoCard(lookCss(defaults, recipe)) ? "the rows lie on it between `border` lines without a card, because this look has no card border and no padding" : "the card is `surface` with `border` lines";
   return [
     ...(coloured ? [] : [NO_COLOURS]),
     `In the drawing the page is \`background\`, ${card}, the field and the plain button are \`surface\` with a \`mutedForeground\` edge, and the filled button is \`primary\`.`,
+    ...(keyLine === null ? [] : [keyLine]),
   ];
 }
 

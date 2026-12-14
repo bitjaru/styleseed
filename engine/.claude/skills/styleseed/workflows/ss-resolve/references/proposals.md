@@ -100,8 +100,8 @@ evidence pack's run and counts systems on one page type. The two are never mixed
 are recorded, each row of the first section of `SYSTEM.md` that a pick brought names the system and its run.
 
 `--like` takes `--surface`, `--page`, `--draw`, `--words`, and `--json`, and refuses `--write`, `--entry`,
-`--default-height`, `--engine-defaults`, `--reference`, `--own`, and `--artifact`. It works only in a project set up with
-a lock (`STYLESEED.md`): a registry project does not draw a recorded height or corner. An id that is not in the file is
+`--default-height`, `--engine-defaults`, `--reference`, `--own`, and `--artifact`. It works only in a resolved project
+without a registry: a registry project does not draw a recorded height or corner. An id that is not in the file is
 refused with the list of ids.
 
 ## The drawings
@@ -115,14 +115,17 @@ rows, a labelled field, and two buttons, at the project's sizes. It is one page 
 resource, and it names no size and no look; what the command prints names them, for the agent. `--draw` alone draws
 the look as the project draws it today, to `.styleseed/proposals/look.html`, and prints every size, where each comes
 from, and that there is nothing to record. With `--like <system>` (above) or `--default-height <px>` (below) it draws
-the screen now and after. It works in a project set up with a lock, for `product-ui`.
+the screen now and after. It needs a resolve, and works for `product-ui` in a
+project without a registry.
 
-- **Colours** are roles of `.styleseed/palette.json`, as they are; the document names the role of each part.
+- **Colours** are roles of `.styleseed/palette.json`, as they are; the document names the role of each part. When the
+  filled button is not the key colour, one line names both values and the reason.
   When one of them cannot be read the drawing is grey, and what the command prints says so.
 - **Words** come from `--words`, a project-relative JSON file the agent writes in the person's language. Every key is
   optional: `lang` (a language tag such as `ko`), `heading`, `now`, `then`, and `other` (the titles of the panels),
   `title`, `rows` (one to three `[label, value]` pairs), `field`, `placeholder`, `secondary`, and `primary`. Each text
-  has 1 to 60 characters; an unknown key or a wrong type is refused by name. Without the file the words are English.
+  has 1 to 60 characters, at least one of them visible; a control character, a direction control, an unknown key, or a
+  wrong type is refused by name. Without the file the words are English.
 - **The field's corner** is the corner of list rows when the project records none, as the bundle says for a field the
   agent writes. A copied StyleSeed Input takes its skin's corner instead.
 - **A look without a border and without padding** has no card: its rows lie on the page between rules.

@@ -147,7 +147,7 @@ function parseLegacyLock(path) {
   if (motionLine) {
     const motionValue = motionLine.replace(/^\s*-\s+Motion:\s*/u, "").trim();
     if (!/^(spring|silk|snap|float|pulse)\s+(restrained|standard|lively)$/iu.test(motionValue)) {
-      throw new Error(`Unsupported legacy Motion value: ${motionValue}`);
+      throw new Error(`Unsupported legacy Motion value: ${motionValue}. Write one of spring, silk, snap, float, pulse and one of restrained, standard, lively, for example "Motion: Spring restrained".`);
     }
   }
   return { path: "legacy:STYLESEED.md", normalized, duplicates, unknown, text };

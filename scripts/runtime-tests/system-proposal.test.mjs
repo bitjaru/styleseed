@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   DRAWING_GREYS, HEIGHT_DRAWING_REGISTRY, LOOK_DRAWING_REGISTRY, NO_COLOURS, PAGE_ROWS, PROPOSAL_AXES, PROPOSAL_RULE, TOUCH_FLOOR, cornerEntry, defaultHeightEntry, defaultHeightEntryFor, drawingColours, drawingNotes, engineDefault, engineDefaultsTable, entryForValues, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory,
-  normalizeDrawingWords, normalizeMeasuredSystems, ownScreens, heightDrawing, heightDrawingLine, lookDrawing, pickDrawing, proposePick, proposeSystem, referenceValues, renderEngineDefaultsMarkdown, renderDrawing, renderLookMarkdown, renderPickMarkdown, renderProposalMarkdown, rowStatus, selectRow,
+  normalizeDrawingWords, normalizeMeasuredSystems, ownScreens, heightDrawing, heightDrawingLine, keyColourLine, lookDrawing, pickDrawing, proposePick, proposeSystem, referenceValues, renderEngineDefaultsMarkdown, renderDrawing, renderLookMarkdown, renderPickMarkdown, renderProposalMarkdown, rowStatus, selectRow,
 } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs";
 import { LOOK_DRAWING_PATH, heightDrawingPath, pickDrawingPath, systemLine } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs";
 import { contrast, generatePalette } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/palette-generator.mjs";
@@ -2383,7 +2383,7 @@ test("the command: each refusal exact, the registry sentence before --artifact i
     let result = run("--like", "carbon");
     assert.deepEqual([result.status, result.stderr, result.stdout], [1, "--like carbon: not one of the measured systems (cloudscape, patternfly, antpro, shadcn, primer, mui, govuk); see https://styleseed-demo.vercel.app/systems.\n", ""]);
     result = run("--like", "antpro", "--artifact", "app-settings");
-    assert.deepEqual([result.status, result.stderr], [1, "--like does not take --artifact: a project set up with a lock has no artifacts.\n"]);
+    assert.deepEqual([result.status, result.stderr], [1, "--like does not take --artifact: a project without a registry has no artifacts.\n"]);
     assert.equal(run("--like", "antpro", "--like", "govuk").stderr, "--like: pass one system\n");
     assert.match(run("--like").stderr, /^--like needs a value/u);
     assert.match(cli(root, ["--help"]).stdout, /\n {7}propose-system\.mjs --project-root <dir> --surface pointer\|touch \[--page <id>\] --like <system> \[--draw \[--words <file\.json>\]\] \[--json\]\n/u, "the usage names the flag");
@@ -2421,7 +2421,7 @@ test("the command: each refusal exact, the registry sentence before --artifact i
     writeFileSync(join(registryRoot, ".styleseed/artifacts/app-settings.json"), `${JSON.stringify(artifact("app-settings", "settings"), null, 2)}\n`);
     writeFileSync(join(registryRoot, ".styleseed/artifacts/app-list.json"), `${JSON.stringify(artifact("app-list", "list"), null, 2)}\n`);
     assert.equal(spawnSync(process.execPath, [resolver, "--project-root", registryRoot, "--all"], { encoding: "utf8" }).status, 0);
-    const REGISTRY = "`--like` works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height or corner.\n";
+    const REGISTRY = "`--like` works in a project without a registry, after a resolve: a registry project does not draw a recorded height or corner.\n";
     for (const extra of [[], ["--artifact", "app-settings"]]) {
       result = cli(registryRoot, ["--project-root", ".", "--surface", "pointer", "--like", "antpro", ...extra]);
       assert.deepEqual([result.status, result.stderr, result.stdout], [1, REGISTRY, ""], extra.join(" "));
@@ -2664,7 +2664,7 @@ test("lookDrawing: one panel, the look as the project draws it, for every look; 
   assert.deepEqual(lookDrawing(sys({ surface: "touch", decisions: [recorded(printedHeight(48))] }), defaults).panels.map(heightCornersOf), [[null, "48px", "3px", "2px"]]);
   assert.deepEqual(lookDrawing(sys({ decisions: [handHeights([32, 40])] }), defaults).panels.map(heightCornersOf), [[null, "36px", "3px", "2px"]]);
   assert.throws(() => lookDrawing(sys({ mode: "registry", artifact: "app-settings" }), defaults), (error) => error.message === LOOK_DRAWING_REGISTRY);
-  assert.equal(LOOK_DRAWING_REGISTRY, "`--draw` works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height or corner.");
+  assert.equal(LOOK_DRAWING_REGISTRY, "`--draw` works in a project without a registry, after a resolve: a registry project does not draw a recorded height or corner.");
 });
 
 const WORDS = { lang: "ko", heading: "세탁소 주문 화면", now: "지금", then: "깃허브처럼", other: "둥근 버튼", title: "오늘 주문", rows: [["접수", "12건"], ["찾아갈 옷", "5건"]], field: "손님 이름", placeholder: "이름이나 전화번호", secondary: "취소", primary: "주문 추가" };
@@ -2716,9 +2716,14 @@ test("the words file: every key optional; an unknown key, a wrong type, a contro
   const refused = (raw, message) => assert.throws(() => normalizeDrawingWords(raw, { file }), (error) => error.message.startsWith(`--words ${file}: `) && error.message.includes(message), JSON.stringify(raw));
   for (const raw of [null, [], "x", 3]) refused(raw, "must be an object with any of the keys lang, heading, now, then, other, title, rows, field, placeholder, secondary, primary");
   refused({ titel: "x" }, "unknown key \"titel\"; the keys are lang, heading,");
-  for (const key of ["heading", "now", "then", "other", "title", "field", "placeholder", "secondary", "primary"]) for (const value of ["", "  ", "x".repeat(61), "two\nlines", "a\u0000b", "a b", 3, null, ["x"], { a: 1 }]) refused({ [key]: value }, `"${key}" must be a text of 1 to 60 characters without control characters`);
+  for (const key of ["heading", "now", "then", "other", "title", "field", "placeholder", "secondary", "primary"]) for (const value of ["", "  ", "x".repeat(61), "two\nlines", "a\u0000b", "a b", 3, null, ["x"], { a: 1 }]) refused({ [key]: value }, `"${key}" must be a text of 1 to 60 characters, at least one of them visible, without control characters or direction controls`);
+  // WO-27 part 4, 10: a text nobody sees, and the controls that turn the direction of a text. Right-to-left words, their
+  // marks, and an emoji joined by U+200D are taken.
+  for (const value of ["\u200b", "\u2060 \u200b", "\u3164", "\u2800", "\u00ad", "\ufe0f", "\u200e", "\u3000"]) refused({ title: value }, "at least one of them visible");
+  for (const code of [0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069]) refused({ title: `abc${String.fromCodePoint(code)}def` }, "direction controls");
+  for (const value of ["احجز إصلاحا", "הזמנה\u200f 12", "a\u200bb", "\u{1F468}\u200d\u{1F469}\u200d\u{1F467}", "-"]) assert.equal(normalizeDrawingWords({ title: value }).title, value);
   for (const lang of ["", "k", "ko_KR", "ko\" onload=\"x", "ko-", "한국어", "a".repeat(9), 3, null]) refused({ lang }, "\"lang\" must be a language tag such as ko, en, or pt-BR");
-  for (const rows of [[], [["a", "b"], ["a", "b"], ["a", "b"], ["a", "b"]], [["a"]], [["a", "b", "c"]], ["ab"], [["a", 3]], [["a", ""]], [["a", "x".repeat(61)]], "x", {}]) refused({ rows }, "\"rows\" must be one to three [label, value] pairs");
+  for (const rows of [[], [["a", "b"], ["a", "b"], ["a", "b"], ["a", "b"]], [["a"]], [["a", "b", "c"]], ["ab"], [["a", 3]], [["a", ""]], [["a", "\u200b"]], [["a\u202eb", "c"]], [["a", "x".repeat(61)]], "x", {}]) refused({ rows }, "\"rows\" must be one to three [label, value] pairs");
 });
 
 test("the colours of a drawing: the roles of the palette as they are; grey when one cannot be read; controls that stand out from what is behind them (WO-27 2.1)", () => {
@@ -2776,7 +2781,8 @@ test("--draw: alone it writes .styleseed/proposals/look.html and prints every si
     assert.equal(LOOK_DRAWING_PATH, ".styleseed/proposals/look.html");
     assert.deepEqual(files(root), [...before, LOOK_DRAWING_PATH].sort(), "the drawing and nothing else");
     assert.equal(readFileSync(join(root, ...LOOK_DRAWING_PATH.split("/")), "utf8"), renderDrawing(lookDrawing(proposal, defaults), { colours: drawingColours(palette) }), "the file is the drawing of this project");
-    assert.equal(drawn.stdout, renderLookMarkdown(proposal, defaults, { command: "propose-system.mjs --project-root . --surface pointer", drawing: LOOK_DRAWING_PATH, coloured: true }));
+    assert.equal(drawn.stdout, renderLookMarkdown(proposal, defaults, { command: "propose-system.mjs --project-root . --surface pointer", drawing: LOOK_DRAWING_PATH, coloured: true, keyLine: keyColourLine(palette) }));
+    assert.ok(drawn.stdout.includes(`\nThe key colour \`#6C5CE7\` is drawn as \`${palette.roles.primary}\`: the palette keeps its hue`), drawn.stdout);
     writeFileSync(join(root, ".styleseed/words.json"), JSON.stringify(WORDS));
     const worded = run("--draw", "--words", ".\\.styleseed\\words.json");
     assert.deepEqual([worded.status, worded.stderr, worded.stdout], [0, "", drawn.stdout], "the words change the drawing alone");
@@ -2801,7 +2807,7 @@ test("--draw: alone it writes .styleseed/proposals/look.html and prints every si
     const pick = JSON.parse(run("--like", "antpro", "--json").stdout);
     const options = { ledgerAt: ".styleseed/decisions.json", command: "propose-system.mjs --project-root . --surface pointer" };
     assert.equal(plain.stdout, renderPickMarkdown(pick, options));
-    assert.equal(drawn.stdout, renderPickMarkdown(pick, { ...options, drawing: path, notes: drawingNotes(defaults, "enterprise-workbench", true) }));
+    assert.equal(drawn.stdout, renderPickMarkdown(pick, { ...options, drawing: path, notes: drawingNotes(defaults, "enterprise-workbench", true, keyColourLine(palette)) }));
     assert.equal(readFileSync(join(root, ...named.split("/")), "utf8"), renderDrawing(pickDrawing(pick, defaults), { colours: drawingColours(palette) }), "the file is the drawing of the pick");
 
     const json = run("--like", "govuk", "--draw", "--json");
@@ -2839,6 +2845,30 @@ test("--draw alone in a registry project: the sentence a pick uses there, before
 });
 
 const DRAWN_AS = "In the drawing the page is `background`, the card is `surface` with `border` lines, the field and the plain button are `surface` with a `mutedForeground` edge, and the filled button is `primary`.";
+
+test("a key colour that is drawn as another one: both values and the true reason, for any readable palette (WO-27 part 4, 19)", () => {
+  const line = (options) => keyColourLine(generatePalette(options));
+  const UNREADABLE = "the text of the filled button could not be read on the key colour.";
+  assert.equal(line({ keyColor: "#14532D", character: "deep" }), "The key colour `#14532D` is drawn as `#215A35`: the palette keeps its hue and sets a lightness of its own for the filled button.", "the text could be read on it too");
+  for (const options of [{ keyColor: "#FFD400", character: "calm" }, { keyColor: "#14532D", mode: "dark" }]) {
+    const palette = generatePalette(options);
+    assert.ok(contrast(palette.roles.primaryForeground, options.keyColor) < 4.5);
+    assert.equal(keyColourLine(palette), `The key colour \`${options.keyColor}\` is drawn as \`${palette.roles.primary}\`: ${UNREADABLE}`);
+  }
+  const palette = generatePalette({ keyColor: "#14532D" });
+  for (const same of [generatePalette({ keyColor: "#1B1B1B" }), { ...palette, input: { keyColor: palette.roles.primary.toLowerCase() } }]) assert.equal(keyColourLine(same), null, "drawn as it is");
+  for (const unread of [null, {}, { roles: palette.roles }, { ...palette, input: { keyColor: "green" } }, { ...palette, roles: {} }]) assert.equal(keyColourLine(unread), null);
+  assert.equal(drawingNotes(defaults, "enterprise-workbench", true, line({ keyColor: "#14532D" })).length, 2);
+});
+
+test("a pick says when the fields' height there is not the buttons' height, because here a field takes the buttons' (WO-27 part 4, 21)", () => {
+  const says = (id, options = {}) => renderPickMarkdown(pickOf(id, options)).match(/\|\n\n([^\n]*here a field takes the buttons' height\.)\n/u)?.[1] ?? null;
+  assert.equal(says("primer"), "The height of fields was not measured there: here a field takes the buttons' height.");
+  assert.equal(says("mui"), "The height of fields has no single value there: here a field takes the buttons' height.");
+  for (const id of ["antpro", "cloudscape", "patternfly", "govuk"]) assert.equal(says(id), null, `${id}: both are measured and equal`);
+  assert.equal(says("shadcn"), null, "no height is taken");
+  assert.equal(says("primer", { surface: "touch" }), null, "nor on touch under the floor");
+});
 
 test("the document of the look's drawing: the bundle's ten sizes and where each is from, the field's corner, touch, and nothing to record (WO-27 2.1)", () => {
   const command = (surface) => `propose-system.mjs --project-root . --surface ${surface}`;
@@ -3206,7 +3236,7 @@ test("--default-height 44 --draw: one file, .styleseed/proposals/height-44.html,
     assert.equal(named44, path, "the path on the last line is the path written");
     const html = readFileSync(join(root, ...named44.split("/")), "utf8");
     const proposal = JSON.parse(cli(root, ["--project-root", ".", "--surface", "touch", "--json"]).stdout);
-    assert.equal(lines.at(-2), heightDrawingLine(proposal, 44), "the two heights, which the page does not name");
+    assert.equal(lines.at(-2), `${heightDrawingLine(proposal, 44)} ${keyColourLine(JSON.parse(readFileSync(join(root, ".styleseed/palette.json"), "utf8")))}`, "the two heights and the colour, which the page does not name");
     assert.equal(drawn.stderr.replace(`${lines.at(-2)}\n`, ""), plain.stderr.replace("Nothing was written.\n", `Nothing was recorded; the drawing is at \`${path}\`.\n`), "that line and that sentence, nothing else");
     assert.equal(drawn.stderr.split("Nothing was").length, 2);
 
@@ -3243,8 +3273,8 @@ test("the texts of the drawings and of touch: proposals.md says what --draw writ
     "Alone it is refused beside `--write`, `--json`, `--entry`, `--reference`, and `--own`.",
     "it names no size and no look; what the command prints names them, for the agent.",
     "`--draw` alone draws the look as the project draws it today, to `.styleseed/proposals/look.html`, and prints every size, where each comes from, and that there is nothing to record.",
-    "are roles of `.styleseed/palette.json`, as they are; the document names the role of each part. When one of them cannot be read the drawing is grey, and what the command prints says so.",
-    "an unknown key or a wrong type is refused by name.",
+    "are roles of `.styleseed/palette.json`, as they are; the document names the role of each part. When the filled button is not the key colour, one line names both values and the reason. When one of them cannot be read the drawing is grey, and what the command prints says so.",
+    "at least one of them visible; a control character, a direction control, an unknown key, or a wrong type is refused by name.", "It needs a resolve, and works for `product-ui` in a project without a registry.",
     "is the corner of list rows when the project records none, as the bundle says for a field the agent writes. A copied StyleSeed Input takes its skin's corner instead.",
     "Setup records nothing for it: the picture shows the controls at 44px, and they are written as `max(44px, var(--ss-control-height))`. Only a project that copied `engine/components` records the entry of that command, because those components read the variable alone;",
     "the basis reads \"the 44px touch floor of rule CRAFT-control-heights (\"Touch surfaces provide at least 44px targets\")\" and the source `default-height:44; rule:CRAFT-control-heights (touch floor)`",

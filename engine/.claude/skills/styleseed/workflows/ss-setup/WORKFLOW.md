@@ -235,9 +235,10 @@ spacing unit, a value and its basis, strongest first: what the project recorded,
 the measured design systems that ship with this skill, and last the engine default, labelled not measured.
 
 Present "The system this project starts with" and "To take it" first, then one axis at a time with its counts as
-printed. Where the counts split or are thin, show the distribution and what the choice depends on; do not pick for the
-person. They take the proposed value, another option, a value of their own, or skip the axis. For anything other than
-the printed entry, get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>` (with
+printed, each with the date of its run: the page of measured systems shows more systems, from a later run. Where the
+counts split or are thin, show the distribution and what the choice depends on; do not pick for the person. They take
+the proposed value, another option, a value of their own, or skip the axis. For anything other than the printed entry,
+get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>` (with
 `--draw`, also a picture of it): one height recorded alone flags the other sizes of the shipped components. For an
 entry marked as one part of a set, ask for the remaining values first.
 

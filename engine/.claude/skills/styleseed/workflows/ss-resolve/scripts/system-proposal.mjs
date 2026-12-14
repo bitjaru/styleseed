@@ -656,7 +656,7 @@ export function proposeSystem(input) {
 // The proposal without `system`, and the recorded corners it was built with. The second proposal of
 // defaultHeightEntryFor is made here, never with proposeSystem: `system` offers an entry built from that second
 // proposal, so proposeSystem calling itself would never end.
-function proposeBlocks({ pack, defaults, project, context, references = [], own = null, rule = PROPOSAL_RULE }) {
+function proposeBlocks({ pack, defaults, project, context, references = [], own = null, measured = null, rule = PROPOSAL_RULE }) {
   if (own !== null && !(isObject(own) && isObject(own.values) && isObject(own.axes) && typeof own.path === "string")) throw new Error("own: pass the ownScreens result for the product's inventory, or null");
   const decisions = project.decisions ?? [];
   // The recorded corners (no scope, no exception on these axes) reach the `radii` block's engine default.
@@ -705,6 +705,8 @@ function proposeBlocks({ pack, defaults, project, context, references = [], own 
       fragmentOnly: pack.lineages.length - withScreens.length, screens: withScreens.reduce((sum, lineage) => sum + lineage.screens, 0),
       viewports: pack.run.viewports.map((pair) => pair[0]), touch: pack.run.touch === true,
       systems: pack.lineages.map((lineage) => ({ name: lineage.name, kind: lineage.kind, screens: lineage.screens, fragments: lineage.fragments })),
+      // The page of measured systems, when it shows a later run than these counts come from.
+      page: measured && measured.run > pack.run.id ? { run: measured.run, systems: measured.systems.length } : null,
     },
     rule: { ...rule }, ledger: { ...project.ledger }, axes,
   };
@@ -1113,7 +1115,7 @@ export function renderProposalMarkdown(p, { command = commandFor(p.inputs) } = {
   for (const note of system.notes) out.push(note, "");
   out.push("## To take it", "", ...takeLines(system, command, p.inputs.mode === "registry"), "");
   out.push("## Details and counts", "");
-  out.push(`- Corpus: run \`${p.pack.run}\`. ${plural(p.pack.withScreens, "design system", "design systems")} measured on full product screens (${plural(p.pack.productSystems, "product system", "product systems")}, ${plural(p.pack.kits, "kit", "kits")}; ${plural(p.pack.screens, "published demo screen", "published demo screens")})${fragmentOnly}. Desktop consoles at ${p.pack.viewports[0]} wide${p.pack.viewports[1] ? `, the same pages narrowed to ${p.pack.viewports[1]}` : ""}; ${p.pack.touch ? "touch input measured" : "no touch measurement"}. One system counts once.`);
+  out.push(`- Corpus: run \`${p.pack.run}\`. ${plural(p.pack.withScreens, "design system", "design systems")} measured on full product screens (${plural(p.pack.productSystems, "product system", "product systems")}, ${plural(p.pack.kits, "kit", "kits")}; ${plural(p.pack.screens, "published demo screen", "published demo screens")})${fragmentOnly}. Desktop consoles at ${p.pack.viewports[0]} wide${p.pack.viewports[1] ? `, the same pages narrowed to ${p.pack.viewports[1]}` : ""}; ${p.pack.touch ? "touch input measured" : "no touch measurement"}. One system counts once.${p.pack.page ? ` ${MEASURED_PAGE} shows ${plural(p.pack.page.systems, "system", "systems")} from the later run \`${p.pack.page.run}\`; these counts are of ${p.pack.withScreens}, from the earlier run \`${p.pack.run}\`.` : ""}`);
   out.push(`- Project: page \`${p.inputs.page}\` (corpus rows: ${p.inputs.pageRow === "all" ? "all page types pooled" : p.inputs.pageRow}) · density \`${p.inputs.density ?? "not set"}\` · brand recipe \`${p.inputs.recipe ?? "not resolved"}\` · ledger \`${p.ledger.path}\` (${plural(p.ledger.entries, "entry", "entries")}; next id \`${p.ledger.nextId}\`)`);
   out.push(`- Rule: a corpus value is proposed when it leads on at least ${p.rule.minLineages} measured systems, on at least ${share} of the systems measured for its row, with at least ${plural(p.rule.minProductSystems, "product system", "product systems")} among them. Below that the counts are shown and nothing is proposed.`);
   if (p.inputs.surface === "touch" && !p.pack.touch) out.push("- **This run holds no touch measurement, so nothing below is proposed from the corpus.** To get a measured basis, measure a reference you choose or your own screens and pass it with `--reference <slug>`.");

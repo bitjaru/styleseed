@@ -1247,7 +1247,7 @@ test("wording of the added documentation: counts only, no banned word; setup sti
   // WO-20 S: the first section, in each place that describes the document.
   const flat = (text) => text.replace(/\s+/gu, " ");
   assert.ok(flat(proposing).includes("Its `SYSTEM.md` opens with the system the project starts with: one table of what the shipped components draw with the project's look and what its ledger records, then one entry to take it or the reason there is none."), proposing);
-  assert.ok(flat(parts["ss-setup, the sizes"]).includes("Present \"The system this project starts with\" and \"To take it\" first, then one axis at a time with its counts as printed."), "setup: the first section first");
+  assert.ok(flat(parts["ss-setup, the sizes"]).includes("Present \"The system this project starts with\" and \"To take it\" first, then one axis at a time with its counts as printed, each with the date of its run"), "setup: the first section first");
   for (const name of ["ss-tokens propose"]) {
     assert.ok(flat(parts[name]).includes("The document opens with \"The system this project starts with\", one table of what the look draws and what the ledger records, and under \"To take it\" one entry or the reason there is none; present that first, then the blocks."), name);
     assert.ok(flat(parts[name]).includes("For a control height taken from the corpus or chosen by the person, get the entry from `--default-height <px>`: one height recorded alone flags the other sizes of the shipped components."), name);
@@ -1310,6 +1310,26 @@ test("CLAUDE.md and AGENTS.md work the choices out and ask one question, as setu
     "Where neither is installed, describe the choice in two or three plain sentences. On the answer write the lock, run `$styleseed resolve`, and read the effective bundle before implementation.",
   ]) assert.ok(agents.includes(words), `engine/AGENTS.md: ${words}`);
   for (const [name, text] of [["engine/CLAUDE.md", claude], ["engine/AGENTS.md", agents]]) for (const old of ["Confirm each choice", "Resolve the missing setup choices with the user", "Ask only for those unresolved choices", "ask 3–4 aesthetic calls", "confirm from the Tone", "Confirm bounded"]) assert.ok(!text.includes(old), `${name} still says: ${old}`);
+});
+
+test("the corpus line says that the page of measured systems shows a later run: both numbers and both dates from the two files (WO-27 3.3)", () => {
+  const withScreens = committedPack.lineages.filter((lineage) => lineage.screens > 0).length;
+  const inputs = (over = {}) => ({ ...inputOf({}), measured, ...over });
+  const lineOf = (input) => renderProposalMarkdown(proposeSystem(input)).split("\n").find((line) => line.startsWith("- Corpus: run"));
+  const without = lineOf(inputs({ measured: null }));
+  assert.ok(without.endsWith("One system counts once."), without);
+  assert.ok(measured.run > committedPack.run.id, "the page's run is the later one");
+  assert.equal(lineOf(inputs()), `${without} ${RECIPE_BASIS_URL} shows ${measured.systems.length} systems from the later run \`${measured.run}\`; these counts are of ${withScreens}, from the earlier run \`${committedPack.run.id}\`.`);
+  // The same run, or an earlier one, needs no sentence; other numbers in the files are the numbers printed.
+  for (const run of [committedPack.run.id, "2026-01-01"]) assert.equal(lineOf(inputs({ measured: { ...measured, run } })), without, run);
+  assert.ok(lineOf(inputs({ measured: { ...measured, run: "2027-02-03", systems: measured.systems.slice(0, 5) } })).includes("shows 5 systems from the later run `2027-02-03`"));
+  // The command reads both files.
+  const root = lockProject("ss-corpus-line-");
+  try {
+    const result = cli(root, ["--project-root", ".", "--surface", "pointer"]);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(result.stdout.includes(`${RECIPE_BASIS_URL} shows ${measured.systems.length} systems from the later run`));
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 // --- SYSTEM.md opens with the system (WO-20 S) ----------------------------------------------------------------------
@@ -2472,12 +2492,16 @@ test("Part S names the system a recorded value was taken from, only for the exac
   const h4token = handHeights(familyOf(32), "default-height:30; system:antpro@2026-11-16#button.height");
   assert.ok(!fromOf([h4token], "controlHeight").includes("From StyleSeed"), "a token the values do not hold: H4");
 
-  // With the file and no such entry, the proposal is today's, object and Markdown.
+  // With the file and no such entry, the proposal is today's, object and Markdown, but for what the corpus line says of
+  // the page's later run (WO-27 3.3).
+  const LATER = ` ${RECIPE_BASIS_URL} shows ${measured.systems.length} systems from the later run \`${measured.run}\`; these counts are of 4, from the earlier run \`${committedPack.run.id}\`.`;
   for (const recipe of [...LOOKS, "unknown-recipe"]) for (const surface of ["pointer", "touch"]) for (const decisions of [[], [recorded(printedHeight(32))], [corner("D-001", "controlRadius", 999), corner("D-002", "fieldRadius", 8)], [handHeights([32, 36])]]) {
     const withFile = proposeSystem(pickInput({ recipe, surface, decisions }));
     const plain = proposeSystem(pickInput({ recipe, surface, decisions, withMeasured: false }));
-    assert.equal(JSON.stringify(withFile), JSON.stringify(plain), `${recipe} ${surface}`);
-    assert.equal(mdOf(withFile), mdOf(plain));
+    assert.deepEqual([withFile.pack.page, plain.pack.page], [{ run: measured.run, systems: measured.systems.length }, null]);
+    assert.equal(JSON.stringify({ ...withFile, pack: { ...withFile.pack, page: null } }), JSON.stringify(plain), `${recipe} ${surface}`);
+    assert.equal(mdOf(withFile).split(LATER).length, 2);
+    assert.equal(mdOf(withFile).replace(LATER, ""), mdOf(plain));
   }
 });
 
@@ -2998,7 +3022,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
   for (const words of ["one axis at a time", "axis by axis", "--entry", "--write", "--default-height", "SYSTEM.md", "skipped axis"]) assert.ok(!flow.includes(words), `the flow says ${words}`);
   const last = has(LAST, [
     "It is not a step of the flow.", "propose-system.mjs --project-root . --surface pointer --write",
-    "then one axis at a time with its counts as printed.", "do not pick for the person.",
+    "then one axis at a time with its counts as printed, each with the date of its run: the page of measured systems shows more systems, from a later run.", "do not pick for the person.",
     "get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>`", "one height recorded alone flags the other sizes of the shipped components.",
     "Never fill in a name yourself and never record a skipped axis.", "If nobody can answer, record nothing and report the proposals as open.",
   ]);

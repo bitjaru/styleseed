@@ -6,7 +6,7 @@
 
 ### Get a design system for your product.<br />Have your coding agent keep it on every screen.
 
-<sub>Tell your agent what you are building. StyleSeed proposes a starting system: a look, a palette (built from your key colour when you have one), and control and text sizes. The look is StyleSeed's own default, and it says so. Sizes come with counts measured on public design systems where there are any. You decide. The decisions become the rules your agent reads before each screen, and the rendered result is checked. <b>Support experts, not replace them with a collection of tastes.</b> Open source, for Claude Code · Codex · Cursor.</sub>
+<sub>Tell your agent what you are building. StyleSeed proposes a look and a palette (built from your key colour when you have one), draws one small screen of your product with them, and asks once whether to build it like that. The look is StyleSeed's own default, and it says so. Button and field sizes are its default too or, when you name a measured design system, StyleSeed's reading of that system. You decide. The decisions become the rules your agent reads before each screen, and the rendered result is checked. <b>Support experts, not replace them with a collection of tastes.</b> Open source, for Claude Code · Codex · Cursor.</sub>
 
 <br />
 <br />
@@ -715,7 +715,7 @@ bitjaru/styleseed` remains the portable released installation path today.
 ### Example Workflow
 
 ```bash
-/styleseed setup                    # Pick skin, configure project
+/styleseed setup                    # Draw one small screen, ask once, write the lock
 /styleseed page Dashboard           # Scaffold main page
 /styleseed copy "dashboard"         # Generate all microcopy
 /styleseed feedback src/Dashboard   # Add loading/error states

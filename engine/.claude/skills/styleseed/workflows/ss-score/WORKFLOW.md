@@ -24,7 +24,8 @@ functionality, even when its other gates pass.
 
 **In a project without a registry** (set up with `STYLESEED.md` alone) the checker and the evidence gate do not run; the
 checker ends with `SS000`. Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the
-number is your own reading.
+number is your own reading. When the score is part of a build, it stays in your record: Step 6 of the
+[build workflow](../ss-build/WORKFLOW.md) says what the person is told.
 
 In a registry project, for the executable contract and stable diagnostics, run the canonical checker:
 

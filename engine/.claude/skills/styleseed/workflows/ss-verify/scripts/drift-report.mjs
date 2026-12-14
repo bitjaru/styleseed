@@ -4,7 +4,7 @@
 //
 //   node drift-report.mjs <url>… --out <dir> [--browser <playwright module>] [--project-root <dir>]
 //                         [--palette <id>] [--decisions <file.json>] [--states error,empty]
-//                         [--labels home,settings] [--gate] [--structure] [--scroll] [--faults] [--inventory] [--max-elements 5000] [--timeout 45000]
+//                         [--labels home,settings] [--gate] [--structure] [--scroll] [--faults] [--sizes] [--inventory] [--max-elements 5000] [--timeout 45000]
 //                         [--reference <slug> [--screen <label>]]
 //
 // URLs may be http(s) or file:. The probe is the read-only observe-design probe from ss-reference;
@@ -35,6 +35,15 @@
 // exception to that (default) rule covers the screen; the other classes report. Without --faults no
 // extra probe runs and no file or key is added.
 //
+// --sizes also asks whether each screen uses the sizes the project draws (.styleseed/system.css), and writes
+// SIZES.md and sizes.json beside the drift files. After every other probe of a page load it changes one size
+// variable at a time and reads which buttons, fields, and cards change with it (observe-sizes.mjs,
+// analyze-sizes.mjs). drift.json, DRIFT.md, and the fault files are byte for byte what the same run writes
+// without the flag. It needs --project-root of a project with a lock and is refused in a registry project, which
+// has no such file. With --gate, a screen that does not load the file, a recorded value that is not the one on
+// <html>, or a viewport where no counted button (or field) follows a size exits 3; a single control that does not
+// follow is listed and passes.
+//
 // --inventory also counts what the screens at rest render (system-inventory.mjs) from the same
 // observations and writes inventory.json and INVENTORY.md beside the drift files: every control
 // height, radius, and type size in use with its count, share, and screens, and each screen's spacing
@@ -49,15 +58,18 @@ import { buildFacts } from '../../ss-reference/scripts/analyze-structure.mjs';
 import { loadProjectRegistry } from '../../ss-resolve/scripts/project-registry.mjs';
 import { CONTRACT_FILES, checkGeneratedContract } from '../../ss-resolve/scripts/reference-contract.mjs';
 import { SAFE_ID, normalizeDecisions, parseStrictJson, safeProjectPath } from '../../ss-resolve/scripts/runtime-contract.mjs';
+import { SYSTEM_CSS_PATH } from '../../ss-resolve/scripts/system-css.mjs';
 import { observeFaults } from './observe-faults.mjs';
 import { THRESHOLDS, faultsReport, faultsGateFailure, renderFaultsMarkdown } from './analyze-faults.mjs';
+import { observeSizes } from './observe-sizes.mjs';
+import { readSystemFile, renderSizesMarkdown, sizesGateFailure, sizesReport } from './analyze-sizes.mjs';
 import { INVENTORY_TOOL, INVENTORY_VERSION, renderInventoryMarkdown, systemInventory } from './system-inventory.mjs';
 
-const USAGE = 'usage: drift-report.mjs <url>… --out <dir> [--browser <module>] [--project-root <dir>] [--palette <id>] [--decisions <file.json>] [--states a,b] [--labels a,b] [--gate] [--structure] [--scroll] [--faults] [--inventory] [--reference <slug> [--screen <label>]]';
+const USAGE = 'usage: drift-report.mjs <url>… --out <dir> [--browser <module>] [--project-root <dir>] [--palette <id>] [--decisions <file.json>] [--states a,b] [--labels a,b] [--gate] [--structure] [--scroll] [--faults] [--sizes] [--inventory] [--reference <slug> [--screen <label>]]';
 const contextCatalog = () => JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../ss-resolve/references/catalog.json'), 'utf8'));
 
 export function parseArgs(argv) {
-  const args = { urls: [], out: null, browser: process.env.STYLESEED_BROWSER_MODULE || null, projectRoot: null, palette: null, decisions: null, states: [], labels: [], maxElements: 5000, timeout: 45000, gate: false, structure: false, scroll: false, faults: false, inventory: false, reference: null, screen: null };
+  const args = { urls: [], out: null, browser: process.env.STYLESEED_BROWSER_MODULE || null, projectRoot: null, palette: null, decisions: null, states: [], labels: [], maxElements: 5000, timeout: 45000, gate: false, structure: false, scroll: false, faults: false, sizes: false, inventory: false, reference: null, screen: null };
   const list = value => String(value ?? '').split(',').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -72,6 +84,7 @@ export function parseArgs(argv) {
     else if (a === '--structure') args.structure = true;
     else if (a === '--scroll') args.scroll = true;
     else if (a === '--faults') args.faults = true;
+    else if (a === '--sizes') args.sizes = true;
     else if (a === '--inventory') args.inventory = true;
     else if (a === '--reference') args.reference = argv[++i] ?? '';
     else if (a === '--screen') args.screen = argv[++i] ?? '';
@@ -87,6 +100,7 @@ export function parseArgs(argv) {
   if (args.labels.length && args.labels.length !== args.urls.length) throw new Error(`--labels needs one label per URL (${args.labels.length} labels for ${args.urls.length} URLs)`);
   if (args.reference !== null && !SAFE_ID.test(args.reference)) throw new Error('--reference needs the slug of a generated contract under .styleseed/rulesets/ (for example ops-console)');
   if (args.reference !== null && !args.projectRoot) throw new Error('--reference needs --project-root <dir>: the approved contract is read from <dir>/.styleseed/rulesets/<slug>/evidence.json');
+  if (args.sizes && !args.projectRoot) throw new Error(`--sizes needs --project-root <dir>: it checks the screens against <dir>/${SYSTEM_CSS_PATH}`);
   if (args.screen !== null && args.reference === null) throw new Error('--screen picks the screen measured against --reference <slug>; pass --reference too');
   if (args.screen !== null && !args.screen) throw new Error('--screen needs a screen label (as in --labels, or derived from the URL)');
   return args;
@@ -192,23 +206,35 @@ export function loadDecisions({ projectRoot = null, decisions = null } = {}, cat
     : normalizeDecisions(raw, catalog, decisions);
 }
 
+// The file `--sizes` checks the screens against, read before a browser starts. A registry project never gets one, so
+// there is nothing to check; a directory with neither a lock nor the file is not a StyleSeed project.
+export function loadSystemFile(projectRoot) {
+  const root = resolve(projectRoot);
+  if (['project.json', 'artifacts/index.json'].some(name => existsSync(join(root, '.styleseed', name)))) throw new Error(`--sizes: this project has a registry, and only a project with a lock (STYLESEED.md) gets ${SYSTEM_CSS_PATH}, the file the sizes are read from`);
+  const path = safeProjectPath(root, SYSTEM_CSS_PATH);
+  if (!existsSync(path) && !existsSync(join(root, 'STYLESEED.md'))) throw new Error(`--sizes: --project-root has neither STYLESEED.md nor ${SYSTEM_CSS_PATH}; pass the root of a project with a lock`);
+  return readSystemFile(existsSync(path) ? readFileSync(path, 'utf8') : null);
+}
+
 // --gate: at-rest drift on accent, ink, canvas, or spacing base is INV-05 territory, and a value
 // outside a recorded decision breaks an approval; either exits 3 so CI can block on it. An approved
 // exception is neither. With --reference, a kept fact that differs or an avoided value that was
 // copied also fails (each named). With --faults, a render fault whose catalog rule blocks fails
-// too (one line, analyze-faults.mjs faultsGateFailure). Returns null when the gate passes.
+// too (one line, analyze-faults.mjs faultsGateFailure). With --sizes, a screen that does not use the
+// project's sizes fails (one line, analyze-sizes.mjs sizesGateFailure). Returns null when the gate passes.
 export function gateFailure(result) {
   const parts = [];
   if (result.screensWithDrift.length) parts.push(`drift on ${result.screensWithDrift.join(', ')}`);
   const violations = result.decisions?.violations ?? [];
   if (violations.length) parts.push(`decision violations: ${violations.map(v => `${v.id} on ${v.screen} (${v.axis} ${v.values.join(', ')})`).join('; ')}`);
-  const lines = [parts.length ? `drift gate: FAIL — ${parts.join('; ')}` : null, result.distance ? distanceGateFailure(result.distance.rows) : null, result.faults ? faultsGateFailure(result.faults) : null].filter(Boolean);
+  const lines = [parts.length ? `drift gate: FAIL — ${parts.join('; ')}` : null, result.distance ? distanceGateFailure(result.distance.rows) : null, result.faults ? faultsGateFailure(result.faults) : null, result.sizes ? sizesGateFailure(result.sizes) : null].filter(Boolean);
   return lines.length ? lines.join('\n') : null;
 }
 
 export async function report(args, log = console.log, { loadBrowserImpl = loadBrowser, catalog = contextCatalog() } = {}) {
   const decisions = loadDecisions(args, catalog);
   const plan = planScreens(args);
+  const systemFile = args.sizes ? loadSystemFile(args.projectRoot) : null;
   // --reference: refuse a draft before any browser starts, then turn on what the comparison needs.
   let reference = null;
   if (args.reference) {
@@ -223,7 +249,9 @@ export async function report(args, log = console.log, { loadBrowserImpl = loadBr
   const structure = reference ? reference.flags.structure : args.structure;
   const scroll = reference ? reference.flags.scroll : args.scroll;
   const { chromium, from } = await loadBrowserImpl(args.browser);
-  const measured = await observeUrls(plan.map(p => p.url), { chromium, timeout: args.timeout, maxElements: args.maxElements, structure, scroll, ...(args.faults ? { extraProbes: [{ key: 'faults', probe: observeFaults }] } : {}) });
+  // The sizes probe changes the page it reads, so it is the last one.
+  const extraProbes = [...(args.faults ? [{ key: 'faults', probe: observeFaults }] : []), ...(args.sizes ? [{ key: 'sizes', probe: observeSizes }] : [])];
+  const measured = await observeUrls(plan.map(p => p.url), { chromium, timeout: args.timeout, maxElements: args.maxElements, structure, scroll, ...(extraProbes.length ? { extraProbes } : {}) });
   const screens = plan.map((p, i) => ({ ...p, summary: measured[i].summary }));
   const registry = args.projectRoot ? registryBaseline(resolve(args.projectRoot), args.palette) : null;
   const result = compareScreens(screens, { baseline: registry ? baselineFromRoles(registry.roles) : null, decisions, structure });
@@ -245,6 +273,16 @@ export async function report(args, log = console.log, { loadBrowserImpl = loadBr
     writeFileSync(join(args.out, 'FAULTS.md'), renderFaultsMarkdown(faults, faultsMeta));
     log(`render faults: ${faults.verdict}\n  → ${join(args.out, 'FAULTS.md')}`);
     result.faults = faults;
+  }
+
+  // Sizes: their own files; nothing above is touched.
+  if (args.sizes) {
+    const sizes = sizesReport(plan.map((p, i) => ({ label: p.label, url: p.url, state: p.state, observations: measured[i].observations })), systemFile);
+    const sizesMeta = { observedAt: meta.observedAt, browser: meta.browser };
+    writeFileSync(join(args.out, 'sizes.json'), `${JSON.stringify({ tool: 'styleseed sizes', version: '1', ...sizesMeta, ...sizes }, null, 2)}\n`);
+    writeFileSync(join(args.out, 'SIZES.md'), renderSizesMarkdown(sizes, sizesMeta));
+    log(`sizes: ${sizes.verdict}\n  → ${join(args.out, 'SIZES.md')}`);
+    result.sizes = sizes;
   }
 
   // System inventory: its own files, counted from the same observations; nothing above is touched.

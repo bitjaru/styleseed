@@ -20,7 +20,7 @@
   },
   "context": {
     "engineVersion": "5.0.0",
-    "engineRevision": "sha256:523968e8daa68cc28578ca2e6ddac644d3c957ce295a767794ff7b0251c252b5",
+    "engineRevision": "sha256:f24b01edf580275b4c4104a0b2928cb244d5188ad88ddb1244da39b06b95534b",
     "resolverSkill": "https://raw.githubusercontent.com/bitjaru/styleseed/main/engine/.claude/skills/styleseed/workflows/ss-resolve/WORKFLOW.md",
     "catalogUrl": "https://styleseed-demo.vercel.app/.well-known/styleseed/context-catalog.json",
     "grammarIds": [

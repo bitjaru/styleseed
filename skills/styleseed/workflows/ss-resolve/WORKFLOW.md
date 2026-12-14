@@ -33,7 +33,7 @@ an error naming the mapping to add, never a generated colour. Preview read-only 
 
 A project records approved decisions and approved exceptions in optional project `decisions` (id,
 `decision` or `exception`, optional `rule`/`to`, `axis` + `values` (a measured axis, or one of two
-corner axes the ledger records and nothing checks), `scope`, statement,
+corner axes the drift table does not compare), `scope`, statement,
 `approvedBy`, date). The resolver compiles the entries that apply to an artifact into the bundle's
 **Rules in scope** section, where a decision outranks a default and never an invariant; an exception
 against an invariant fails the resolve. The drift report reads the same ledger. See the
@@ -128,11 +128,12 @@ inputs. The maintained recipe still supplies product posture and semantic restri
 hex values become fallbacks rather than overriding the generated system.
 
 A project without a registry also gets `.styleseed/system.css` on every resolve, listed in the manifest and
-checked by `--check` like the other outputs. It draws the default control height the ledger records (`controlHeights`:
-the height in the project-wide entry's `default-height:<px>; ` token, unless the entry took the brand recipe's own
-default) and the control and field corners (`controlRadius`, `fieldRadius`), and holds one comment line when there is
-none. It is never removed, because the project imports it once in its global stylesheet, outside every `@layer`. A
-registry compile does not write it.
+checked by `--check` like the other outputs. It sets the sizes of the project's look (a copied `recipes.css` wins over
+them) and, over both, what the ledger records: the default control height (`controlHeights`: the height in the
+project-wide entry's `default-height:<px>; ` token, unless the entry took the brand recipe's own default) and the
+control and field corners (`controlRadius`, `fieldRadius`). The bundle lists them under "Sizes this project draws". The
+file is never removed, because the project imports it once in its global stylesheet, outside every `@layer`. A registry
+compile does not write it.
 
 Do not load `llms-full.txt` after a bundle resolves successfully. Load a larger source document
 only when the bundle names an unresolved ambiguity that requires it.

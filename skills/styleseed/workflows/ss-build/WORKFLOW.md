@@ -30,10 +30,9 @@ Only when neither registry file exists, use the legacy path: if `STYLESEED.md` i
 run `/ss-setup` before UI code; otherwise preserve it. Invoke `/ss-resolve` (Claude Code) or
 `$ss-resolve` (Codex) with `--from-lock STYLESEED.md --agent <agent>`, read
 `.styleseed/effective-rules.md`, and preserve `.styleseed/manifest.json`. The resolver also writes
-`.styleseed/system.css`, which draws the default control height and the button and field corners the ledger records
-(a default height taken from the brand recipe's own is left to the recipe): import it once in the project's global
-stylesheet, with the other `@import` lines, as plain CSS, not inside `@layer` and not through `@import … layer(…)`;
-when the project has no global stylesheet yet, add the import when the stylesheet is created.
+`.styleseed/system.css`, which sets the sizes the bundle lists under "Sizes this project draws": import it once in
+the project's global stylesheet, with the other `@import` lines, as plain CSS, not inside `@layer` and not through
+`@import … layer(…)`; when the project has no global stylesheet yet, add the import when the stylesheet is created.
 
 When the artifact selects a `reference:` grammar and `.styleseed/briefs/<artifact-id>.md` exists,
 read the brief after the bundle. If its verdict section is empty, ask the user that one question
@@ -51,11 +50,13 @@ surface adapter → domain/page → brand recipe → optional profile → bounde
 manifest selection and source hashes to detect drift. Open a full source document only when the
 bundle points to a genuine ambiguity; do not reassemble the handbook ad hoc.
 
-Before code, state the effective rule set in one line, for example:
+Before code, record the effective rule set in one line, for example:
 
 ```text
 operations-console × SaaS × dashboard × enterprise-workbench × swiss × locked brand tokens
 ```
+
+This line is your own record. To a person who does not work with design vocabulary, do not say it.
 
 Resolve conflicts by authority. A profile or lock cannot waive task fitness, coherence, or
 accessibility.
@@ -73,6 +74,10 @@ accessibility.
   recipe too. When a document holds several artifacts, set `data-styleseed-recipe="<id>"` on the
   artifact root when using bundled pattern components; the engine scopes spacing per artifact root
   the same way.
+- In a project without a registry, every button, field, select, card, list row, and section you write or reuse
+  reads its height, corner, padding, and gap from the variables the bundle lists under "Sizes this project
+  draws". A smaller button is `calc(var(--ss-control-height) - 4px)`. Do not write the px in their place and do
+  not declare these variables again: a size changes through another look or a recorded entry.
 - Use product-specific content and evidence. Never copy the StyleSeed demo or a reference screen.
 - Implement loading, empty, error, focus, reduced-motion, and responsive behavior where relevant.
 
@@ -118,6 +123,11 @@ Report:
 - visual verification status and viewport;
 - material fixes made by the gates;
 - project/artifact configuration paths (or legacy `STYLESEED.md`) and any compiled grammar path.
+
+That report is for a person who works with design vocabulary, and it is your own record. To anyone else, say it in
+plain words and in this order: what they chose; what is StyleSeed's default, not measured; what you chose yourself
+(always the text sizes, the row heights, and any colour they did not give); what was checked and what still fails;
+then the files. Leave out the rule set.
 
 ## Rules
 

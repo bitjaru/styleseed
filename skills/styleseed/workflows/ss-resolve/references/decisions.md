@@ -44,13 +44,13 @@ catalog: `engine/rules/catalog.json` never holds a project's decisions.
 | `kind` | Required. `decision` or `exception`. |
 | `rule` | Optional. A rule id from the catalog. On an exception it must be a `default` rule. |
 | `to` | Exception only, optional. The id of a `decision` in this ledger on the same `axis`. An exception names `rule`, `to`, or both: it has to say what it is an exception to. |
-| `axis` | Optional. One of the measured drift axes (`accent`, `ink`, `canvas`, `spacingBase`, `spacingScale`, `typeSizes`, `radii`, `fonts`, `controlHeights`), one of the six structure axes the drift report measures with `--structure` (`tableRowHeights`, `listItemHeights`, `headingSizes`, `sectionGaps`, `primariesPerSection`, `transitionDurations`), or one of two corner axes the drift report does not measure. `controlRadius` is the corner of buttons and of the other controls that share it; this version records it, draws it in a project without a registry (`.styleseed/system.css`), does not check it, refuses `scope` and exceptions on it, and treats it as the project's decision, while the key of the same name in `engine-defaults.json` is a brand recipe's value. `fieldRadius` is the corner of inputs, selects, and textareas; this version records it, draws it in a project without a registry, does not check it, and refuses `scope` and exceptions on it. Without an axis the entry is prose: it reaches the bundle but the drift report cannot measure it. |
+| `axis` | Optional. One of the measured drift axes (`accent`, `ink`, `canvas`, `spacingBase`, `spacingScale`, `typeSizes`, `radii`, `fonts`, `controlHeights`), one of the six structure axes the drift report measures with `--structure` (`tableRowHeights`, `listItemHeights`, `headingSizes`, `sectionGaps`, `primariesPerSection`, `transitionDurations`), or one of two corner axes the drift report does not measure. `controlRadius` is the corner of buttons and of the other controls that share it; this version records it, draws it in a project without a registry (`.styleseed/system.css`), does not compare it in the drift table, refuses `scope` and exceptions on it, and treats it as the project's decision, while the key of the same name in `engine-defaults.json` is a brand recipe's value. `fieldRadius` is the corner of inputs, selects, and textareas; this version records it, draws it in a project without a registry, does not compare it in the drift table, and refuses `scope` and exceptions on it. Without an axis the entry is prose: it reaches the bundle but the drift report cannot measure it. |
 | `values` | Required with `axis`, forbidden without it. 1–24 values. Colour axes take exactly one `#RRGGBB` (stored upper case); `spacingBase` exactly one positive integer; `primariesPerSection` exactly one integer ≥ 0, meaning "at most this many primary actions per section"; `controlRadius` and `fieldRadius` exactly one whole number from 0 to 200, or 999 for a pill; `fonts` family names of 1–80 characters; the other axes numbers ≥ 0 (sorted, de-duplicated): px for the heights, sizes, and gaps, ms for `transitionDurations`. |
 | `scope` | Optional. `screens` (drift-report labels such as `settings` or `billing-history`) and/or `artifacts` (artifact ids). No scope means the whole project. |
 | `statement` | Required. One line, at most 300 characters. This is what an agent reads. |
 | `approvedBy` | Required. Who approved it, at most 80 characters. |
 | `date` | Required. `YYYY-MM-DD`. |
-| `source` | Optional. Where it was decided, at most 200 characters: a review batch, a reference fact, a meeting. A decision proposed from an approved reference contract reads `reference:<slug>#<fact-id>` (for example `reference:ops-console#density.table.rowHeight`), or `reference:<slug>#tokens.<axis>` for a token axis. A proposal from `propose-system.mjs` reads `corpus:<run>#<claim>@<page type>/<viewport>`, `measured:<slug>#tokens.<axis>` (or `#<fact id>`), or `engine-default:<what> (not measured)`; values the person added themselves are listed after `chosen:`. An entry from `propose-system.mjs --like` reads `system:<id>@<run>#<claim>`: the id of a measured system on the page of measured systems, the date of the run, and the reading (`button.height`, `button.radius`, or `field.radius`), for example `system:cloudscape@2026-11-16#field.radius`. A `controlHeights` entry from `propose-system.mjs --default-height <px>` starts with the token `default-height:<px>; ` and then names its basis in one of these forms, as `own-screens:<date>#controlHeights`, as `system:<id>@<run>#button.height`, or as `chosen: <px>`: the source matches `^default-height:([1-9][0-9]*); (.+)$`, and the height is one of `values`. The token names the default control height of the family; a rest that starts with `engine-default:recipe.` means the person took the brand recipe's own default. To record a default control height, print its entry with `propose-system.mjs --default-height <px>` and keep `source` as printed. In a project without a registry `.styleseed/system.css` draws that height unless the person took the brand recipe's own default (see "A project without a registry"); a registry project records it and does not draw it. |
+| `source` | Optional. Where it was decided, at most 200 characters: a review batch, a reference fact, a meeting. A decision proposed from an approved reference contract reads `reference:<slug>#<fact-id>` (for example `reference:ops-console#density.table.rowHeight`), or `reference:<slug>#tokens.<axis>` for a token axis. A proposal from `propose-system.mjs` reads `corpus:<run>#<claim>@<page type>/<viewport>`, `measured:<slug>#tokens.<axis>` (or `#<fact id>`), or `engine-default:<what> (not measured)`; values the person added themselves are listed after `chosen:`. An entry from `propose-system.mjs --like` reads `system:<id>@<run>#<claim>`: the id of a measured system on the page of measured systems, the date of the run, and the reading (`button.height`, `button.radius`, or `field.radius`), for example `system:cloudscape@2026-11-16#field.radius`. A `controlHeights` entry from `propose-system.mjs --default-height <px>` starts with the token `default-height:<px>; ` and then names its basis in one of these forms, as `own-screens:<date>#controlHeights`, as `system:<id>@<run>#button.height`, or as `chosen: <px>`: the source matches `^default-height:([1-9][0-9]*); (.+)$`, and the height is one of `values`. The token names the default control height of the family; a rest that starts with `engine-default:recipe.` means the person took the brand recipe's own default. To record a default control height, print its entry with `propose-system.mjs --default-height <px>` and keep `source` as printed. In a project without a registry `.styleseed/system.css` draws that height, or the height of the project's look when the person took the brand recipe's own default (see "A project without a registry"); a registry project records it and does not draw it. |
 
 The resolver validates the ledger with the rest of `project.json`. It refuses, with the entry id and
 what to change: duplicate ids, unknown rule ids, an exception without `rule` or `to`, a `to` that is
@@ -99,6 +99,9 @@ bundle is byte-identical to a project without a ledger. The rules section is a h
 ledger change that reaches an artifact's bundle changes its method hash and `resolve-context.mjs
 --check` exits 2; any ledger change also changes the `project.json` input hash.
 
+The bundle of a project without a registry also has the section **Sizes this project draws**, with any ledger: each
+size, its variable, its value, and whether an entry or the look sets it.
+
 ## In the drift report
 
 `ss-verify/scripts/drift-report.mjs` reads the ledger from `.styleseed/project.json` when
@@ -122,11 +125,13 @@ apply it. Add `scope.screens` to make it measurable.
   is a maximum (a screen with more primaries in one section reads `violates D-…`). Without
   `--structure` such an entry is listed once in the verdict as `Not measured (pass --structure)` and
   in `drift.json` as `decisions.notMeasured`; it neither applies nor fails.
-- A decision on `controlRadius` or `fieldRadius` is recorded and not checked: the probe reads every
+- A decision on `controlRadius` or `fieldRadius` is recorded and not compared here: the probe reads every
   painted corner into one `radii` set and does not keep a button's corner apart from a field's. Such an
   entry is listed once in the verdict as `Recorded; this report does not check a button's or a field's
   corner`, with its id and title, and in `drift.json` as `decisions.notChecked`; it neither applies nor
-  fails, with or without `--structure`. The `radii` decision that holds the corner is checked as before.
+  fails, with or without `--structure`. The `radii` decision that holds the corner is checked as before. In a
+  project without a registry, `--sizes` says whether the recorded height and corners reach a screen and whether its
+  buttons and fields follow them (`ss-verify/WORKFLOW.md`, Step 5).
 - Axes no entry touches behave exactly as without a ledger.
 - Violations count on at-rest screens, and on state variants for the accent, as drift does.
   `drift.json` carries `decisions: { applied, violations, excepted, entries }`, plus `notMeasured` and
@@ -181,21 +186,28 @@ drift report reads it with `--project-root`. `scope.artifacts` is refused there 
 works. When the project later gets a registry, move the array into `decisions` in `.styleseed/project.json` and
 delete the file; the resolver stops until that is done.
 
-Such a project also gets `.styleseed/system.css` on every resolve, also when there is nothing to draw (one comment
-line). It draws the recorded default control height (`--ss-control-height`), control corner (`--ss-control-radius`),
-and field corner (`--ss-field-radius`), each with its entry id, in one rule whose doubled selectors outrank the brand
-recipe wherever its attribute sits and on either side of `recipes.css`. The height comes from the project-wide
-`controlHeights` decision, read from its `default-height:<px>; ` token and never from its values: the file sets it
+Such a project also gets `.styleseed/system.css` on every resolve. Its first block sets the nine sizes of the
+project's look (control height, the corners, the card's border and padding, the section gap, the side margin) on
+`:where(:root)`, which weighs nothing: a copied `recipes.css` wins over it, and a project without one draws the look
+from this file. Its second block is there when the ledger records something to draw. It sets the recorded default
+control height (`--ss-control-height`), control corner (`--ss-control-radius`), and field corner
+(`--ss-field-radius`), each with its entry id, in one rule whose doubled selectors outrank the brand recipe wherever
+its attribute sits and on either side of `recipes.css`. The height comes from the project-wide
+`controlHeights` decision, read from its `default-height:<px>; ` token and never from its values: the block sets it
 when the rest of the source does not start with `engine-default:recipe.` (the person took the height from somewhere
 else: a reference, the product's own screens, the corpus, or a choice), so it stays when the brand recipe changes. The
-file sets no height when the rest starts with `engine-default:recipe.` (the person took a brand recipe's own default,
-which the recipe draws and a later change of recipe changes) or when the decision names no default height that its
+height is the look's when the rest starts with `engine-default:recipe.` (the person took a brand recipe's own default,
+and a later change of recipe changes it) or when the decision names no default height that its
 values hold (an entry from `--entry`, one written by hand, one recorded before the token, or a token whose height is
-not one of `values`); the bundle says which. A scoped `controlHeights` decision and an exception are not drawn by the file, which knows no screens. The
-project imports it once in its global stylesheet, outside every `@layer`; inside a layer the field corner still
-changes and the height and the control corner do not. The bundle's "Project decisions" section ends with one
-paragraph that says what the file draws. When the project later gets a registry, the resolver no longer rewrites the
-file and no registry manifest lists it: remove the import and the file by hand.
+not one of `values`); the bundle says which. A scoped `controlHeights` decision and an exception are not drawn by the
+file, which knows no screens.
+
+The project imports the file once in its global stylesheet, outside every `@layer`. Inside a layer, beside a
+`recipes.css` outside it, the recorded field corner still changes and the recorded height and control corner do not.
+With `recipes.css` itself in a layer, the file's look applies on `<html>`, over the `:root` defaults and over a look
+attribute there. When the project later gets a registry, the resolver stops rewriting the file and no registry
+manifest lists it: keep it as the project's own stylesheet, or copy its declarations into the global one, and edit it
+by hand from then on.
 
 ## Worked examples
 
@@ -238,9 +250,9 @@ report could not say which one was approved.
 ## Limits (v0)
 
 - The ledger covers the measured token-level axes and the six structure axes above, and records the two
-  corner axes, which nothing checks yet. Other structure (layout, grouping, component choice) has no
+  corner axes, which the drift table does not compare. Other structure (layout, grouping, component choice) has no
   axis; record it as a prose decision without one.
 - The drift report applies entries by screen label, not by artifact.
 - A decision is a project record, not evidence that the decision is good design. The drift report
-  measures whether screens follow it, except on the two corner axes, which it lists without checking; it
-  does not judge it.
+  measures whether screens follow it, except on the two corner axes, which its table lists without comparing;
+  it does not judge it.

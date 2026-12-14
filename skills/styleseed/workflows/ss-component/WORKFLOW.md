@@ -80,6 +80,10 @@ Description: $ARGUMENTS
    - Always support `className` prop for overrides
    - Use CVA (`class-variance-authority`) if the component has variants
    - Use semantic color tokens (`bg-card`, `text-foreground`) — never inline hex
+   - In a project without a registry, read the height, corner, padding, and gap from the variables the bundle lists
+     under "Sizes this project draws"; a smaller button is `calc(var(--ss-control-height) - 4px)`. Do not write the
+     px in their place and do not declare these variables again: a size changes through another look or a recorded
+     entry
 
 3. Design token usage:
    - Colors: `text-foreground`, `bg-card`, `text-brand`, `text-muted-foreground`, `border-border`

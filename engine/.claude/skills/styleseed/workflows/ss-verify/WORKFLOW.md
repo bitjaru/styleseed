@@ -199,8 +199,8 @@ registry), or from `--decisions <file.json>`. A recorded decision
 becomes the baseline for the screens it covers, so a value outside it reads `violates D-…`; a value
 an approved exception covers reads `approved D-…` and is not drift. `--gate` also exits 3 on any
 decision violation. A decision on `controlRadius` or `fieldRadius` (a button's or a field's corner) is
-recorded and not checked: the verdict lists it once with its id, `drift.json` lists it under
-`decisions.notChecked`, and `--gate` neither passes nor fails on it.
+not compared in this table: the verdict lists it once with its id, `drift.json` lists it under
+`decisions.notChecked`, and `--gate` neither passes nor fails on it unless `--sizes` is given (below).
 
 With `--structure`, the structure probe runs on the same page loads and the table gains rows for
 table row height, list item height, heading sizes in the main region, section gap, primaries per

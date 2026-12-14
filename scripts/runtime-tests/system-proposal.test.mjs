@@ -1237,8 +1237,8 @@ test("wording of the added documentation: counts only, no banned word; setup sti
   const proposing = resolveWorkflow.slice(resolveWorkflow.indexOf("To propose the values a person may record"), resolveWorkflow.indexOf("\n\n", resolveWorkflow.indexOf("To propose the values a person may record")));
   const parts = {
     "proposals.md": doc("ss-resolve/references/proposals.md"),
-    "ss-setup 9a": section(setup, "### 9a. Take the sizes of a measured design system, or keep this look's"),
-    "ss-setup 9b": section(setup, "### 9b. Propose the system values and record what the person decides"),
+    "ss-setup, the answer": section(setup, "### 4. Take the answer"),
+    "ss-setup, the sizes": section(setup, "## When the person wants to decide the sizes themselves"),
     "ss-tokens propose": section(doc("ss-tokens/WORKFLOW.md"), "### `propose` — sizes, radii, and spacing with their basis"),
     "decisions: Proposed with a basis": section(doc("ss-resolve/references/decisions.md"), "## Proposed with a basis"),
     "decisions: A project without a registry": section(doc("ss-resolve/references/decisions.md"), "## A project without a registry"),
@@ -1247,7 +1247,8 @@ test("wording of the added documentation: counts only, no banned word; setup sti
   // WO-20 S: the first section, in each place that describes the document.
   const flat = (text) => text.replace(/\s+/gu, " ");
   assert.ok(flat(proposing).includes("Its `SYSTEM.md` opens with the system the project starts with: one table of what the shipped components draw with the project's look and what its ledger records, then one entry to take it or the reason there is none."), proposing);
-  for (const name of ["ss-setup 9b", "ss-tokens propose"]) {
+  assert.ok(flat(parts["ss-setup, the sizes"]).includes("Present \"The system this project starts with\" and \"To take it\" first, then one axis at a time with its counts as printed."), "setup: the first section first");
+  for (const name of ["ss-tokens propose"]) {
     assert.ok(flat(parts[name]).includes("The document opens with \"The system this project starts with\", one table of what the look draws and what the ledger records, and under \"To take it\" one entry or the reason there is none; present that first, then the blocks."), name);
     assert.ok(flat(parts[name]).includes("For a control height taken from the corpus or chosen by the person, get the entry from `--default-height <px>`: one height recorded alone flags the other sizes of the shipped components."), name);
   }
@@ -1258,11 +1259,12 @@ test("wording of the added documentation: counts only, no banned word; setup sti
     assert.ok(text.length > 200, `${name} is there`);
     assert.ok(!BANNED.test(text), `${name}: ${text.match(BANNED)?.[0]}`);
   }
-  assert.ok(parts["ss-setup 9b"].includes("propose-system.mjs --project-root . --surface pointer --write"));
-  assert.ok(parts["ss-setup 9b"].includes("Never fill in a name yourself and never record a"), "the workflow forbids typing a name");
-  assert.ok(!parts["ss-setup 9b"].includes("If the user asked for a first screen"), "the first screen has its own heading");
-  assert.ok(setup.includes("### 9c. First screen\n\nIf the user asked for a first screen"));
-  const step8 = setup.slice(setup.indexOf("### 8. Write the design lock"));
+  assert.ok(parts["ss-setup, the sizes"].includes("propose-system.mjs --project-root . --surface pointer --write"));
+  assert.ok(flat(parts["ss-setup, the sizes"]).includes("Never fill in a name yourself and never record a"), "the workflow forbids typing a name");
+  assert.ok(flat(parts["ss-setup, the answer"]).includes("Never fill in a name yourself."), "also for a pick");
+  assert.ok(!parts["ss-setup, the sizes"].includes("If the user asked for a first screen"), "the first screen has its own heading");
+  assert.ok(flat(section(setup, "### 5. Build the first screen")).includes("If the user asked for a first screen"));
+  const step8 = setup.slice(setup.indexOf("## The design lock"));
   assert.equal(step8.slice(step8.indexOf("```markdown"), step8.indexOf("```\n", step8.indexOf("```markdown") + 3) + 3), LOCK_TEMPLATE, "the lock gains no field");
   assert.ok(parts["proposals.md"].includes("at least 3 measured systems, on at least two thirds") && parts["proposals.md"].includes("at least 1 product system"), "the rule with its three numbers");
   for (const status of ["recorded", "proposed", "split", "thin", "unmeasured"]) assert.ok(parts["proposals.md"].includes(`| \`${status}\` |`), status);
@@ -2470,7 +2472,7 @@ test("the corner builder: without a basis it is the --entry entry; with one, the
   assert.throws(() => cornerEntry("radii", 8), /corner entry: radii is not a corner axis \(controlRadius, fieldRadius\)/u);
 });
 
-test("the texts of a pick: proposals.md, decisions.md, and the resolve workflow name it; setup's 9a and ss-tokens offer it (WO-20 C6, D)", () => {
+test("the texts of a pick: proposals.md, decisions.md, and the resolve workflow name it; setup and ss-tokens offer it (WO-20 C6, D)", () => {
   const flat = (text) => text.replace(/\s+/gu, " ");
   const proposals = doc("ss-resolve/references/proposals.md");
   assert.ok(proposals.indexOf("\n## The system first\n") < proposals.indexOf("\n## A pick from a measured system\n") && proposals.indexOf("\n## A pick from a measured system\n") < proposals.indexOf("\n## Basis order\n"), "the new section follows \"The system first\"");
@@ -2486,9 +2488,8 @@ test("the texts of a pick: proposals.md, decisions.md, and the resolve workflow 
   assert.ok(flat(proposing).includes("With `--like <system>` it prints, for one of the design systems on the page of measured systems, what taking it would change"), proposing);
   assert.ok(!resolveWorkflow.includes("--entry"), "the workflow names no --entry");
   const setup = doc("ss-setup/WORKFLOW.md");
-  // WO-20 D: setup's new step 9a offers a pick and draws it; ss-tokens names it for a project set up with a lock.
-  const nineA = section(setup, "### 9a. Take the sizes of a measured design system, or keep this look's");
-  assert.ok(nineA.includes("--like <id>") && nineA.includes("--draw"), "setup 9a runs the pick with --draw");
+  // WO-27: setup draws the pick of a system the person names; ss-tokens names it for a project set up with a lock.
+  assert.ok(section(setup, "### 2. Draw it").includes("--like <id>") && section(setup, "### 4. Take the answer").includes("--like <id>"), "setup draws a pick");
   assert.ok(section(doc("ss-tokens/WORKFLOW.md"), "### `propose` — sizes, radii, and spacing with their basis").includes("--like"), "ss-tokens names --like");
 });
 
@@ -2897,51 +2898,88 @@ test("setup's commands in a new project: flags alone, the two drawings, then the
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test("setup asks once: 9a, 9b, 9c in order; 9a runs the pick with --draw, asks without numbers, names the systems of the file, and asks for the name; 9b says what 9a recorded; ss-tokens names --like (WO-20 D, P4, P5, P8)", () => {
+test("setup asks once: the flow first, one message with the picture, the name only where entries are printed, no walk through the sizes outside the last section; ss-tokens points to it (WO-20 D, P4, P5, P8; WO-27 2.2)", () => {
   const setup = doc("ss-setup/WORKFLOW.md");
   const flat = (text) => text.replace(/\s+/gu, " ");
-  const headings = setup.split("\n").filter((line) => /^### 9/u.test(line));
-  assert.deepEqual(headings, ["### 9. Scaffold and prove", "### 9a. Take the sizes of a measured design system, or keep this look's", "### 9b. Propose the system values and record what the person decides", "### 9c. First screen"]);
-  const nineA = section(setup, headings[1]);
-  const a = flat(nineA);
-  for (const words of [
-    "For product UI in a project set up with a lock, after the first resolve. Ask once, in the person's language, with the link:",
-    "(https://styleseed-demo.vercel.app/systems); take the button height and the button and field corners of one of them, or keep the ones of the look chosen in step 4.",
-    "Do not list sizes or numbers in the question.",
-    "If they keep the look, go on to 9b.",
-    "If two could match, ask which.",
-    "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface pointer --like <id> --draw",
-    "Use `--surface touch` as 9b says.",
-    "open the file, or attach a screenshot of it; if you can do neither, give the file's path and describe the two panels in one sentence each.",
-    "Do not read out its other words (the look's name, ledger, radii, approvedBy, the drift report, the 44px command): the document is for you.",
-    "- When \"To take it\" has entries: ask \"take these sizes\", yes or no. When the document also has \"Optional\", ask that as a second yes-or-no question with its panel of the drawing, only after a yes to the first.",
-    "- When \"To take it\" has nothing to record and there is no \"Optional\": say nothing would change and go on to 9b.",
-    "- When \"To take it\" has nothing to record and there is an \"Optional\": ask only the optional question, with its panel.",
-    "- When the person answers with a correction in words (\"rounder\", \"smaller\"), offer a closer system or keeping the look. Never turn the words into a number of your own.",
-    "On a yes: ask once for the name to record (\"Which name should these choices be recorded under?\"), append the entries the person said yes to, as the document places them, with that name and today's date, and resolve again.",
-    "Then import `.styleseed/system.css` as 9b says, and go on to 9b. On a no, or if nobody can answer, record nothing and go on to 9b.",
-  ]) assert.ok(a.includes(words), words);
-  assert.ok(!BANNED.test(nineA), nineA.match(BANNED)?.[0]);
+  const LAST = "## When the person wants to decide the sizes themselves";
+  assert.deepEqual(setup.split("\n").filter((line) => /^#{2,3} /u.test(line)), ["## When not to use", "## The flow", "### 1. Work out the selection", "### 2. Draw it", "### 3. Ask one question", "### 4. Take the answer", "### 5. Build the first screen", "### 6. Report", "## How to choose", "## The design lock", LAST, "## Rules"]);
+  const has = (heading, sentences) => { const text = flat(section(setup, heading)); for (const words of sentences) assert.ok(text.includes(words), `${heading}: ${words}`); return text; };
+  has("### 1. Work out the selection", [
+    "Ask about the product only when the request does not say what is being made.",
+    "Always settle a key colour: the person's when they gave one, else the primary of the palette you chose, reported as your choice.",
+    "Do not write `STYLESEED.md` yet.",
+  ]);
+  has("### 2. Draw it", [
+    "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface pointer --draw --words .styleseed/words.json",
+    "Use `--surface touch` when the product is used by touch first, and add `--like <id>` when the request already names one of the measured systems of step 4.",
+    "describe the choice in two or three plain sentences and ask the same question.",
+  ]);
+  has("### 3. Ask one question", [
+    "open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain sentence on what it shows.",
+    "`This is StyleSeed's default for <kind of product>. It is not measured.`",
+    "the button sizes are StyleSeed's reading of `<system>`", "and the rest is StyleSeed's default, not measured.",
+    "The question: shall I build it like this?",
+    "say what looks wrong, give their brand colour, or name one of the measured systems.",
+    "Do not name sizes or numbers, and use none of these words: axis, ledger, corpus, lineage, bucket, claim, kit, pooled, token, grammar, recipe, lock, radius.",
+  ]);
+  has("### 4. Take the answer", [
+    "Once a picture is settled, whatever the answer was, write `STYLESEED.md`", "The lock records the selection, not who chose it.",
+    "When the document's \"To take it\" has entries, ask once for the name (\"Which name should these choices be recorded under?\"), append the entries as the document places them, with that name and today's date, and resolve again. Otherwise record nothing and ask for no name;",
+    "Never fill in a name yourself.", "Do not choose a system for them.", "If two could match, ask which.", "Draw with `--like <id>`, show the two pictures, and ask the same question. When nothing would change, say so.",
+    "Ask which one, by its place and by what is visibly different;", "The third takes the \"Optional\" entry as well.", "Never turn the words into a number of your own.", "It is the one question, not a second one.",
+    "**Nobody can answer.** Build the look as drawn, record nothing, and say in the report that nobody chose it.",
+  ]);
+  has("### 5. Build the first screen", [
+    "`max(44px, var(--ss-control-height))`",
+    "**Do not go through control height, text sizes, corners, row height, and spacing one by one.**",
+    "Import it once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not through `@import … layer(…)`.",
+    "--structure --sizes --gate --browser <path to the project's playwright/index.mjs>", "When the project has no Playwright, do not install it and do not ask about it",
+  ]);
+  has("### 6. Report", ["what the person chose; what is StyleSeed's default, not measured; what you chose yourself (always the text sizes and the row heights, and any colour the person did not give)."]);
+
+  assert.ok(flat(setup).includes("Decided sizes go to the decisions ledger, not to lock lines."));
+  assert.equal(flat(setup).split("Import it once in the project's global stylesheet").length, 2, "the import is said once");
+
+  // The message the person gets: its four parts in order, none of the words it may not use, and no size.
+  const message = section(setup, "### 3. Ask one question").match(/```text\n([\s\S]*?)```/u)[1];
+  const order = ["You are making", ".styleseed/proposals/look.html", "It is not measured.", "Shall I build it like this?", `Design systems we measured: ${RECIPE_BASIS_URL}`].map((part) => message.indexOf(part));
+  assert.ok(order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])), `${order}`);
+  assert.ok(!PLAIN.test(message) && !BANNED.test(message) && !/\d/u.test(message), message);
+  // A name is asked for in one place, under the condition; nothing outside the last section goes axis by axis.
+  assert.equal(flat(setup).split(/ask once for the name/iu).length, 2);
+  const flow = setup.slice(0, setup.indexOf(LAST));
+  for (const words of ["one axis at a time", "axis by axis", "--entry", "--write", "--default-height", "SYSTEM.md", "skipped axis"]) assert.ok(!flow.includes(words), `the flow says ${words}`);
+  const last = has(LAST, [
+    "It is not a step of the flow.", "propose-system.mjs --project-root . --surface pointer --write",
+    "then one axis at a time with its counts as printed.", "do not pick for the person.",
+    "get the entry from `--entry <axis>=<values>`, and a control height from `--default-height <px>`", "one height recorded alone flags the other sizes of the shipped components.",
+    "Never fill in a name yourself and never record a skipped axis.", "If nobody can answer, record nothing and report the proposals as open.",
+  ]);
+  assert.ok(!BANNED.test(last), last.match(BANNED)?.[0]);
+
   // The count word and the `id (name)` pairs come from the file (P8).
+  const answer = flat(section(setup, "### 4. Take the answer"));
   const count = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][measured.systems.length];
-  assert.ok(a.includes(`with the link: ${count} public design systems were measured (`), count);
-  assert.ok(a.includes(`If none matches, or the person asks you to choose, name the ${count} and let them pick; do not pick for them.`), count);
+  assert.ok(answer.includes(`If two could match, ask which. If none matches, name the ${count} and let them pick; do not pick for them.`), count);
   const pairs = measured.systems.map((system) => `${system.id} (${system.name})`);
-  assert.ok(a.includes(`match it to one of these: ${pairs.join(", ")}.`), pairs.join(", "));
-  // section() stops at a line that starts with #: none inside the step's code fence.
-  const fences = [...nineA.matchAll(/```[a-z]*\n([\s\S]*?)```/gu)].map((match) => match[1]);
-  assert.equal(fences.length, 1);
-  for (const line of fences[0].split("\n")) assert.ok(!line.startsWith("#"), line);
-  // 9b: the new sentence, and the import paragraph stays there.
-  const nineB = flat(section(setup, headings[2]));
-  assert.ok(nineB.includes("When 9a recorded a default height, the height row already says so, and \"To take it\" has nothing to record for the height."));
-  assert.ok(nineB.includes("Import it once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not through `@import … layer(…)`."), "the import paragraph stays in 9b");
-  assert.ok(!a.includes("Import it once in the project's global stylesheet"), "9a points to 9b for the import");
-  // The step numbers named elsewhere in setup follow.
-  for (const words of ["are proposed with their basis in step 9b.", "The measured proposals are in step 9b.", "Decided values go to the decisions ledger in steps 9a and 9b; do not add lock lines for them."]) assert.ok(flat(setup).includes(words), words);
+  assert.ok(answer.includes(`Match it to one of these: ${pairs.join(", ")}.`), pairs.join(", "));
+  // The looks by shape and by height come from the looks (How to choose).
+  const ids = (text) => [...text.matchAll(/`([a-z-]+)`/gu)].map((match) => match[1]);
+  const choose = flat(section(setup, "## How to choose"));
+  const round = ids(choose.slice(choose.indexOf("From round to square buttons:"), choose.indexOf("Lower controls:")));
+  assert.deepEqual([...round].sort(), Object.keys(catalog.recipes).sort());
+  round.forEach((id, index) => assert.ok(index === 0 || defaults.recipes[round[index - 1]].controlRadius >= defaults.recipes[id].controlRadius, `${round[index - 1]} before ${id}`));
+  assert.deepEqual(ids(choose.slice(choose.indexOf("Lower controls:"), choose.indexOf("It is not a company clone"))), round.filter((id) => defaults.recipes[id].controlHeight < 40));
+  // section() stops at a line that starts with #: none inside a code fence but the lock's own heading.
+  const fences = setup.split(/^```/gmu).filter((_, index) => index % 2 === 1 && !_.startsWith("markdown"));
+  assert.equal(fences.length, 6);
+  for (const fence of fences) for (const line of fence.split("\n")) assert.ok(!line.startsWith("#"), line);
+  // The words file of the example is one the command takes.
+  assert.doesNotThrow(() => normalizeDrawingWords(JSON.parse(section(setup, "### 2. Draw it").match(/```json\n([\s\S]*?)```/u)[1])));
+
   // ss-tokens: one sentence after the paragraph that ends with the link to the proposals guide.
   const tokens = flat(section(doc("ss-tokens/WORKFLOW.md"), "### `propose` — sizes, radii, and spacing with their basis"));
-  assert.ok(tokens.includes("See [system proposals](../ss-resolve/references/proposals.md). In a project set up with a lock, to take the sizes of one of the measured design systems instead, use `--like <id> --draw` and present it as setup's step 9a does; where the ledger already records a height, the pick replaces it and says which sizes it dropped."));
+  assert.ok(tokens.includes("See [system proposals](../ss-resolve/references/proposals.md). In a project set up with a lock, to take the sizes of one of the measured design systems instead, use `--like <id> --draw --words <file>` and ask about the picture as steps 2 to 4 of the [setup flow](../ss-setup/WORKFLOW.md) do; where the ledger already records a height, the pick replaces it and says which sizes it dropped."));
   assert.ok(!BANNED.test(tokens));
 });
 

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:6edb5496c775bf015b9d9009e668eadbcffd7f12e95090839071abd95969d473",
+  "engineRevision": "sha256:003b0ee05c6da873b1a22b079393bede6bc437f12eadf91c51205eb6f40c1326",
   "distributionSource": {
     "schemaVersion": 1,
     "channel": "edge",
@@ -10,7 +10,7 @@
   },
   "distributions": {
     "core": {
-      "revision": "sha256:6edb5496c775bf015b9d9009e668eadbcffd7f12e95090839071abd95969d473",
+      "revision": "sha256:003b0ee05c6da873b1a22b079393bede6bc437f12eadf91c51205eb6f40c1326",
       "files": [
         {
           "path": "LICENSE",
@@ -384,8 +384,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-          "sha256": "8ec5a3b099d48996f5cf2a783a07f38f2af6e99f79a0ae259d50de4f2c02f041",
-          "bytes": 15590
+          "sha256": "80b9cd06432fa6a5fe16e8744ccd3f980271a39471ad05cbd0057c4695c769b5",
+          "bytes": 15100
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
@@ -414,8 +414,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/WORKFLOW.md",
-          "sha256": "574d345a5bb0f44609aae2be7f62e635d59971e607c11a9d351ce0f58f008e22",
-          "bytes": 8123
+          "sha256": "6de62aad012c9d0dcdd663cf81d990089e2988092f1123aa502e4ecf58b73319",
+          "bytes": 8189
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/scripts/generate-palette.mjs",
@@ -539,8 +539,8 @@
         },
         {
           "path": "engine/APP-PLAYBOOKS.md",
-          "sha256": "27f377812cf7613f8d0e68da815dd732507ebc6ce938df721d3c78f56189844f",
-          "bytes": 18042
+          "sha256": "477e6733d9f62d1ebd27dafb7a12c037273e6ad9307cf058422cb3e98cc8a905",
+          "bytes": 18035
         },
         {
           "path": "engine/ARCHITECTURE.md",
@@ -675,7 +675,7 @@
       ]
     },
     "skills": {
-      "revision": "sha256:06a7caa0ccdec696b984ab9365e22b25c892f380fe0e9d780bc3cc0483f2d579",
+      "revision": "sha256:d261c78b8beed90680914ae6a7b3306299f077a81137be804aa05cacdb6471a8",
       "files": [
         {
           "path": "engine/.claude/skills/styleseed/SKILL.md",
@@ -1039,8 +1039,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-          "sha256": "8ec5a3b099d48996f5cf2a783a07f38f2af6e99f79a0ae259d50de4f2c02f041",
-          "bytes": 15590
+          "sha256": "80b9cd06432fa6a5fe16e8744ccd3f980271a39471ad05cbd0057c4695c769b5",
+          "bytes": 15100
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
@@ -1069,8 +1069,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/WORKFLOW.md",
-          "sha256": "574d345a5bb0f44609aae2be7f62e635d59971e607c11a9d351ce0f58f008e22",
-          "bytes": 8123
+          "sha256": "6de62aad012c9d0dcdd663cf81d990089e2988092f1123aa502e4ecf58b73319",
+          "bytes": 8189
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/scripts/generate-palette.mjs",
@@ -1553,8 +1553,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-      "sha256": "8ec5a3b099d48996f5cf2a783a07f38f2af6e99f79a0ae259d50de4f2c02f041",
-      "bytes": 15590
+      "sha256": "80b9cd06432fa6a5fe16e8744ccd3f980271a39471ad05cbd0057c4695c769b5",
+      "bytes": 15100
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
@@ -1583,8 +1583,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-tokens/WORKFLOW.md",
-      "sha256": "574d345a5bb0f44609aae2be7f62e635d59971e607c11a9d351ce0f58f008e22",
-      "bytes": 8123
+      "sha256": "6de62aad012c9d0dcdd663cf81d990089e2988092f1123aa502e4ecf58b73319",
+      "bytes": 8189
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-tokens/scripts/generate-palette.mjs",
@@ -1708,8 +1708,8 @@
     },
     {
       "path": "APP-PLAYBOOKS.md",
-      "sha256": "27f377812cf7613f8d0e68da815dd732507ebc6ce938df721d3c78f56189844f",
-      "bytes": 18042
+      "sha256": "477e6733d9f62d1ebd27dafb7a12c037273e6ad9307cf058422cb3e98cc8a905",
+      "bytes": 18035
     },
     {
       "path": "ARCHITECTURE.md",

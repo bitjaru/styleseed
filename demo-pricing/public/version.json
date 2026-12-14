@@ -12,7 +12,7 @@
   "stableManifest": "https://github.com/bitjaru/styleseed/releases/latest/download/release-manifest.json",
   "codexPackageStatus": "repository development Codex package",
   "version": "5.0.0",
-  "revision": "sha256:45f1b456bfa6e98dee647da6f9e8682b97f7bbfc7dc883899bb2fe908d58680d",
+  "revision": "sha256:1b00c23bbdc1b34b1842779749ba88d7e99ae8239a67ce6138174c0cee78bdcb",
   "revisionFiles": 132,
   "skillsRevision": "sha256:970fe295e2a5eecb2a4dd28f923eaf9c06997ca154451c5fad4e0c8bd6d6c935",
   "skillsRevisionFiles": 100,

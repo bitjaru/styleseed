@@ -364,7 +364,7 @@ AI 코딩 도구는 기능적인 UI를 잘 만듭니다. 하지만 **기능적 �
 | 스킬 | 기능 |
 |------|------|
 | `/styleseed studio` | 역할별 레퍼런스 → 세 가지 방향 → 사람 선택 → 인터랙션·미디어 계획 → 실제 프로토타입 → 시간축·화면 검증까지 수행 |
-| `/styleseed resolve` | STYLESEED.md에서 문법·어댑터·브랜드 레시피 등 선택값만 10–20KB 규칙 번들과 출처 해시 manifest로 컴파일 |
+| `/styleseed resolve` | STYLESEED.md에서 문법·어댑터·브랜드 레시피 등 선택값만 약 30KB 규칙 번들과 출처 해시 manifest로 컴파일 |
 | `/styleseed build` | **화면 하나를 데모 방식 그대로** — 락 → 빌드 → 게이트(≥80) → 수정 후에만 보여줌. UI는 프리핸드 말고 이걸로 |
 | `/styleseed reference` | 이미지·URL·Figma·기존 UI를 근거·신뢰도·토큰·금지규칙이 있는 프로젝트 전용 룰셋으로 컴파일 |
 | `/styleseed setup` | 요청에서 문법·룩·색을 정하고 내 제품의 작은 화면을 그린 뒤, 이대로 만들지 한 번만 물음 |
@@ -486,7 +486,7 @@ import { spring } from "@engine/motion";
 | **[stripe](skins/stripe/)** | 프로페셔널 — 인디고, 멀티 레이어 섀도우 |
 | **[linear](skins/linear/)** | 다크 우선 — 바이올렛, 개발자 지향 |
 | **[notion / raycast / arc / vercel](skins/)** | 그 외 내장 스킨 |
-| **[58+ 더보기](skins/_from-awesome-design-md/)** | awesome-design-md의 모든 브랜드 (`/styleseed setup`로 자동 변환) |
+| **[58+ 더보기](skins/_from-awesome-design-md/)** | awesome-design-md의 브랜드를 스킨(토큰)으로 직접 옮겨 쓰는 방법. `/styleseed setup`이 가져오거나 변환해 주지는 않습니다 |
 
 > 스킨은 *inspired-by* 토큰 세트입니다. 색과 타입 재료를 제공합니다. 디자인 구조
 > 자체를 바꾸는 것은 [`BRAND-RECIPES.md`](engine/BRAND-RECIPES.md)의 9개 레시피이며,

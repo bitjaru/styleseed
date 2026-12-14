@@ -342,7 +342,7 @@ effectiveRules, manifest = compile(
 ```
 
 The default output is `.styleseed/effective-rules.md` plus `.styleseed/manifest.json`. A typical
-built-in selection is 10–20KB, while `llms-full.txt` remains an archive/debug mirror. The
+built-in selection is about 30KB, while `llms-full.txt` remains an archive/debug mirror. The
 manifest records the exact selection, source hashes, bundle hash, and byte size; `--check`
 fails when the stored bundle no longer matches its sources or lock.
 

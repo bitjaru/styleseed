@@ -273,7 +273,7 @@ review still matters.
    Installation is not proof these checks ran. A score does not replace human acceptance.
 
 Do not load \`llms-full.txt\` after resolution succeeds. It is an archive/debug mirror, not the
-default context. The resolver normally emits a targeted 10–20 KB bundle instead of the full
+default context. The resolver normally emits a targeted bundle of about 30 KB instead of the full
 handbook.
 
 ## Start from the user's problem

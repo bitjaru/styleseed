@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:66e6dba043f3f406049faf55a43f2ff11b099d9f4073fb16eddb3607b2aba1e8",
+  "engineRevision": "sha256:6b2915acdf227908ff682972675c92f4d2ffcd023a181ed86d6437766f4f2567",
   "grammars": {
     "commerce-conversion": true,
     "consumer-service": true,

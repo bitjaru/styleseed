@@ -233,8 +233,8 @@ taken from the input element, and give no option. An entry from this option has 
   `^default-height:([1-9][0-9]*); (.+)$`, and the height is one of `values`. Keep `source` as printed when
   recording; it carries the default height. In a project without a registry, `.styleseed/system.css` draws
   the height after the next resolve, and keeps it if the look changes unless the person took the brand recipe's
-  own default; the command says so on stderr: for a height other than the brand recipe's, that where the file is not imported the
-  components keep the brand recipe's height and the drift report reads the sizes the entry does not hold as
+  own default; the command says so on stderr: for a height other than the brand recipe's, that where the
+  file is not imported the components keep the brand recipe's height and the drift report reads the sizes the entry does not hold as
   `violates`; for the brand recipe's own height with a measured basis, that the file sets it and keeps it if
   the look changes. A registry project records the height and does not draw it: the components keep the
   height the brand recipe draws, and when the two differ the command says so on stderr with the sizes the

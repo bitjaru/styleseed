@@ -24,10 +24,12 @@ the corner of list rows, the corner of cards, the padding inside a section card 
 between sections, and the side margin of the page. A row the ledger does not record shows what the shipped
 components draw with the project's brand recipe, or with the `:root` block of `recipes.css` when the project names
 none: engine defaults, labelled not measured. A value that is not plain px (the `clamp(…)` of `expressive-brand`)
-prints as not a fixed value. The field corner is the skin's, which no brand recipe sets. A recorded row gives the
-entry's id and what `.styleseed/system.css` does with it, read as the resolver reads it: draws it after a resolve in
-place of the look's value, or sets it and keeps it if the look changes when it equals the look's value. A registry
-project records and does not draw, and the row says so. The height row also says when the recorded default is a
+prints as not a fixed value. No brand recipe sets the field corner: without a record it reads "not set", and the row
+says that a field you write takes the corner of list rows and a copied StyleSeed Input its skin's corner (a registry
+project, whose fields are the shipped Input, reads "the skin's corner"). A recorded row gives the entry's id and what
+`.styleseed/system.css` does with it, read as the resolver reads it: draws it after a resolve in place of the look's
+value, or sets it and keeps it if the look changes when it equals the look's value. A registry project records and
+does not draw, and the row says so. The height row also says when the recorded default is a
 look's own default (the file leaves it to the look), when the look now draws another height, and when the recorded
 control heights name no default height; when block 1 proposes a height, it says from where. A recorded corner adds
 one line under the table: the drift table does not compare a button's or a field's corner. The counts stay under
@@ -51,11 +53,13 @@ or an agreeing corpus row hold the height the look draws, the entry carries that
 
 On touch, nothing whose default is under the 44px floor of `CRAFT-control-heights` is offered unless the person asked
 for it: the command for a 44px default is named and its entry is not printed, because the 44px family changes every
-control of the product. Setup runs that command with `--draw`, shows the person the drawing, and asks once (its step
-9b); the entry's basis is the touch floor of the rule (below). A family whose default is 44 still holds 32, 36, and
-40px, and block 1 marks them under the floor. A registry project is offered no entry: its decision is project-wide while its look is per artifact, and the
-height it records is not drawn. A height for one artifact is a decision with `scope.artifacts`; the drift report
-applies it to the screens named in its `scope.screens`.
+control of the product. Setup records nothing for it: the picture shows the controls at 44px, and they are written as
+`max(44px, var(--ss-control-height))`. Only a project that copied `engine/components` records the entry of that command,
+because those components read the variable alone; the entry's basis is the touch floor of the rule (below). A family
+whose default is 44 still holds 32, 36, and 40px, and block 1 marks them under the floor. A registry project is offered
+no entry: its decision is project-wide while its look is per artifact, and the height it records is not drawn. A height
+for one artifact is a decision with `scope.artifacts`; the drift report applies it to the screens named in its
+`scope.screens`.
 
 ## A pick from a measured system
 
@@ -66,12 +70,11 @@ node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surfac
 `--like <system>` takes the id of one of the design systems on the page of measured systems
 (`https://styleseed-demo.vercel.app/systems`) and prints what starting from it would change in this project, what
 each change rests on, what stays, and the ledger entries that record it. Nothing is recorded. Nothing is written
-either, unless `--draw` is passed: it writes one file, `.styleseed/proposals/pick-<system>.html`, a page with no
-script and no outside resource that draws a field and two buttons at the sizes the project draws now and at the sizes
-it would draw with the system (and, when the buttons' shape is under "Optional", a third panel with that corner); a
-field corner the project does not record is drawn at 6px and captioned as the theme's corner. The document's opening
-then names the file where it otherwise says "Nothing was written". `--json` prints the same pick as an object; with
-`--draw` the object also holds the drawing's path, under `drawing`. It reads `references/measured-systems.json`
+either, unless `--draw` is passed: it writes one file, `.styleseed/proposals/pick-<system>.html`, the small screen of
+"The drawings" below at the sizes the project draws now and at the sizes it would draw with the system (and, when the
+buttons' shape is under "Optional", a third panel with that corner). The document's opening then names the file where
+it otherwise says "Nothing was written". `--json` prints the same pick as an object; with `--draw` the object also holds
+the drawing's path, under `drawing`. It reads `references/measured-systems.json`
 (below), the project's ledger, and its look.
 
 A pick can bring three sizes: the default control height (the system's button height; its field height is printed
@@ -86,7 +89,7 @@ shipped components cannot draw them from a recorded value yet. Cards, panels, li
 the look's values.
 
 A reading is not applied when the system has no single value for it or was not measured for it, and on touch no
-height under the 44px floor of `CRAFT-control-heights` is offered; the command for a 44px default is named instead.
+height under the 44px floor of `CRAFT-control-heights` is offered; "On touch" says what is built instead.
 A pick never changes whether buttons are pills unless the person asks: when exactly one of the project's control
 corner and the system's is a pill (999), that corner is printed under "Optional", to record only when the person
 asks for it. When a `radii` decision, scoped or not, lacks a corner an entry records, the document names the values
@@ -96,10 +99,35 @@ A pick reads the page's run, where a reading counts the screens of one system; b
 evidence pack's run and counts systems on one page type. The two are never mixed in one sentence. Once the entries
 are recorded, each row of the first section of `SYSTEM.md` that a pick brought names the system and its run.
 
-`--like` takes `--surface`, `--page`, `--draw`, and `--json`, and refuses `--write`, `--entry`, `--default-height`,
-`--engine-defaults`, `--reference`, `--own`, and `--artifact`; `--draw` is refused without `--like` or `--default-height`. It works only in a project set up with a lock
-(`STYLESEED.md`): a registry project does not draw a recorded height or corner. An id that is not in the file is
+`--like` takes `--surface`, `--page`, `--draw`, `--words`, and `--json`, and refuses `--write`, `--entry`,
+`--default-height`, `--engine-defaults`, `--reference`, `--own`, and `--artifact`. It works only in a project set up with
+a lock (`STYLESEED.md`): a registry project does not draw a recorded height or corner. An id that is not in the file is
 refused with the list of ids.
+
+## The drawings
+
+```bash
+node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface pointer --draw --words .styleseed/words.json
+```
+
+A drawing is for the person who decides: a small screen of their product, with a title, a card of label and value
+rows, a labelled field, and two buttons, at the project's sizes. It is one page with no script and no outside
+resource, and it names no size and no look; what the command prints names them, for the agent. `--draw` alone draws
+the look as the project draws it today, to `.styleseed/proposals/look.html`, and prints every size, where each comes
+from, and that there is nothing to record. With `--like <system>` (above) or `--default-height <px>` (below) it draws
+the screen now and after. It works in a project set up with a lock, for `product-ui`.
+
+- **Colours** are roles of `.styleseed/palette.json`, as they are; the document names the role of each part, so the
+  built screen can match. When one of them cannot be read the drawing is grey, and what the command prints says so.
+- **Words** come from `--words`, a project-relative JSON file the agent writes in the person's language. Every key is
+  optional: `lang` (a language tag such as `ko`), `heading`, `now`, `then`, and `other` (the titles of the panels),
+  `title`, `rows` (one to three `[label, value]` pairs), `field`, `placeholder`, `secondary`, and `primary`. Each text
+  has 1 to 60 characters; an unknown key or a wrong type is refused by name. Without the file the words are English.
+- **The field's corner** is the corner of list rows when the project records none, as the bundle says for a field the
+  agent writes. A copied StyleSeed Input takes its skin's corner instead.
+- **A look without a border and without padding** has no card: its rows lie on the page between rules.
+- **On touch**, `--draw` alone and `--like` draw controls at 44px or more, and the document says how to write them.
+  `--default-height` draws the two heights as they are.
 
 ## Basis order
 
@@ -201,10 +229,10 @@ taken from the input element, and give no option. An entry from this option has 
   them whenever the inputs change. It prints one line for the default control height (`system: default
   control height 36px (the brand recipe, not measured); not recorded`, or the id that records it), then
   one line per axis. Without `--write` the Markdown goes to stdout; `--json` prints the object.
-- `--draw` writes one drawing in the same folder, and nothing else: `.styleseed/proposals/pick-<id>.html` with
-  `--like <id>` (above), `.styleseed/proposals/height-<px>.html` with `--default-height <px>` (below). Each is
-  a page with no script and no outside resource, a field and two buttons drawn side by side; it records
-  nothing. `--draw` is refused without one of the two.
+- `--draw` writes one drawing in the same folder, and nothing else: `.styleseed/proposals/look.html` alone,
+  `.styleseed/proposals/pick-<id>.html` with `--like <id>`, `.styleseed/proposals/height-<px>.html` with
+  `--default-height <px>` ("The drawings", above). It records nothing. Alone it is refused beside `--write`,
+  `--json`, `--entry`, `--reference`, and `--own`.
 - `--entry <axis>=<v1,v2,…>` prints the ledger entry for a value set the person chose: the matching
   option's entry, or the values attributed to the options that hold them, with the rest listed after
   `chosen:`. It writes nothing. Every entry the tool prints has `approvedBy` and `date` empty and no
@@ -248,13 +276,12 @@ taken from the input element, and give no option. An entry from this option has 
   source `default-height:44; rule:CRAFT-control-heights (touch floor)`, so `.styleseed/system.css` draws it
   (with `native-mobile`, which draws 44px, the entry is the brand recipe's own default). On a recorded
   axis it names the id the entry replaces: put the entry in its place and keep that id. With `--draw` it
-  writes `.styleseed/proposals/height-<px>.html`: one panel `Now`, the default height the components draw in
-  this project today (the recorded one where `.styleseed/system.css` draws it, else the look's) with
-  today's button and field corners, and one panel `<px>px`, the new height with the same corners; a field
-  corner the project does not record is drawn at 6px and captioned as the theme's corner. Its last line on
-  stderr then names the file where it otherwise says "Nothing was written"; stdout does not change. A
+  writes `.styleseed/proposals/height-<px>.html`: the small screen at the default height the components draw in
+  this project today (the recorded one where `.styleseed/system.css` draws it, else the look's) and at the new
+  one, with the same corners. Stderr then names the two heights, and its last line the file, where it
+  otherwise says "Nothing was written"; stdout does not change. A
   registry project is refused `--draw`, because its recorded height is not drawn. It takes `--reference`,
-  `--own`, `--page`, `--artifact`, and `--draw`, and is refused beside `--entry`, `--write`, `--json`,
+  `--own`, `--page`, `--artifact`, `--draw`, and `--words`, and is refused beside `--entry`, `--write`, `--json`,
   `--engine-defaults`, and `--like`. The entry is built by `defaultHeightEntry` in `system-proposal.mjs`;
   `--like` hands it a basis of its own (words and a source, written after the token).
 - `--reference <slug>` adds a reference measured in this project

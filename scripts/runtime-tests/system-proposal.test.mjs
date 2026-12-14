@@ -6,10 +6,11 @@ import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
-  DRAWN_UNKNOWN_CORNER, HEIGHT_DRAWING_REGISTRY, PAGE_ROWS, PROPOSAL_AXES, PROPOSAL_RULE, TOUCH_FLOOR, cornerEntry, defaultHeightEntry, defaultHeightEntryFor, engineDefault, engineDefaultsTable, entryForValues, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory,
-  normalizeMeasuredSystems, ownScreens, heightDrawing, pickDrawing, proposePick, proposeSystem, referenceValues, renderEngineDefaultsMarkdown, renderDrawing, renderPickMarkdown, renderProposalMarkdown, rowStatus, selectRow,
+  DRAWING_GREYS, HEIGHT_DRAWING_REGISTRY, LOOK_DRAWING_REGISTRY, NO_COLOURS, PAGE_ROWS, PROPOSAL_AXES, PROPOSAL_RULE, TOUCH_FLOOR, cornerEntry, defaultHeightEntry, defaultHeightEntryFor, drawingColours, drawingNotes, engineDefault, engineDefaultsTable, entryForValues, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory,
+  normalizeDrawingWords, normalizeMeasuredSystems, ownScreens, heightDrawing, heightDrawingLine, lookDrawing, pickDrawing, proposePick, proposeSystem, referenceValues, renderEngineDefaultsMarkdown, renderDrawing, renderLookMarkdown, renderPickMarkdown, renderProposalMarkdown, rowStatus, selectRow,
 } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs";
-import { heightDrawingPath, pickDrawingPath, systemLine } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs";
+import { LOOK_DRAWING_PATH, heightDrawingPath, pickDrawingPath, systemLine } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs";
+import { contrast, generatePalette } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/palette-generator.mjs";
 import { contractHash, normalizeReferenceEvidence } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/reference-contract.mjs";
 import { defaultHeightSource, normalizeDecisions, parseDefaultHeight } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs";
 import { summarize } from "../../engine/.claude/skills/styleseed/workflows/ss-reference/scripts/analyze-observations.mjs";
@@ -1060,7 +1061,7 @@ test("CLI --default-height: the entry on stdout, what stderr says, nothing writt
     result = cli(root, ["--engine-defaults", "--default-height", "32"]);
     assert.equal(result.status, 1);
     assert.match(result.stderr, /--engine-defaults reads only the skill's files and takes --page alone; drop --default-height/u);
-    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw\]\n/u, "the usage names the flag");
+    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw \[--words <file\.json>\]\]\n/u, "the usage names the flag");
     assert.deepEqual(files(root), before, "nothing written by a refusal");
 
     // N6: a project that names no recipe.
@@ -1318,6 +1319,9 @@ const recorded = (entry, id = "D-001") => namedAs(entry, id);
 // A hand-written control-height decision.
 const handHeights = (values, source, id = "D-001") => ({ id, kind: "decision", axis: "controlHeights", values, statement: "Controls use these heights.", approvedBy: "example-designer", date: "2026-11-27", ...(source === undefined ? {} : { source }) });
 const SYSTEM_CSS_DRAWS = (id, instead) => `recorded as ${id}. \`.styleseed/system.css\` draws it after a resolve, where the file is imported, in place of ${instead}.`;
+// The field corner of a project without a registry: no look sets it, so a recorded one stands in place of nothing.
+const FIELD_NOT_SET = "no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner";
+const FIELD_DRAWS = (id) => `recorded as ${id}. \`.styleseed/system.css\` draws it after a resolve, where the file is imported.`;
 const SYSTEM_CSS_KEEPS = (id) => `recorded as ${id}. \`.styleseed/system.css\` sets it after a resolve, where the file is imported, and keeps it if the look changes.`;
 const NOT_PINNED = "Recording it changes nothing that is drawn; the drift report then reads any other control height as `violates`.";
 const PINNED = (x) => `Recording it changes no size today: \`.styleseed/system.css\` then sets ${x}px, which the look draws already, and keeps it if the look changes. The drift report then reads any other control height as \`violates\`.`;
@@ -1346,7 +1350,7 @@ test("the table, whole and exact: enterprise-workbench, no recipe, expressive-br
     "## The system this project starts with", "", INTRO_RECIPE("enterprise-workbench"), "", ...HEAD,
     "| Default height of controls (buttons, inputs, selects, tabs) | 36px; the other shipped sizes are 24, 28, 32, 40, 48px | the brand recipe, not measured. Not recorded; the entry under \"To take it\" records it. Block 1 proposes 32px from the corpus, which measured desktop consoles. |",
     "| Corner of buttons and the controls that share it | 3px | the brand recipe, not measured |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | the skin, not measured; no brand recipe sets it |",
+    "| Corner of inputs, selects, and textareas | not set | no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner |",
     "| Corner of list rows | 2px | the brand recipe, not measured |",
     "| Corner of cards | 4px | the brand recipe, not measured |",
     "| Padding inside a section card and the other pattern cards | 20px | the brand recipe, not measured |",
@@ -1361,7 +1365,7 @@ test("the table, whole and exact: enterprise-workbench, no recipe, expressive-br
     "## The system this project starts with", "", INTRO_NONE, "", ...HEAD,
     "| Default height of controls (buttons, inputs, selects, tabs) | 40px; the other shipped sizes are 28, 32, 36, 44, 52px | StyleSeed's default, not measured. Not recorded; the entry under \"To take it\" records it. Block 1 proposes 32px from the corpus, which measured desktop consoles. |",
     "| Corner of buttons and the controls that share it | 6px | StyleSeed's default, not measured |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | the skin, not measured; no brand recipe sets it |",
+    "| Corner of inputs, selects, and textareas | not set | no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner |",
     "| Corner of list rows | 6px | StyleSeed's default, not measured |",
     "| Corner of cards | 10px | StyleSeed's default, not measured |",
     "| Padding inside a section card and the other pattern cards | 20px | StyleSeed's default, not measured |",
@@ -1376,7 +1380,7 @@ test("the table, whole and exact: enterprise-workbench, no recipe, expressive-br
   assert.deepEqual(table(sys({ recipe: "expressive-brand", page: "dashboard" })), [
     "| Default height of controls (buttons, inputs, selects, tabs) | 40px; the other shipped sizes are 28, 32, 36, 44, 52px | the brand recipe, not measured. Not recorded; the entry under \"To take it\" records it. |",
     "| Corner of buttons and the controls that share it | 10px | the brand recipe, not measured |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | the skin, not measured; no brand recipe sets it |",
+    "| Corner of inputs, selects, and textareas | not set | no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner |",
     "| Corner of list rows | 10px | the brand recipe, not measured |",
     "| Corner of cards | 16px | the brand recipe, not measured |",
     "| Padding inside a section card and the other pattern cards | not a fixed value in this brand recipe | the brand recipe, not measured |",
@@ -1386,7 +1390,7 @@ test("the table, whole and exact: enterprise-workbench, no recipe, expressive-br
   assert.deepEqual(table(sys({ recipe: "calm-consumer", page: "dashboard" })), [
     "| Default height of controls (buttons, inputs, selects, tabs) | 40px; the other shipped sizes are 28, 32, 36, 44, 52px | the brand recipe, not measured. Not recorded; the entry under \"To take it\" records it. |",
     "| Corner of buttons and the controls that share it | pill | the brand recipe, not measured |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | the skin, not measured; no brand recipe sets it |",
+    "| Corner of inputs, selects, and textareas | not set | no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner |",
     "| Corner of list rows | 12px | the brand recipe, not measured |",
     "| Corner of cards | 20px | the brand recipe, not measured |",
     "| Padding inside a section card and the other pattern cards | 24px | the brand recipe, not measured |",
@@ -1396,7 +1400,7 @@ test("the table, whole and exact: enterprise-workbench, no recipe, expressive-br
   assert.deepEqual(table(sys({ recipe: "public-service", page: "dashboard" })), [
     "| Default height of controls (buttons, inputs, selects, tabs) | 40px; the other shipped sizes are 28, 32, 36, 44, 52px | the brand recipe, not measured. Not recorded; the entry under \"To take it\" records it. |",
     "| Corner of buttons and the controls that share it | square | the brand recipe, not measured |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | the skin, not measured; no brand recipe sets it |",
+    "| Corner of inputs, selects, and textareas | not set | no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner |",
     "| Corner of list rows | square | the brand recipe, not measured |",
     "| Corner of cards | square | the brand recipe, not measured |",
     "| Padding inside a section card and the other pattern cards | 0px | the brand recipe, not measured |",
@@ -1561,15 +1565,15 @@ test("the corner rows: recorded control and field corners, equal to the look's o
   const field = (value, id = "D-003") => corner(id, "fieldRadius", value);
   let p = sys({ decisions: [control(999)] });
   assert.deepEqual(cellsOf(p, "controlRadius"), ["pill", SYSTEM_CSS_DRAWS("D-002", "the brand recipe's 3px")]);
-  assert.deepEqual(cellsOf(p, "fieldRadius"), ["the skin's corner", "the skin, not measured; no brand recipe sets it"]);
+  assert.deepEqual(cellsOf(p, "fieldRadius"), ["not set", FIELD_NOT_SET]);
   assert.deepEqual(p.system.corners, { controlRadius: { id: "D-002", value: 999 }, fieldRadius: null });
   assert.deepEqual(p.system.notes, ["The drift table does not compare a button's or a field's corner."]);
   assert.ok(firstSection(mdOf(p)).endsWith("| Side margin of the page | 24px | the brand recipe, not measured |\n\nThe drift table does not compare a button's or a field's corner.\n\n"), firstSection(mdOf(p)));
   p = sys({ decisions: [field(8)] });
-  assert.deepEqual(cellsOf(p, "fieldRadius"), ["8px", SYSTEM_CSS_DRAWS("D-003", "the skin's corner")]);
+  assert.deepEqual(cellsOf(p, "fieldRadius"), ["8px", FIELD_DRAWS("D-003")]);
   assert.deepEqual(p.system.corners, { controlRadius: null, fieldRadius: { id: "D-003", value: 8 } });
   p = sys({ decisions: [control(0), field(999)] });
-  assert.deepEqual([cellsOf(p, "controlRadius"), cellsOf(p, "fieldRadius")], [["square", SYSTEM_CSS_DRAWS("D-002", "the brand recipe's 3px")], ["pill", SYSTEM_CSS_DRAWS("D-003", "the skin's corner")]]);
+  assert.deepEqual([cellsOf(p, "controlRadius"), cellsOf(p, "fieldRadius")], [["square", SYSTEM_CSS_DRAWS("D-002", "the brand recipe's 3px")], ["pill", FIELD_DRAWS("D-003")]]);
   assert.equal(p.system.notes.length, 1, "one note for both corners");
   p = sys({ decisions: [control(3)] });
   assert.deepEqual(cellsOf(p, "controlRadius"), ["3px", SYSTEM_CSS_KEEPS("D-002")], "equal to the look's: the file's words");
@@ -1581,6 +1585,7 @@ test("the corner rows: recorded control and field corners, equal to the look's o
   assert.deepEqual(cellsOf(registry([control(999)]), "controlRadius"), ["pill", "recorded as D-002. Not drawn for a registry project: the components draw the brand recipe's 3px."]);
   assert.deepEqual(cellsOf(registry([control(3)]), "controlRadius"), ["3px", "recorded as D-002; the brand recipe draws the same corner."]);
   assert.deepEqual(cellsOf(registry([field(8)]), "fieldRadius"), ["8px", "recorded as D-003. Not drawn for a registry project: the components draw the skin's corner."]);
+  assert.deepEqual(cellsOf(registry([]), "fieldRadius"), ["the skin's corner", "the skin, not measured; no brand recipe sets it"], "a registry project's fields are the shipped Input");
   assert.deepEqual(registry([field(8)]).system.notes, ["The drift table does not compare a button's or a field's corner."]);
   assert.deepEqual(sys().system.notes, [], "no corner recorded: no note");
   assert.deepEqual(sys().system.corners, { controlRadius: null, fieldRadius: null });
@@ -1842,6 +1847,8 @@ const pickInput = ({ decisions = [], recipe = "enterprise-workbench", surface = 
   };
 };
 const pickOf = (id, options) => proposePick(pickInput(options), measured, id);
+// What a pick's document says on touch when a height it would leave is under 44px (WO-27 2.1).
+const ON_TOUCH = (height, command = "propose-system.mjs --project-root . --surface touch") => `${height}px is under the floor of rule \`CRAFT-control-heights\` ("Touch surfaces provide at least 44px targets"). Write controls as \`max(44px, var(--ss-control-height))\`, as the bundle says. Nothing is recorded for it and no name is asked. One exception: a project that copied \`engine/components\` records the entry \`${command} --default-height 44\` prints, because those components read the variable alone.`;
 const pickMd = (pick) => renderPickMarkdown(pick, { ledgerAt: ".styleseed/decisions.json", command: `propose-system.mjs --project-root . --surface ${pick.surface}` });
 const rowsOf = (pick) => pick.rows.map((row) => [row.outcome, row.why, row.entry ? (row.what === "height" ? parseDefaultHeight(row.entry).height : row.entry.values[0]) : null]);
 const jsonBlock = (entry) => ["```json", JSON.stringify(entry, null, 2), "```"].join("\n");
@@ -1882,7 +1889,7 @@ test("the seven on enterprise-workbench, pointer: the outcome and the value of e
   assert.ok(pickMd(pickOf("mui")).includes("| buttons about 40px on 4 of 5 screens; fields no single value on 5 screens |"));
   assert.ok(pickMd(pickOf("patternfly")).includes(`| ${HEIGHT_NAME} | 36px, the brand recipe \`enterprise-workbench\` | 36px, the same; recorded so it stays if the look changes |`), "patternfly: the same height, still an entry");
   assert.ok(pickMd(pickOf("shadcn")).includes(`| ${HEIGHT_NAME} | 36px, the brand recipe \`enterprise-workbench\` | no change | buttons no single value on 2 screens; fields no single value on 2 screens |`));
-  assert.ok(pickMd(pickOf("primer")).includes(`| ${FIELD_NAME} | the skin's corner | no change | not measured |`));
+  assert.ok(pickMd(pickOf("primer")).includes(`| ${FIELD_NAME} | not set | no change | not measured |`));
 });
 
 test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-consumer; primer on calm-consumer, touch; antpro over a ledger (WO-20 C, W6)", () => {
@@ -1899,7 +1906,9 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "|---|---|---|---|",
     "| Default height of controls (buttons, inputs, selects, tabs) | 36px, the brand recipe `enterprise-workbench` | 32px | buttons about 32px on 8 of 8 screens; fields about 32px on 4 of 4 screens |",
     "| Corner of buttons and the controls that share it | 3px, the brand recipe `enterprise-workbench` | no change unless asked: see \"Optional\" | pills on 8 of 8 screens |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | 8px | 8px corners on 4 of 4 screens |",
+    "| Corner of inputs, selects, and textareas | not set | 8px | 8px corners on 4 of 4 screens |",
+    "",
+    "The corner of fields is not set today: no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner.",
     "",
     "## What stays",
     "",
@@ -1951,7 +1960,9 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "|---|---|---|---|",
     "| Default height of controls (buttons, inputs, selects, tabs) | 40px, the brand recipe `calm-consumer` | 40px, the same; recorded so it stays if the look changes | buttons about 40px on 8 of 8 screens; fields about 40px on 4 of 4 screens |",
     "| Corner of buttons and the controls that share it | pills, the brand recipe `calm-consumer` | no change unless asked: see \"Optional\" | square corners on 8 of 8 screens |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | square | square corners on 4 of 4 screens |",
+    "| Corner of inputs, selects, and textareas | not set | square | square corners on 4 of 4 screens |",
+    "",
+    "The corner of fields is not set today: no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner.",
     "",
     "## What stays",
     "",
@@ -2001,7 +2012,9 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "|---|---|---|---|",
     "| Default height of controls (buttons, inputs, selects, tabs) | 40px, the brand recipe `calm-consumer` | no change | buttons about 32px on 1 of 1 screens; fields not measured; under the 44px floor for touch (rule `CRAFT-control-heights`) |",
     "| Corner of buttons and the controls that share it | pills, the brand recipe `calm-consumer` | no change unless asked: see \"Optional\" | 6px corners on 1 of 1 screens |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | no change | not measured |",
+    "| Corner of inputs, selects, and textareas | not set | no change | not measured |",
+    "",
+    "The corner of fields is not set today: no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner.",
     "",
     "## What stays",
     "",
@@ -2012,7 +2025,9 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "",
     "Nothing to record: the buttons there are under the 44px floor for touch; the buttons' shape changes only when asked (see \"Optional\"); the fields' corner was not measured there.",
     "",
-    "To record a 44px default with the sizes around it: `propose-system.mjs --project-root . --surface touch --default-height 44`.",
+    "## On touch",
+    "",
+    ON_TOUCH(40),
     "",
     "## Optional: buttons that are not pills",
     "",
@@ -2042,7 +2057,9 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "|---|---|---|---|",
     "| Default height of controls (buttons, inputs, selects, tabs) | 36px, the brand recipe `enterprise-workbench` | 32px | buttons about 32px on 6 of 7 screens; fields about 32px on 6 of 6 screens |",
     "| Corner of buttons and the controls that share it | 8px, recorded as D-003 | 6px | 6px corners on 6 of 7 screens |",
-    "| Corner of inputs, selects, and textareas | the skin's corner | 6px | 6px corners on 5 of 6 screens |",
+    "| Corner of inputs, selects, and textareas | not set | 6px | 6px corners on 5 of 6 screens |",
+    "",
+    "The corner of fields is not set today: no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner.",
     "",
     "## What stays",
     "",
@@ -2126,17 +2143,17 @@ test("what is drawn, not what is written: a recorded default the file does not d
   assert.equal(pickOf("mui", { decisions: [handHeights(familyOf(40), "default-height:40; chosen: 40")] }).rows[0].outcome, "same");
 });
 
-test("touch, on enterprise-workbench: six heights kept under the floor with the 44px line, shadcn mixed without it; corners as on pointer (WO-20 C)", () => {
-  const LINE = "To record a 44px default with the sizes around it: `propose-system.mjs --project-root . --surface touch --default-height 44`.";
+test("touch, on enterprise-workbench: six heights kept under the floor and shadcn mixed, all with what is built instead; corners as on pointer (WO-20 C, WO-27 2.1)", () => {
+  const LINE = `## On touch\n\n${ON_TOUCH(36)}`;
   for (const id of SYSTEM_IDS) {
     const pick = pickOf(id, { surface: "touch" });
     const pointer = pickOf(id);
     const md = pickMd(pick);
-    if (id === "shadcn") assert.deepEqual([rowsOf(pick)[0], md.includes(LINE)], [["kept", "mixed", null], false], id);
+    assert.ok(md.includes(`\n\n${LINE}\n`), id);
+    if (id === "shadcn") assert.deepEqual(rowsOf(pick)[0], ["kept", "mixed", null], id);
     else {
       assert.deepEqual(rowsOf(pick)[0], ["kept", "touch-floor", null], id);
       assert.equal(pick.rows[0].entry, null, id);
-      assert.ok(md.includes(`\n\n${LINE}\n`), id);
       assert.ok(md.includes("; under the 44px floor for touch (rule `CRAFT-control-heights`) |"), id);
     }
     assert.deepEqual(rowsOf(pick).slice(1), rowsOf(pointer).slice(1), `${id}: the corners as on pointer`);
@@ -2149,9 +2166,9 @@ test("touch, on enterprise-workbench: six heights kept under the floor with the 
   const mobile = pickOf("cloudscape", { surface: "touch", recipe: "native-mobile", page: "dashboard" });
   assert.deepEqual([mobile.rows[0].now.value, mobile.rows[0].why], [44, "touch-floor"]);
   assert.ok(!pickMd(mobile).includes("--default-height 44"));
-  // Nothing to record on touch: the reasons, and the line after them.
+  // Nothing to record on touch: the reasons, and what is built instead after them.
   const md = pickMd(pickOf("shadcn", { surface: "touch", decisions: [corner("D-001", "controlRadius", 8), corner("D-002", "fieldRadius", 8)] }));
-  assert.ok(md.endsWith("## To take it\n\nNothing to record: the buttons' height has no single value there; the buttons' corner is already recorded as D-001; the fields' corner is already recorded as D-002.\n"), md);
+  assert.ok(md.endsWith(`## To take it\n\nNothing to record: the buttons' height has no single value there; the buttons' corner is already recorded as D-001; the fields' corner is already recorded as D-002.\n\n${LINE}\n`), md);
   assert.ok(!md.includes("Then resolve") && !md.includes("The drift report"), "the three sentences do not follow");
 });
 
@@ -2327,8 +2344,8 @@ test("the command: each refusal exact, the registry sentence before --artifact i
     assert.deepEqual([result.status, result.stderr], [1, "--like does not take --artifact: a project set up with a lock has no artifacts.\n"]);
     assert.equal(run("--like", "antpro", "--like", "govuk").stderr, "--like: pass one system\n");
     assert.match(run("--like").stderr, /^--like needs a value/u);
-    assert.match(cli(root, ["--help"]).stdout, /\n {7}propose-system\.mjs --project-root <dir> --surface pointer\|touch \[--page <id>\] --like <system> \[--draw\] \[--json\]\n/u, "the usage names the flag");
-    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw\]\n/u, "the line before it stays");
+    assert.match(cli(root, ["--help"]).stdout, /\n {7}propose-system\.mjs --project-root <dir> --surface pointer\|touch \[--page <id>\] --like <system> \[--draw \[--words <file\.json>\]\] \[--json\]\n/u, "the usage names the flag");
+    assert.match(cli(root, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw \[--words <file\.json>\]\]\n {7}propose-system\.mjs --project-root <dir> --surface pointer\|touch \[--page <id>\] --draw \[--words <file\.json>\]\n/u, "the lines before it");
 
     // --json is the object the document is rendered from; neither writes a file.
     result = run("--like", "cloudscape", "--json");
@@ -2340,7 +2357,7 @@ test("the command: each refusal exact, the registry sentence before --artifact i
     assert.equal(md.stdout, renderPickMarkdown(pick, { ledgerAt: ".styleseed/decisions.json", command: "propose-system.mjs --project-root . --surface pointer" }));
     assert.deepEqual(pick, JSON.parse(JSON.stringify(pickOf("cloudscape"))), "the pick of the same project, made in the test");
     const withPage = cli(root, ["--project-root", ".", "--surface", "touch", "--page", "dashboard", "--like", "cloudscape"]);
-    assert.ok(withPage.stdout.includes("To record a 44px default with the sizes around it: `propose-system.mjs --project-root . --page dashboard --surface touch --default-height 44`."), withPage.stdout);
+    assert.ok(withPage.stdout.includes(ON_TOUCH(36, "propose-system.mjs --project-root . --page dashboard --surface touch")), withPage.stdout);
     assert.deepEqual(files(root), before, "--like writes nothing");
 
     // A registry with two artifacts: the registry sentence, with and without --artifact, before --artifact is asked for.
@@ -2397,13 +2414,13 @@ test("Part S names the system a recorded value was taken from, only for the exac
   assert.deepEqual(p.system.rows.slice(0, 3).map((row) => row.from), [
     `${SYSTEM_CSS_DRAWS("D-001", "the brand recipe's 36px")}${SENTENCE}`,
     `${SYSTEM_CSS_DRAWS("D-002", "the brand recipe's 3px")}${SENTENCE}`,
-    `${SYSTEM_CSS_DRAWS("D-003", "the skin's corner")}${SENTENCE}`,
+    `${FIELD_DRAWS("D-003")}${SENTENCE}`,
   ]);
-  assert.ok(mdOf(p).includes(`| Corner of inputs, selects, and textareas | 6px | ${SYSTEM_CSS_DRAWS("D-003", "the skin's corner")}${SENTENCE} |`));
+  assert.ok(mdOf(p).includes(`| Corner of inputs, selects, and textareas | 6px | ${FIELD_DRAWS("D-003")}${SENTENCE} |`));
   assert.ok(!BANNED.test(mdOf(p)));
   // Without the file, the same ledger gives today's rows.
   const without = proposeSystem(pickInput({ decisions: taken, withMeasured: false }));
-  assert.deepEqual(without.system.rows.slice(0, 3).map((row) => row.from), [SYSTEM_CSS_DRAWS("D-001", "the brand recipe's 36px"), SYSTEM_CSS_DRAWS("D-002", "the brand recipe's 3px"), SYSTEM_CSS_DRAWS("D-003", "the skin's corner")]);
+  assert.deepEqual(without.system.rows.slice(0, 3).map((row) => row.from), [SYSTEM_CSS_DRAWS("D-001", "the brand recipe's 36px"), SYSTEM_CSS_DRAWS("D-002", "the brand recipe's 3px"), FIELD_DRAWS("D-003")]);
   assert.equal(JSON.stringify(proposeSystem(pickInput({ decisions: taken })).axes), JSON.stringify(without.axes), "only the rows' text differs");
 
   const fromOf = (decisions, key) => proposeSystem(pickInput({ decisions })).system.rows.find((row) => row.key === key).from;
@@ -2458,7 +2475,7 @@ test("the texts of a pick: proposals.md, decisions.md, and the resolve workflow 
   const proposals = doc("ss-resolve/references/proposals.md");
   assert.ok(proposals.indexOf("\n## The system first\n") < proposals.indexOf("\n## A pick from a measured system\n") && proposals.indexOf("\n## A pick from a measured system\n") < proposals.indexOf("\n## Basis order\n"), "the new section follows \"The system first\"");
   const pickSection = section(proposals, "## A pick from a measured system");
-  for (const words of ["--like <system>", "Nothing is recorded. Nothing is written either, unless `--draw` is passed: it writes one file, `.styleseed/proposals/pick-<system>.html`", "table row height and menu item height", "never changes whether buttons are pills unless the person asks", "never mixed in one sentence", "a registry project does not draw a recorded height or corner", "`--like` takes `--surface`, `--page`, `--draw`, and `--json`, and refuses", "`--engine-defaults`, `--reference`, `--own`, and `--artifact`; `--draw` is refused without `--like` or `--default-height`."]) assert.ok(flat(pickSection).includes(words), words);
+  for (const words of ["--like <system>", "Nothing is recorded. Nothing is written either, unless `--draw` is passed: it writes one file, `.styleseed/proposals/pick-<system>.html`", "table row height and menu item height", "never changes whether buttons are pills unless the person asks", "never mixed in one sentence", "a registry project does not draw a recorded height or corner", "`--like` takes `--surface`, `--page`, `--draw`, `--words`, and `--json`, and refuses", "`--engine-defaults`, `--reference`, `--own`, and `--artifact`."]) assert.ok(flat(pickSection).includes(words), words);
   assert.ok(!BANNED.test(pickSection), pickSection.match(BANNED)?.[0]);
   assert.ok(flat(proposals).includes("It holds no per-system value and nothing from the measured pages' text. The readings of the systems of the page are in a second file, `measured-systems.json`, written by the page's generator; `--like` reads it."));
   assert.ok(flat(proposals).includes("`--like` hands it a basis of its own") && !proposals.includes("later caller"));
@@ -2475,25 +2492,69 @@ test("the texts of a pick: proposals.md, decisions.md, and the resolve workflow 
   assert.ok(section(doc("ss-tokens/WORKFLOW.md"), "### `propose` — sizes, radii, and spacing with their basis").includes("--like"), "ss-tokens names --like");
 });
 
-// --- the drawing of a pick, and setup's step 9a (WO-20 D) ------------------------------------------------------------
-// Expected panels are written from the order's table (D.1): panel 1 is each row's `now`, panel 2 the reading of a row
-// whose outcome is `entry` and `now` for every other outcome, panel 3 only for an optional control corner.
+// --- the drawings, and setup's one question (WO-20 D, WO-27 2) ------------------------------------------------------
+// Expected panels are written from the order: the size variables of the look, with the height and corners of that
+// panel over them. Panel 1 is each row's `now`, panel 2 the reading of a row whose outcome is `entry` and `now` for
+// every other outcome, panel 3 only for an optional control corner.
 
-const unescapeHtml = (text) => text.replace(/&(amp|lt|gt|quot);/gu, (_, name) => ({ amp: "&", lt: "<", gt: ">", quot: "\"" })[name]);
-// The panels an HTML drawing draws, read back from its markup: the inline sizes of the field and of both buttons.
+const unescapeHtml = (text) => text.replace(/&(amp|lt|gt|quot|#39);/gu, (_, name) => ({ amp: "&", lt: "<", gt: ">", quot: "\"", "#39": "'" })[name]);
+// The panels an HTML drawing draws, read back from its markup: the size variables on each screen, and what is in it.
 const drawnPanels = (html) => [...html.matchAll(/<section class="panel" data-panel="(\d+)">([\s\S]*?)<\/section>/gu)].map(([, n, body]) => {
-  const sizes = (tag) => [...body.matchAll(new RegExp(`<${tag}\\b[^>]*style="height:([0-9.]+)px;border-radius:([0-9.]+)px"`, "gu"))].map((m) => [Number(m[1]), Number(m[2])]);
-  return { n: Number(n), title: unescapeHtml(body.match(/<h2>([^<]*)<\/h2>/u)[1]), field: sizes("input"), buttons: sizes("button"), caption: unescapeHtml(body.match(/<p class="caption">([^<]*)<\/p>/u)[1]) };
+  const name = body.match(/<h2 class="name">([^<]*)<\/h2>/u);
+  return {
+    n: Number(n), title: name ? unescapeHtml(name[1]) : null,
+    sizes: Object.fromEntries(body.match(/<div class="screen" style="([^"]*)">/u)[1].split(";").map((item) => [item.slice(0, item.indexOf(":")), item.slice(item.indexOf(":") + 1)])),
+    rows: [...body.matchAll(/<dt>([^<]*)<\/dt><dd>([^<]*)<\/dd>/gu)].map((match) => [unescapeHtml(match[1]), unescapeHtml(match[2])]),
+    fields: body.split("<input ").length - 1, buttons: [...body.matchAll(/<button type="button" class="(secondary|primary)">/gu)].map((match) => match[1]), flat: body.includes("class=\"rows flat\""),
+  };
 });
-const captionWords = (value) => (value === 999 ? "pills" : value === 0 ? "square corners" : `${value}px corners`);
-const expectedPanel = (title, height, control, field) => ({
-  title, height, control, field: field ?? 6,
-  caption: `controls ${height}px · buttons ${captionWords(control)} · fields ${field === null ? "your theme's corner (shown at 6px)" : captionWords(field)}`,
-});
+// What a person can read on the page: its texts and the placeholder, without the style sheet and the markup.
+const visibleText = (html) => unescapeHtml([...html.matchAll(/placeholder="([^"]*)"/gu)].map((match) => match[1]).concat(html.replace(/<style>[\s\S]*?<\/style>/u, " ").replace(/<[^>]*>/gu, "\n")).join("\n"));
+// The words setup may not use with the person (WO-27 2.2); no drawing uses one either.
+const PLAIN = /\b(?:axis|axes|ledger|corpus|lineage|bucket|claim|kit|pooled|token|grammar|recipe|lock|radius|radii)s?\b/iu;
+const cssOf = (recipe) => defaults.recipes[recipe ?? "default"].css;
+const px = (value) => `${value}px`;
+const expectedPanel = (key, title, recipe, height, control, field) => {
+  const css = cssOf(recipe);
+  return {
+    key, title,
+    sizes: {
+      "--ss-control-height": `${height}px`, "--ss-control-radius": px(control),
+      // A field corner nothing records is the look's corner of list rows, which is what the bundle tells the agent to write.
+      "--ss-field-radius": field === null ? css["--ss-inset-radius"] : px(field),
+      "--ss-surface-radius": css["--ss-surface-radius"], "--ss-surface-border-width": css["--ss-surface-border-width"], "--ss-surface-padding": css["--ss-surface-padding"],
+      "--ss-section-gap": css["--ss-section-gap"], "--ss-page-gutter": css["--ss-page-gutter"],
+    },
+  };
+};
+const onTouch = (surface, height) => (surface === "touch" ? Math.max(44, height) : height);
+const heightCornersOf = (panel) => [panel.title, panel.sizes["--ss-control-height"], panel.sizes["--ss-control-radius"], panel.sizes["--ss-field-radius"]];
+const checkPage = (html, drawing, where) => {
+  const read = drawnPanels(html);
+  assert.deepEqual(read.map((panel) => panel.n), drawing.panels.map((_, index) => index + 1), `${where}: one section per panel`);
+  read.forEach((panel, index) => {
+    assert.equal(panel.title, drawing.panels[index].title, `${where}: the title of panel ${index + 1}`);
+    assert.deepEqual(panel.sizes, drawing.panels[index].sizes, `${where}: the sizes of panel ${index + 1}`);
+    assert.deepEqual([panel.fields, panel.buttons], [1, ["secondary", "primary"]], `${where}: one field and two buttons`);
+    assert.ok(panel.rows.length >= 1 && panel.rows.length <= 3, where);
+  });
+  for (const use of ["height:var(--ss-control-height)", "border-radius:var(--ss-field-radius)", "min-height:var(--ss-control-height)", "border-radius:var(--ss-control-radius)", "padding:var(--ss-surface-padding);border:var(--ss-surface-border-width) solid", "border-radius:var(--ss-surface-radius)", "margin-top:var(--ss-section-gap)", "var(--ss-page-gutter)"]) assert.ok(html.includes(use), `${where}: the page draws ${use}`);
+  assert.equal(unescapeHtml(html.match(/<h1>([^<]*)<\/h1>/u)[1]), drawing.heading, where);
+  assert.equal(unescapeHtml(html.match(/<title>([^<]*)<\/title>/u)[1]), drawing.heading, where);
+  // Safe, self-contained, and plain: no script, nothing from outside the file, no size and no look by name.
+  assert.ok(!/<script/iu.test(html) && !/\bon[a-z]+\s*=/iu.test(html), `${where}: a script`);
+  assert.ok(!/\b(?:src|href|srcset|action)\s*=/iu.test(html) && !/http/iu.test(html) && !/<link\b/iu.test(html), `${where}: an outside resource`);
+  assert.ok(!html.includes("@import") && !html.includes("url(") && !html.includes("@font-face"), `${where}: an import, url(), or font`);
+  assert.ok(html.includes("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">") && html.includes("@media (max-width:719px){.panels{grid-template-columns:minmax(0,1fr)}}"), `${where}: stacked on a narrow screen`);
+  const text = visibleText(html);
+  assert.ok(!/\bpx\b|\dpx/iu.test(text), `${where}: a px in the text`);
+  assert.ok(!PLAIN.test(text), `${where}: ${text.match(PLAIN)?.[0]}`);
+  for (const look of Object.keys(catalog.recipes)) assert.ok(!text.includes(look), `${where}: names the look ${look}`);
+  assert.ok(!BANNED.test(html), html.match(BANNED)?.[0]);
+};
 const DRAW_LOOKS = ["enterprise-workbench", "calm-consumer", "native-mobile"];
 
-test("pickDrawing: panel 1 is what is drawn now, panel 2 the reading of an entry row and now for every other outcome, panel 3 only for an optional corner; the HTML draws the panels (WO-20 D, P3)", () => {
-  assert.equal(DRAWN_UNKNOWN_CORNER, 6, "an unrecorded field is drawn at 6px");
+test("pickDrawing: panel 1 is what is drawn now, panel 2 the reading of an entry row and now for every other outcome, panel 3 only for an optional corner; 44px at least on touch; the HTML draws the panels (WO-20 D, P3; WO-27 2.1)", () => {
   const seen = new Set();
   let cases = 0;
   for (const recipe of DRAW_LOOKS) for (const surface of ["pointer", "touch"]) {
@@ -2506,89 +2567,182 @@ test("pickDrawing: panel 1 is what is drawn now, panel 2 the reading of an entry
       assert.ok(Number.isFinite(control.now.value), `${where}: every shipped look has a plain control corner`);
       const then = (row) => (row.outcome === "entry" ? row.reading.value : row.now.value);
       const expected = [
-        expectedPanel("Now", height.now.value, control.now.value, field.now.value),
-        expectedPanel(`With ${pick.system.name}`, then(height), then(control), then(field)),
+        expectedPanel("now", "Now", recipe, onTouch(surface, height.now.value), control.now.value, field.now.value),
+        expectedPanel("then", `With ${pick.system.name}`, recipe, onTouch(surface, then(height)), then(control), then(field)),
       ];
       if (control.outcome === "optional") {
         assert.equal(control.entry.values[0], control.reading.value, where);
-        expected.push(expectedPanel(`With ${pick.system.name}, ${control.why === "becomes-pill" ? "pill buttons" : "buttons that are not pills"}`, then(height), control.entry.values[0], then(field)));
+        expected.push(expectedPanel("other", `With ${pick.system.name}, ${control.why === "becomes-pill" ? "round buttons" : "buttons that are not round"}`, recipe, onTouch(surface, then(height)), control.entry.values[0], then(field)));
       }
-      const drawing = pickDrawing(pick);
+      const drawing = pickDrawing(pick, defaults);
       assert.deepEqual(drawing, { heading: `${pick.system.name}: what would change`, panels: expected }, where);
-      const html = renderDrawing(drawing);
-      const read = drawnPanels(html);
-      assert.deepEqual(read.map((panel) => panel.n), expected.map((_, index) => index + 1), `${where}: one section per panel`);
-      read.forEach((panel, index) => {
-        const want = expected[index];
-        assert.deepEqual(panel.field, [[want.height, want.field]], `${where}: panel ${index + 1} field`);
-        assert.deepEqual(panel.buttons, [[want.height, want.control], [want.height, want.control]], `${where}: panel ${index + 1} buttons`);
-        assert.equal(panel.title, want.title, where);
-        assert.equal(panel.caption, want.caption, where);
-      });
-      assert.equal(unescapeHtml(html.match(/<h1>([^<]*)<\/h1>/u)[1]), drawing.heading, where);
+      checkPage(renderDrawing(drawing), drawing, where);
       cases += 1;
     }
   }
   assert.equal(cases, 84);
   assert.deepEqual([...seen].sort(), ["entry", "kept:mixed", "kept:not-measured", "kept:touch-floor", "optional:becomes-pill", "optional:stops-being-pill", "same"], "every outcome is drawn");
 
-  // The two wrong drawings the review named (P3): a mixed height and a height under the touch floor keep what is drawn.
-  assert.equal(pickDrawing(pickOf("shadcn")).panels[1].height, 36, "shadcn: the height is mixed, panel 2 keeps 36");
-  assert.equal(pickDrawing(pickOf("cloudscape", { surface: "touch" })).panels[1].height, 36, "cloudscape on touch: 32 is under the floor, panel 2 keeps 36");
-  assert.equal(pickDrawing(pickOf("primer")).panels[1].field, 6, "primer: the field is not measured, panel 2 keeps the theme's corner");
-  assert.equal(pickDrawing(pickOf("primer")).panels[1].caption, "controls 32px · buttons 6px corners · fields your theme's corner (shown at 6px)");
-  assert.deepEqual(pickDrawing(pickOf("cloudscape")).panels.map((panel) => [panel.title, panel.height, panel.control, panel.field]), [["Now", 36, 3, 6], ["With AWS Cloudscape", 32, 3, 8], ["With AWS Cloudscape, pill buttons", 32, 999, 8]]);
-  assert.deepEqual(pickDrawing(pickOf("govuk", { recipe: "calm-consumer" })).panels.map((panel) => [panel.title, panel.height, panel.control, panel.field]), [["Now", 40, 999, 6], ["With GOV.UK Frontend", 40, 999, 0], ["With GOV.UK Frontend, buttons that are not pills", 40, 0, 0]]);
-  // A control corner that is not a plain number (no shipped look has one) is drawn at 6px and captioned so.
+  // The two wrong drawings the review named (P3): a mixed height and a height under the touch floor keep what is drawn;
+  // on touch what is drawn is at least 44px, as the agent writes it.
+  assert.equal(pickDrawing(pickOf("shadcn"), defaults).panels[1].sizes["--ss-control-height"], "36px", "shadcn: the height is mixed, panel 2 keeps 36");
+  assert.deepEqual(pickDrawing(pickOf("cloudscape", { surface: "touch" }), defaults).panels.map((panel) => panel.sizes["--ss-control-height"]), ["44px", "44px", "44px"], "cloudscape on touch: neither its 32 nor the look's 36 is drawn");
+  assert.equal(pickDrawing(pickOf("primer"), defaults).panels[1].sizes["--ss-field-radius"], "2px", "primer: the field is not measured, panel 2 keeps the corner of list rows");
+  assert.deepEqual(pickDrawing(pickOf("cloudscape"), defaults).panels.map(heightCornersOf), [["Now", "36px", "3px", "2px"], ["With AWS Cloudscape", "32px", "3px", "8px"], ["With AWS Cloudscape, round buttons", "32px", "999px", "8px"]]);
+  assert.deepEqual(pickDrawing(pickOf("govuk", { recipe: "calm-consumer" }), defaults).panels.map(heightCornersOf), [["Now", "40px", "999px", "12px"], ["With GOV.UK Frontend", "40px", "999px", "0px"], ["With GOV.UK Frontend, buttons that are not round", "40px", "0px", "0px"]]);
+  // A control corner that is not a plain number (no shipped look has one) is drawn as the look writes it.
   const odd = clone(pickOf("antpro", { decisions: recordedPick(pickOf("antpro")) }));
   odd.rows[1] = { ...odd.rows[1], now: { value: null, from: "look", id: null }, outcome: "kept", why: "mixed", entry: null };
-  assert.deepEqual(pickDrawing(odd).panels[0], { title: "Now", height: 32, control: 6, field: 6, caption: "controls 32px · buttons a corner that is not a fixed value (shown at 6px) · fields 6px corners" });
+  const clamped = clone(defaults);
+  clamped.recipes["enterprise-workbench"].css["--ss-control-radius"] = "clamp(2px, 1vw, 6px)";
+  assert.deepEqual(heightCornersOf(pickDrawing(odd, clamped).panels[0]), ["Now", "32px", "clamp(2px, 1vw, 6px)", "6px"]);
 });
 
-test("the drawing page: no script, no outside resource, inline sizes only; a name with <, & and \" is escaped (WO-20 D)", () => {
-  for (const recipe of DRAW_LOOKS) for (const id of SYSTEM_IDS) {
-    const html = renderDrawing(pickDrawing(pickOf(id, { recipe })));
-    assert.ok(html.startsWith("<!doctype html>\n<html lang=\"en\">"), id);
-    assert.ok(!/<script/iu.test(html), `${id}: a script`);
-    assert.ok(!/\b(?:src|href)\s*=/iu.test(html) && !/http/iu.test(html), `${id}: an outside resource`);
-    assert.ok(!html.includes("@import") && !html.includes("url("), `${id}: an import or url()`);
-    assert.ok(!/<link\b/iu.test(html), `${id}: a linked stylesheet`);
-    assert.ok(html.includes("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">") && html.includes("@media (max-width:639px){.panels{grid-template-columns:minmax(0,1fr)}}"), `${id}: stacked under 640px`);
-    for (const colour of ["background:#111", "background:#e9e9e9", "border:1px solid #cfcfcf", "background:#fff"]) assert.ok(html.includes(colour), `${id}: ${colour}`);
-    assert.ok(!BANNED.test(html), html.match(BANNED)?.[0]);
+test("lookDrawing: one panel, the look as the project draws it, for every look; recorded values over it; 44px at least on touch; refused for a registry (WO-27 2.1)", () => {
+  for (const recipe of LOOKS) for (const surface of ["pointer", "touch"]) {
+    const where = `${recipe}, ${surface}`;
+    const look = defaults.recipes[recipe ?? "default"];
+    const drawing = lookDrawing(sys({ recipe, surface, page: "dashboard" }), defaults);
+    assert.deepEqual(drawing, { heading: "A small screen of your product", panels: [expectedPanel("look", null, recipe, onTouch(surface, look.controlHeight), look.controlRadius, null)] }, where);
+    const html = renderDrawing(drawing);
+    checkPage(html, drawing, where);
+    // A look without a border and without padding has no card to draw: its rows lie between rules.
+    assert.equal(drawnPanels(html)[0].flat, look.surfacePadding === 0 && look.css["--ss-surface-border-width"] === "0px", where);
   }
-  // A fictional system whose name holds the three characters: the normaliser takes it, the page escapes it.
+  assert.deepEqual(LOOKS.filter((recipe) => drawnPanels(renderDrawing(lookDrawing(sys({ recipe }), defaults)))[0].flat), ["public-service", "editorial-authority"].sort((a, b) => LOOKS.indexOf(a) - LOOKS.indexOf(b)));
+  // expressive-brand: the clamp() texts of the look, as they are.
+  assert.equal(lookDrawing(sys({ recipe: "expressive-brand" }), defaults).panels[0].sizes["--ss-surface-padding"], "clamp(20px, 3vw, 40px)");
+  // What the ledger records and the file draws is drawn; a look's own default and a list without a default are not.
+  const height = recorded(printedHeight(32));
+  assert.deepEqual(lookDrawing(sys({ decisions: [height, corner("D-002", "controlRadius", 999), corner("D-003", "fieldRadius", 8)] }), defaults).panels.map(heightCornersOf), [[null, "32px", "999px", "8px"]]);
+  assert.deepEqual(lookDrawing(sys({ surface: "touch", decisions: [height] }), defaults).panels.map(heightCornersOf), [[null, "44px", "3px", "2px"]]);
+  assert.deepEqual(lookDrawing(sys({ surface: "touch", decisions: [recorded(printedHeight(48))] }), defaults).panels.map(heightCornersOf), [[null, "48px", "3px", "2px"]]);
+  assert.deepEqual(lookDrawing(sys({ decisions: [handHeights([32, 40])] }), defaults).panels.map(heightCornersOf), [[null, "36px", "3px", "2px"]]);
+  assert.throws(() => lookDrawing(sys({ mode: "registry", artifact: "app-settings" }), defaults), (error) => error.message === LOOK_DRAWING_REGISTRY);
+  assert.equal(LOOK_DRAWING_REGISTRY, "`--draw` works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height or corner.");
+});
+
+const WORDS = { lang: "ko", heading: "세탁소 주문 화면", now: "지금", then: "깃허브처럼", other: "둥근 버튼", title: "오늘 주문", rows: [["접수", "12건"], ["찾아갈 옷", "5건"]], field: "손님 이름", placeholder: "이름이나 전화번호", secondary: "취소", primary: "주문 추가" };
+
+test("the words of a drawing: the person's in place of the English ones, every key escaped; a name with markup is escaped; a size that is none is refused (WO-20 D, WO-27 2.1)", () => {
+  const drawing = pickDrawing(pickOf("cloudscape"), defaults);
+  const html = renderDrawing(drawing, { words: normalizeDrawingWords(WORDS) });
+  assert.ok(html.startsWith("<!doctype html>\n<html lang=\"ko\">"));
+  const read = drawnPanels(html);
+  assert.deepEqual(read.map((panel) => panel.title), ["지금", "깃허브처럼", "둥근 버튼"]);
+  assert.deepEqual(read.map((panel) => panel.rows), [WORDS.rows, WORDS.rows, WORDS.rows]);
+  for (const key of ["heading", "title", "field", "placeholder", "secondary", "primary"]) assert.ok(visibleText(html).includes(WORDS[key]), key);
+  assert.ok(!/Orders|Waiting|Customer|Cancel|Add order|Now|With AWS/u.test(html), "no English word is left");
+  // Without the file the words are English; with some keys the rest stay.
+  const plain = renderDrawing(drawing);
+  assert.ok(plain.startsWith("<!doctype html>\n<html lang=\"en\">"));
+  for (const word of ["Orders", "Customer name", "Name or phone number", "Cancel", "Add order"]) assert.ok(visibleText(plain).includes(word), word);
+  const part = visibleText(renderDrawing(drawing, { words: normalizeDrawingWords({ primary: "Send invite" }) }));
+  assert.ok(part.includes("Send invite") && part.includes("Cancel") && !part.includes("Add order"));
+
+  // Every key, with the five characters that can leave a text or an attribute.
+  const sharp = "<b>\"a\" & 'b'</b>";
+  const escaped = "&lt;b&gt;&quot;a&quot; &amp; &#39;b&#39;&lt;/b&gt;";
+  for (const key of ["heading", "now", "then", "other", "title", "field", "placeholder", "secondary", "primary", "rows"]) {
+    const page = renderDrawing(drawing, { words: normalizeDrawingWords({ [key]: key === "rows" ? [[sharp, sharp]] : sharp }) });
+    assert.ok(!page.includes("<b>") && !page.includes("\"a\""), `${key}: unescaped`);
+    const expected = { heading: 2, now: 1, then: 1, other: 1, title: 3, field: 3, placeholder: 3, secondary: 3, primary: 3, rows: 6 }[key];
+    assert.equal(page.split(escaped).length - 1, expected, key);
+  }
+  // A fictional system whose name holds the characters: the normaliser takes it, the page escapes it.
   const fictional = clone(JSON.parse(readFileSync(resolve(resolveDir, "references/measured-systems.json"), "utf8")));
   fictional.systems[0] = { ...fictional.systems[0], id: "example-lab", name: "Example <b>Lab</b> & \"Co\"" };
-  const file = normalizeMeasuredSystems(fictional);
-  const pick = proposePick(pickInput(), file, "example-lab");
-  const drawing = pickDrawing(pick);
-  assert.equal(drawing.heading, "Example <b>Lab</b> & \"Co\": what would change");
-  const html = renderDrawing(drawing);
-  assert.ok(!html.includes("<b>") && !html.includes("& \""), "nothing of the name reaches the markup unescaped");
-  const escaped = "Example &lt;b&gt;Lab&lt;/b&gt; &amp; &quot;Co&quot;";
-  assert.equal(html.split(escaped).length - 1, 2 + drawing.panels.length - 1, "the title, the heading, and the titles of the panels after the first");
-  assert.throws(() => renderDrawing({ heading: "x", panels: [{ title: "Now", height: "36px\" onload=\"x", control: 3, field: 6, caption: "c" }] }), /Error: drawing: .* is not a size in px$/u);
+  const named = pickDrawing(proposePick(pickInput(), normalizeMeasuredSystems(fictional), "example-lab"), defaults);
+  assert.equal(named.heading, "Example <b>Lab</b> & \"Co\": what would change");
+  const page = renderDrawing(named);
+  assert.ok(!page.includes("<b>") && !page.includes("& \""), "nothing of the name reaches the markup unescaped");
+  assert.equal(page.split("Example &lt;b&gt;Lab&lt;/b&gt; &amp; &quot;Co&quot;").length - 1, 2 + named.panels.length - 1, "the title, the heading, and the titles of the panels after the first");
+  for (const value of ["36px\" onload=\"x", "36", "36px;color:red", "var(--x)", 36]) assert.throws(() => renderDrawing({ heading: "x", panels: [{ key: "now", title: "Now", sizes: { "--ss-control-height": value } }] }), /Error: drawing: --ss-control-height .* is not a size$/u, String(value));
 });
 
-test("--draw: writes .styleseed/proposals/pick-<id>.html and nothing else; the document names it in place of \"Nothing was written.\"; --json carries its path; refused without --like (WO-20 D, P2)", () => {
+test("the words file: every key optional; an unknown key, a wrong type, a control character, and a text that is empty or over 60 characters are refused by name (WO-27 2.1)", () => {
+  assert.deepEqual(normalizeDrawingWords({}), {});
+  assert.deepEqual(normalizeDrawingWords(WORDS), WORDS);
+  const sixty = "가".repeat(60);
+  assert.equal(normalizeDrawingWords({ title: sixty }).title, sixty);
+  assert.equal([...normalizeDrawingWords({ title: "😀".repeat(60) }).title].length, 60, "characters, not code units");
+  for (const lang of ["ko", "en", "pt-BR", "zh-Hant-TW", "sl-rozaj"]) assert.equal(normalizeDrawingWords({ lang }).lang, lang);
+  const file = "words.json";
+  const refused = (raw, message) => assert.throws(() => normalizeDrawingWords(raw, { file }), (error) => error.message.startsWith(`--words ${file}: `) && error.message.includes(message), JSON.stringify(raw));
+  for (const raw of [null, [], "x", 3]) refused(raw, "must be an object with any of the keys lang, heading, now, then, other, title, rows, field, placeholder, secondary, primary");
+  refused({ titel: "x" }, "unknown key \"titel\"; the keys are lang, heading,");
+  for (const key of ["heading", "now", "then", "other", "title", "field", "placeholder", "secondary", "primary"]) for (const value of ["", "  ", "x".repeat(61), "two\nlines", "a\u0000b", "a b", 3, null, ["x"], { a: 1 }]) refused({ [key]: value }, `"${key}" must be a text of 1 to 60 characters without control characters`);
+  for (const lang of ["", "k", "ko_KR", "ko\" onload=\"x", "ko-", "한국어", "a".repeat(9), 3, null]) refused({ lang }, "\"lang\" must be a language tag such as ko, en, or pt-BR");
+  for (const rows of [[], [["a", "b"], ["a", "b"], ["a", "b"], ["a", "b"]], [["a"]], [["a", "b", "c"]], ["ab"], [["a", 3]], [["a", ""]], [["a", "x".repeat(61)]], "x", {}]) refused({ rows }, "\"rows\" must be one to three [label, value] pairs");
+});
+
+test("the colours of a drawing: the roles of the palette as they are; grey when one cannot be read; controls that stand out from what is behind them (WO-27 2.1)", () => {
+  const drawing = lookDrawing(sys(), defaults);
+  const roles = generatePalette({ keyColor: "#14532D" }).roles;
+  const colours = drawingColours({ roles });
+  assert.deepEqual(Object.keys(colours), ["background", "surface", "chrome", "foreground", "mutedForeground", "chromeForeground", "border", "primary", "primaryForeground"]);
+  const inCss = (html) => [...new Set(html.match(/#[0-9A-Fa-f]{6}\b/gu))].map((value) => value.toUpperCase()).sort();
+  const own = renderDrawing(drawing, { colours });
+  for (const [role, value] of Object.entries(colours)) assert.ok(inCss(own).includes(value.toUpperCase()), role);
+  assert.deepEqual(inCss(own), [...new Set(Object.values(colours).map((value) => value.toUpperCase()))].sort(), "no other colour");
+  assert.ok(!/rgb|hsl|color-mix|oklch/u.test(own), "no colour is made here");
+  assert.deepEqual(inCss(renderDrawing(drawing)), [...new Set(Object.values(DRAWING_GREYS))].sort(), "grey without a palette");
+  for (const value of Object.values(DRAWING_GREYS)) assert.match(value, /^#([0-9A-F]{2})\1\1$/u, "a neutral grey");
+  // All or none.
+  for (const palette of [null, undefined, 3, [], {}, { roles: null }, { roles: [] }, { roles: { ...roles, primary: undefined } }, { roles: { ...roles, border: "#abc" } }, { roles: { ...roles, surface: "red;}body{display:none" } }, { roles: { ...roles, chrome: 3 } }]) assert.equal(drawingColours(palette), null, JSON.stringify(palette));
+
+  // Every palette with its own primary as the key, light and dark: the edge of the field and of the plain button and
+  // the filled button hold 3:1 against the page and the card, and every text 4.5:1.
+  const sets = [["the greys", DRAWING_GREYS]];
+  for (const [id, text] of Object.entries(catalog.palettes)) for (const mode of ["light", "dark"]) for (const character of ["calm", "balanced", "vivid", "deep"]) sets.push([`${id} ${mode} ${character}`, drawingColours(generatePalette({ keyColor: text.match(/ primary=(#[0-9A-F]{6})/u)[1], mode, character }))]);
+  assert.equal(sets.length, 1 + Object.keys(catalog.palettes).length * 8);
+  for (const [name, c] of sets) {
+    assert.ok(c, name);
+    for (const [what, a, b, least] of [["the field's edge", c.mutedForeground, c.background, 3], ["the field's edge inside", c.mutedForeground, c.surface, 3], ["the filled button", c.primary, c.background, 3], ["its text", c.primaryForeground, c.primary, 4.5], ["text", c.foreground, c.background, 4.5], ["text on the card", c.foreground, c.surface, 4.5], ["a label", c.mutedForeground, c.surface, 4.5], ["a label on the page", c.mutedForeground, c.background, 4.5], ["the heading", c.chromeForeground, c.chrome, 4.5]]) assert.ok(contrast(a, b) >= least, `${name}: ${what} ${contrast(a, b).toFixed(2)}`);
+  }
+  assert.ok(own.includes(`border:1px solid ${colours.mutedForeground}`) && own.includes(`.secondary{border-color:${colours.mutedForeground}`) && own.includes(`.primary{border-color:${colours.primary};background:${colours.primary}`), "the roles the contrast above is about");
+});
+
+test("--draw: alone it writes .styleseed/proposals/look.html and prints every size and that there is nothing to record; with --like pick-<id>.html, which the document names; the refusals write nothing (WO-20 D, P2; WO-27 2.1)", () => {
   const root = lockProject("ss-like-draw-");
   try {
     const run = (...args) => cli(root, ["--project-root", ".", "--surface", "pointer", ...args]);
     const before = files(root);
-    const REFUSED = "--draw draws the sizes a pick or a default height would change; pass it with --like <system> or --default-height <px>\n";
-    for (const extra of [[], ["--write"], ["--json"], ["--entry", "controlRadius=8"]]) {
+    for (const [extra, flags] of [[["--write"], "--write"], [["--json"], "--json"], [["--entry", "controlRadius=8"], "--entry"], [["--write", "--reference", "a"], "--write, --reference"], [["--own", "x.json"], "--own"]]) {
       const result = run("--draw", ...extra);
-      assert.deepEqual([result.status, result.stderr, result.stdout], [1, REFUSED, ""], extra.join(" "));
+      assert.deepEqual([result.status, result.stderr, result.stdout], [1, `--draw alone draws the look at the sizes this project has; drop ${flags}\n`, ""], extra.join(" "));
     }
-    assert.equal(cli(root, ["--engine-defaults", "--draw"]).stderr, REFUSED, "--engine-defaults does not take it either");
+    assert.equal(cli(root, ["--engine-defaults", "--draw"]).stderr, "--engine-defaults reads only the skill's files and takes --page alone; drop --draw\n", "--engine-defaults does not take it either");
     assert.equal(run("--like", "antpro", "--draw", "--write").stderr, "--like does not take --write: a pick reads only the project, --surface, and --page.\n");
+    assert.equal(run("--words", "words.json").stderr, "--words holds the words of a drawing; pass it with --draw\n");
+    for (const [path, message] of [["words.json", /^--words words\.json: the file does not exist\n$/u], ["words.txt", /^--words words\.txt: the words file is a \.json file\n$/u], ["../words.json", /^--words \.\.\/words\.json: .*; pass the path of the words file relative to --project-root\n$/u]]) assert.match(run("--draw", "--words", path).stderr, message);
+    writeFileSync(join(root, "broken.json"), "{");
+    assert.match(run("--draw", "--words", "broken.json").stderr, /^--words broken\.json: not valid JSON/u);
+    writeFileSync(join(root, "broken.json"), JSON.stringify({ button: "x" }));
+    assert.match(run("--like", "antpro", "--draw", "--words", "broken.json").stderr, /^--words broken\.json: unknown key "button"/u);
+    rmSync(join(root, "broken.json"));
     assert.deepEqual(files(root), before, "a refusal writes nothing");
+
+    // --draw alone: the look, in the project's colours and the words file's words.
+    const palette = JSON.parse(readFileSync(join(root, ".styleseed/palette.json"), "utf8"));
+    const proposal = JSON.parse(run("--json").stdout);
+    let drawn = run("--draw");
+    assert.deepEqual([drawn.status, drawn.stderr], [0, ""]);
+    assert.equal(LOOK_DRAWING_PATH, ".styleseed/proposals/look.html");
+    assert.deepEqual(files(root), [...before, LOOK_DRAWING_PATH].sort(), "the drawing and nothing else");
+    assert.equal(readFileSync(join(root, ...LOOK_DRAWING_PATH.split("/")), "utf8"), renderDrawing(lookDrawing(proposal, defaults), { colours: drawingColours(palette) }), "the file is the drawing of this project");
+    assert.equal(drawn.stdout, renderLookMarkdown(proposal, defaults, { command: "propose-system.mjs --project-root . --surface pointer", drawing: LOOK_DRAWING_PATH, coloured: true }));
+    writeFileSync(join(root, ".styleseed/words.json"), JSON.stringify(WORDS));
+    const worded = run("--draw", "--words", ".\\.styleseed\\words.json");
+    assert.deepEqual([worded.status, worded.stderr, worded.stdout], [0, "", drawn.stdout], "the words change the drawing alone");
+    assert.equal(readFileSync(join(root, ...LOOK_DRAWING_PATH.split("/")), "utf8"), renderDrawing(lookDrawing(proposal, defaults), { colours: drawingColours(palette), words: WORDS }));
+    rmSync(join(root, ".styleseed/words.json"));
+    rmSync(join(root, ...LOOK_DRAWING_PATH.split("/")));
 
     const path = pickDrawingPath("antpro");
     assert.equal(path, ".styleseed/proposals/pick-antpro.html");
     const plain = run("--like", "antpro");
-    const drawn = run("--like", "antpro", "--draw");
+    drawn = run("--like", "antpro", "--draw");
     assert.equal(drawn.status, 0, drawn.stderr);
     assert.equal(drawn.stderr, "");
     assert.deepEqual(files(root), [...before, path].sort(), "--draw writes the drawing and nothing else");
@@ -2599,10 +2753,11 @@ test("--draw: writes .styleseed/proposals/pick-<id>.html and nothing else; the d
     assert.equal(named, path, "the path the document names is the path written");
     assert.ok(existsSync(join(root, ...named.split("/"))));
     assert.ok(!drawn.stdout.includes("Nothing was written."));
-    assert.equal(drawn.stdout, plain.stdout.replace("sizes a pick can bring. Nothing was written.\n", `sizes a pick can bring. Nothing was recorded; the drawing is at \`${path}\`.\n`), "only that sentence changes");
     const pick = JSON.parse(run("--like", "antpro", "--json").stdout);
-    assert.equal(drawn.stdout, renderPickMarkdown(pick, { ledgerAt: ".styleseed/decisions.json", command: "propose-system.mjs --project-root . --surface pointer", drawing: path }));
-    assert.equal(readFileSync(join(root, ...named.split("/")), "utf8"), renderDrawing(pickDrawing(pick)), "the file is the drawing of the pick");
+    const options = { ledgerAt: ".styleseed/decisions.json", command: "propose-system.mjs --project-root . --surface pointer" };
+    assert.equal(plain.stdout, renderPickMarkdown(pick, options));
+    assert.equal(drawn.stdout, renderPickMarkdown(pick, { ...options, drawing: path, notes: drawingNotes(defaults, "enterprise-workbench", true) }));
+    assert.equal(readFileSync(join(root, ...named.split("/")), "utf8"), renderDrawing(pickDrawing(pick, defaults), { colours: drawingColours(palette) }), "the file is the drawing of the pick");
 
     const json = run("--like", "govuk", "--draw", "--json");
     assert.equal(json.status, 0, json.stderr);
@@ -2614,20 +2769,132 @@ test("--draw: writes .styleseed/proposals/pick-<id>.html and nothing else; the d
     assert.deepEqual(files(root), [...before, path, drawing].sort());
     assert.equal(run("--like", "govuk", "--draw").stdout.split("\n").filter((line) => line.includes("Nothing was recorded; the drawing is at `.styleseed/proposals/pick-govuk.html`.")).length, 1);
     assert.deepEqual(files(root), [...before, path, drawing].sort(), "drawing again rewrites the same file");
+
+    // A palette that cannot be read: grey, and each command says so.
+    writeFileSync(join(root, ".styleseed/palette.json"), JSON.stringify({ roles: { ...palette.roles, primary: "green" } }));
+    const grey = run("--draw");
+    assert.equal(grey.status, 0, grey.stderr);
+    assert.equal(readFileSync(join(root, ...LOOK_DRAWING_PATH.split("/")), "utf8"), renderDrawing(lookDrawing(proposal, defaults)));
+    for (const text of [grey.stdout, run("--like", "govuk", "--draw").stdout, run("--default-height", "32", "--draw").stderr]) assert.ok(text.includes(NO_COLOURS), text);
+    for (const text of [drawn.stdout, run("--like", "govuk").stdout, run("--default-height", "32").stderr]) assert.ok(!text.includes(NO_COLOURS), text);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test("the document with a drawing: for every system on three looks only the opening's last sentence changes, and nothing else moves (WO-20 D, P2)", () => {
+test("--draw alone in a registry project: the sentence a pick uses there, before --artifact is asked for; nothing is written (WO-27 2.1)", () => {
+  const root = mkdtempSync(join(tmpdir(), "ss-draw-registry-"));
+  try {
+    mkdirSync(join(root, ".styleseed"), { recursive: true });
+    writeFileSync(join(root, ".styleseed/project.json"), "{}\n");
+    const before = files(root);
+    const result = cli(root, ["--project-root", ".", "--surface", "pointer", "--draw"]);
+    assert.deepEqual([result.status, result.stderr, result.stdout], [1, `${LOOK_DRAWING_REGISTRY}\n`, ""]);
+    assert.equal(cli(root, ["--project-root", ".", "--surface", "pointer", "--like", "primer", "--draw"]).stderr, `${LOOK_DRAWING_REGISTRY.replace("`--draw`", "`--like`")}\n`, "one sentence for both");
+    assert.deepEqual(files(root), before);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+const DRAWN_AS = "In the drawing the page is `background`, the card is `surface` with `border` lines, the field and the plain button are `surface` with a `mutedForeground` edge, and the filled button is `primary`. Build the screen the same way.";
+
+test("the document of the look's drawing: the bundle's ten sizes and where each is from, the field's corner, touch, and nothing to record (WO-27 2.1)", () => {
+  const command = (surface) => `propose-system.mjs --project-root . --surface ${surface}`;
+  const of = (options, decisions = []) => renderLookMarkdown(sys({ ...options, decisions }), defaults, { decisions: normalizeDecisions(clone(decisions), catalog), command: command(options.surface ?? "pointer"), drawing: LOOK_DRAWING_PATH, coloured: true });
+  const TOUCH = (height) => `${height}px is under the floor of rule \`CRAFT-control-heights\` ("Touch surfaces provide at least 44px targets"). The drawing shows the controls at 44px. Write controls as \`max(44px, var(--ss-control-height))\`, as the bundle says. Nothing is recorded for it and no name is asked. One exception: a project that copied \`engine/components\` records the entry \`${command("touch")} --default-height 44\` prints, because those components read the variable alone.`;
+  const TAKE = "## To take it\n\nNothing to record: the sizes follow the look that the lock names, and what is recorded already stays. Ask for no name.\n";
+  const FIELD = "The drawing gives the field the corner of list rows. A copied StyleSeed Input takes its skin's corner instead.";
+  const lookRow = (name, variable, value, recipe) => `| ${name} | \`${variable}\` | ${value} | the look ${recipe}, StyleSeed's default, not measured |`;
+  assert.equal(of({ recipe: "calm-consumer", surface: "touch" }), [
+    "# The look `calm-consumer`, drawn", "",
+    "One small screen at the sizes below. Nothing was recorded; the drawing is at `.styleseed/proposals/look.html`. Show the person the drawing; the table is for you.", "",
+    DRAWN_AS, "",
+    "| What it is | Variable | Value | Where it comes from |", "|---|---|---|---|",
+    lookRow("Default height of controls (buttons, inputs, selects, tabs)", "--ss-control-height", "40px", "calm-consumer"),
+    lookRow("Corner of buttons and the controls that share it", "--ss-control-radius", "999px", "calm-consumer"),
+    "| Corner of inputs, selects, and textareas | `--ss-field-radius` | not set | no look sets it; a field you write reads `var(--ss-field-radius, var(--ss-inset-radius))` |",
+    lookRow("Corner of list rows", "--ss-inset-radius", "12px", "calm-consumer"),
+    lookRow("Corner of the box behind an icon", "--ss-icon-radius", "10px", "calm-consumer"),
+    lookRow("Corner of cards", "--ss-surface-radius", "20px", "calm-consumer"),
+    lookRow("Width of a card's border", "--ss-surface-border-width", "0px", "calm-consumer"),
+    lookRow("Padding inside a section card and the other pattern cards", "--ss-surface-padding", "24px", "calm-consumer"),
+    lookRow("Gap between sections", "--ss-section-gap", "24px", "calm-consumer"),
+    lookRow("Side margin of the page", "--ss-page-gutter", "24px", "calm-consumer"),
+    "", FIELD, "", "## On touch", "", TOUCH(40), "", TAKE,
+  ].join("\n"));
+  for (const recipe of LOOKS) for (const surface of ["pointer", "touch"]) {
+    const md = of({ recipe, surface });
+    assert.ok(md.endsWith(`\n\n${TAKE}`) && !md.includes("```"), `${recipe} ${surface}: no entry is offered`);
+    assert.equal(md.includes("## On touch"), surface === "touch" && recipe !== "native-mobile", `${recipe} ${surface}`);
+    assert.equal(md.includes(DRAWN_AS), !["public-service", "editorial-authority"].includes(recipe), `${recipe}: the parts of the drawing`);
+    assert.ok(!BANNED.test(md), md.match(BANNED)?.[0]);
+  }
+  assert.ok(of({ recipe: "public-service" }).includes("In the drawing the page is `background`, the rows lie on it between `border` lines without a card, because this look has no card border and no padding, the field and"));
+  // Recorded values name their entry, and a recorded field corner needs no sentence; 44px recorded is not under the floor.
+  const ledger = [recorded(printedHeight(44, { surface: "touch" })), corner("D-002", "fieldRadius", 8)];
+  const md = of({ surface: "touch" }, ledger);
+  assert.ok(md.includes("| `--ss-control-height` | 44px | recorded as D-001 |") && md.includes("| `--ss-field-radius` | 8px | recorded as D-002 |"), md);
+  assert.ok(!md.includes(FIELD) && !md.includes("## On touch"), md);
+  assert.ok(of({ recipe: null }).startsWith("# StyleSeed's default look, drawn\n") && of({ recipe: null }).includes("| 40px | StyleSeed's default, not measured |"));
+  const grey = renderLookMarkdown(sys(), defaults, { command: command("pointer"), drawing: LOOK_DRAWING_PATH, coloured: false });
+  assert.equal(grey, of({}).replace("the table is for you.\n", `the table is for you.\n\n${NO_COLOURS}\n`));
+});
+
+test("the document with a drawing: for every system on three looks the opening names the file, one sentence says what the other sizes are, and on touch one says 44px; nothing else moves (WO-20 D, P2)", () => {
   for (const recipe of DRAW_LOOKS) for (const surface of ["pointer", "touch"]) for (const id of SYSTEM_IDS) {
     const pick = pickOf(id, { recipe, surface });
     const options = { ledgerAt: ".styleseed/decisions.json", command: `propose-system.mjs --project-root . --surface ${surface}` };
     const plain = renderPickMarkdown(pick, options);
-    const drawn = renderPickMarkdown(pick, { ...options, drawing: pickDrawingPath(id) });
+    const drawn = renderPickMarkdown(pick, { ...options, drawing: pickDrawingPath(id), notes: drawingNotes(defaults, recipe, true) });
     assert.equal(plain.split("Nothing was written.").length, 2, `${id}: one "Nothing was written."`);
-    assert.equal(drawn, plain.replace("Nothing was written.", `Nothing was recorded; the drawing is at \`.styleseed/proposals/pick-${id}.html\`.`), `${id} on ${recipe}, ${surface}`);
-    assert.equal(renderPickMarkdown(pick, { ...options, drawing: null }), plain, "drawing null is the document without --draw");
+    const FLOOR = "(\"Touch surfaces provide at least 44px targets\").";
+    assert.equal(plain.includes(FLOOR), surface === "touch" && recipe !== "native-mobile", `${id} on ${recipe}, ${surface}`);
+    assert.equal(drawn, plain.replace("Nothing was written.", `Nothing was recorded; the drawing is at \`.styleseed/proposals/pick-${id}.html\`.`)
+      .replace(`${pick.system.page}\n`, `${pick.system.page}\n\n${DRAWN_AS}\n`)
+      .replace("; gaps and text sizes stay.", "; gaps and text sizes stay. The drawing has them as the bundle lists them under \"Sizes this project draws\".")
+      .replace(FLOOR, `${FLOOR} The drawing shows the controls at 44px.`), `${id} on ${recipe}, ${surface}`);
+    assert.equal(renderPickMarkdown(pick, { ...options, drawing: null, notes: [DRAWN_AS] }), plain, "drawing null is the document without --draw");
     assert.ok(!BANNED.test(drawn));
   }
+});
+
+test("setup's commands in a new project: flags alone, the two drawings, then the lock: the picture's colours and sizes are the ones that are built, and --check passes (WO-27 2.2)", () => {
+  const root = mkdtempSync(join(tmpdir(), "ss-setup-flow-"));
+  const context = (...args) => spawnSync(process.execPath, [resolver, "--project-root", root, "--agent", "claude", ...args], { encoding: "utf8" });
+  const read = (path) => readFileSync(join(root, ...path.split("/")), "utf8");
+  try {
+    const flags = ["--adapter", "product-ui", "--grammar", "commerce-conversion", "--domain", "ecommerce", "--page", "list", "--recipe", "auto", "--palette", "quiet-mineral", "--key-color", "#14532D", "--palette-character", "deep"];
+    const first = context(...flags);
+    assert.equal(first.status, 0, first.stderr);
+    assert.ok(!existsSync(join(root, "STYLESEED.md")), "no lock yet");
+    const built = { palette: read(".styleseed/palette.json"), system: read(".styleseed/system.css"), selection: JSON.parse(read(".styleseed/manifest.json")).selection };
+    writeFileSync(join(root, ".styleseed/words.json"), JSON.stringify(WORDS));
+    const look = cli(root, ["--project-root", ".", "--surface", "pointer", "--draw", "--words", ".styleseed/words.json"]);
+    assert.equal(look.status, 0, look.stderr);
+    const pick = cli(root, ["--project-root", ".", "--surface", "pointer", "--like", "primer", "--draw", "--words", ".styleseed/words.json"]);
+    assert.equal(pick.status, 0, pick.stderr);
+    const drawnLook = read(".styleseed/proposals/look.html");
+    const [only] = drawnPanels(drawnLook);
+    const [now, then] = drawnPanels(read(".styleseed/proposals/pick-primer.html"));
+    assert.deepEqual(now.sizes, only.sizes, "the first picture of the pick is the picture of the look");
+    assert.notDeepEqual(then.sizes, now.sizes);
+
+    // The answer: the lock with the same selection.
+    writeFileSync(join(root, "STYLESEED.md"), ["# StyleSeed — Design Lock", "- App domain: ecommerce", "- Surface adapter: product-ui", "- Page type: list", "- Output grammar: commerce-conversion", "- Brand recipe: auto", "- Palette recipe: quiet-mineral", "- Key color: #14532D", "- Palette character: deep", "- Palette mode: light", "- Palette harmony: auto", "- Surface temperature: neutral", "- Aesthetic profile: none", "- Primary action: #14532D", "- Locked: 2026-12-14", ""].join("\n"));
+    const locked = context("--from-lock", "STYLESEED.md");
+    assert.equal(locked.status, 0, locked.stderr);
+    assert.deepEqual({ palette: read(".styleseed/palette.json"), system: read(".styleseed/system.css"), selection: JSON.parse(read(".styleseed/manifest.json")).selection }, built, "the lock builds what was drawn");
+    const declared = (css) => Object.fromEntries([...css.matchAll(/^ {2}(--ss-[a-z-]+): ([^;]+);/gmu)].map((match) => [match[1], match[2]]));
+    const same = (panel) => { const css = declared(read(".styleseed/system.css")); for (const [variable, value] of Object.entries(panel.sizes)) assert.equal(css[variable] ?? css["--ss-inset-radius"], value, variable); };
+    same(only);
+    const check = context("--from-lock", "STYLESEED.md", "--check");
+    assert.equal(check.status, 0, check.stderr);
+
+    // A yes to the pick: its entries under a name, then the second picture's sizes are the ones that are built.
+    const entries = [...pick.stdout.matchAll(/```json\n([\s\S]*?)\n```/gu)].map((match, index) => ({ id: `D-00${index + 1}`, ...JSON.parse(match[1]), approvedBy: "example-owner", date: "2026-12-14" }));
+    assert.equal(entries.length, 2);
+    writeFileSync(join(root, ".styleseed/decisions.json"), JSON.stringify(entries));
+    assert.equal(context("--from-lock", "STYLESEED.md").status, 0);
+    same(then);
+    assert.equal(context("--from-lock", "STYLESEED.md", "--check").status, 0);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test("setup asks once: 9a, 9b, 9c in order; 9a runs the pick with --draw, asks without numbers, names the systems of the file, and asks for the name; 9b says what 9a recorded; ss-tokens names --like (WO-20 D, P4, P5, P8)", () => {
@@ -2701,9 +2968,9 @@ test("the public sentences: setup can take three sizes of a measured system afte
   for (const text of [small, entry.fit, router]) assert.ok(!BANNED.test(text), text.match(BANNED)?.[0]);
 });
 
-// --- touch: 44px drawn and asked once (WO-20 D.4) ----------------------------------------------------------------
-// Expected text is written from the order: the basis of 44px on touch, the floor line at or above the floor, the
-// drawing of a default height, and setup's paragraph in 9b.
+// --- touch: 44px drawn and written, recorded only for copied components (WO-20 D.4, WO-27 2.1) ----------------------
+// Expected text is written from the order: the basis of 44px on touch, the floor line at or above the floor, and the
+// drawing of a default height.
 
 const CALM_LOCK = LOCK.replace("- Brand recipe: enterprise-workbench\n", "- Brand recipe: calm-consumer\n");
 const calmProject = (prefix) => {
@@ -2714,38 +2981,27 @@ const calmProject = (prefix) => {
   assert.equal(resolved.status, 0, resolved.stderr);
   return root;
 };
-const HEIGHT_HEADING = (height) => `Default control height ${height}px: what would change`;
+const HEIGHT_HEADING = "The height of controls: what would change";
 
-test("heightDrawing: `Now` is the height and corners drawn today, `<px>px` the new height with the same corners; the HTML draws the panels (WO-20 D.4)", () => {
+test("heightDrawing: `Now` is the height and corners drawn today, the second panel the new height with the same corners, both as they are on touch too; the HTML draws the panels and names no px (WO-20 D.4, WO-27 2.1)", () => {
   const touch = { recipe: "calm-consumer", surface: "touch", page: "dashboard" };
-  const corners = [named(cornerEntry("controlRadius", 8), "D-001"), named(cornerEntry("fieldRadius", 4), "D-002")];
+  const both = [named(cornerEntry("controlRadius", 8), "D-001"), named(cornerEntry("fieldRadius", 4), "D-002")];
+  const panels = (now, then, title, control, field) => [expectedPanel("now", "Now", "calm-consumer", now, control, field), expectedPanel("then", title, "calm-consumer", then, control, field)];
   const cases = [
-    ["empty ledger", sys(touch), [expectedPanel("Now", 40, 999, null), expectedPanel("44px", 44, 999, null)]],
-    ["button and field corners recorded", sys({ ...touch, decisions: corners }), [expectedPanel("Now", 40, 8, 4), expectedPanel("44px", 44, 8, 4)]],
-    ["a recorded default the file draws", sys({ ...touch, decisions: [recorded(printedHeight(48, touch))] }), [expectedPanel("Now", 48, 999, null), expectedPanel("44px", 44, 999, null)]],
-    ["a look's own default the file does not draw", sys({ ...touch, decisions: [recorded(printedHeight(44, { recipe: "native-mobile", surface: "touch" }))] }), [expectedPanel("Now", 40, 999, null), expectedPanel("44px", 44, 999, null)]],
+    ["empty ledger", sys(touch), panels(40, 44, "With taller controls", 999, null), "The drawing shows the controls at 40px, as now, and at 44px. The corner of fields is not set: no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner."],
+    ["button and field corners recorded", sys({ ...touch, decisions: both }), panels(40, 44, "With taller controls", 8, 4), "The drawing shows the controls at 40px, as now, and at 44px."],
+    ["a recorded default the file draws", sys({ ...touch, decisions: [recorded(printedHeight(48, touch))] }), panels(48, 44, "With shorter controls", 999, null), null],
+    ["the same height recorded", sys({ ...touch, decisions: [recorded(printedHeight(44, touch))] }), panels(44, 44, "With the same height", 999, null), null],
+    ["a look's own default the file does not draw", sys({ ...touch, decisions: [recorded(printedHeight(44, { recipe: "native-mobile", surface: "touch" }))] }), panels(40, 44, "With taller controls", 999, null), null],
   ];
-  for (const [where, proposal, panels] of cases) {
+  for (const [where, proposal, expected, line] of cases) {
     const drawing = heightDrawing(proposal, defaults, 44);
-    assert.deepEqual(drawing, { heading: HEIGHT_HEADING(44), panels }, where);
-    const html = renderDrawing(drawing);
-    const read = drawnPanels(html);
-    assert.deepEqual(read.map((panel) => panel.n), [1, 2], `${where}: one section per panel`);
-    read.forEach((panel, index) => {
-      const want = panels[index];
-      assert.deepEqual(panel.field, [[want.height, want.field]], `${where}: panel ${index + 1} field`);
-      assert.deepEqual(panel.buttons, [[want.height, want.control], [want.height, want.control]], `${where}: panel ${index + 1} buttons`);
-      assert.equal(panel.title, want.title, where);
-      assert.equal(panel.caption, want.caption, where);
-    });
-    assert.equal(unescapeHtml(html.match(/<h1>([^<]*)<\/h1>/u)[1]), drawing.heading, where);
-    assert.equal(unescapeHtml(html.match(/<title>([^<]*)<\/title>/u)[1]), drawing.heading, where);
+    assert.deepEqual(drawing, { heading: HEIGHT_HEADING, panels: expected }, where);
+    checkPage(renderDrawing(drawing), drawing, where);
+    if (line) assert.equal(heightDrawingLine(proposal, 44), line, where);
   }
-  // The captions, as D.1 writes them: an unrecorded field is drawn at 6px and said to be the theme's corner.
-  assert.equal(heightDrawing(cases[0][1], defaults, 44).panels[1].caption, "controls 44px · buttons pills · fields your theme's corner (shown at 6px)");
-  assert.equal(heightDrawing(cases[1][1], defaults, 44).panels[0].caption, "controls 40px · buttons 8px corners · fields 4px corners");
   // Another look and another height: the corners are the look's, unchanged in both panels.
-  assert.deepEqual(heightDrawing(sys({ recipe: "enterprise-workbench", surface: "touch" }), defaults, 48).panels.map((panel) => [panel.title, panel.height, panel.control, panel.field]), [["Now", 36, 3, 6], ["48px", 48, 3, 6]]);
+  assert.deepEqual(heightDrawing(sys({ recipe: "enterprise-workbench", surface: "touch" }), defaults, 48).panels.map(heightCornersOf), [["Now", "36px", "3px", "2px"], ["With taller controls", "48px", "3px", "2px"]]);
   // A registry project does not draw a recorded height; a height that is not a whole number of px is refused.
   assert.throws(() => heightDrawing(sys({ ...touch, mode: "registry", artifact: "app-settings" }), defaults, 44), (error) => error.message === HEIGHT_DRAWING_REGISTRY);
   for (const height of [0, 44.5, "44"]) assert.throws(() => heightDrawing(cases[0][1], defaults, height), /give the default control height as a whole number of px/u, String(height));
@@ -2818,15 +3074,11 @@ test("the floor line on stderr: a default at or above 44px names the smaller siz
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test("--default-height 44 --draw: one file, .styleseed/proposals/height-44.html, named on stderr's last line; stdout unchanged; the page is safe; recorded, it resolves to 44px (WO-20 D.4)", () => {
+test("--default-height 44 --draw: one file, .styleseed/proposals/height-44.html, named on stderr's last line after the two heights; stdout unchanged; recorded, it resolves to 44px (WO-20 D.4)", () => {
   const root = calmProject("ss-touch-draw-");
   try {
     const run = (...args) => cli(root, ["--project-root", ".", "--surface", "touch", ...args]);
     const before = files(root);
-    const REFUSED = "--draw draws the sizes a pick or a default height would change; pass it with --like <system> or --default-height <px>\n";
-    assert.deepEqual([run("--draw").status, run("--draw").stderr], [1, REFUSED], "--draw alone is refused");
-    assert.deepEqual(files(root), before);
-
     const plain = run("--default-height", "44");
     const drawn = run("--default-height", "44", "--draw");
     assert.equal(drawn.status, 0, drawn.stderr);
@@ -2838,18 +3090,16 @@ test("--default-height 44 --draw: one file, .styleseed/proposals/height-44.html,
     assert.ok(lines.at(-1).endsWith(" Keep `source` as printed; it carries the default height. Nothing was recorded; the drawing is at `.styleseed/proposals/height-44.html`."), lines.at(-1));
     const named44 = lines.at(-1).match(/the drawing is at `([^`]+)`\.$/u)[1];
     assert.equal(named44, path, "the path on the last line is the path written");
-    assert.equal(drawn.stderr, plain.stderr.replace("Nothing was written.\n", `Nothing was recorded; the drawing is at \`${path}\`.\n`), "only that sentence changes");
-    assert.equal(drawn.stderr.split("Nothing was").length, 2);
-
     const html = readFileSync(join(root, ...named44.split("/")), "utf8");
     const proposal = JSON.parse(cli(root, ["--project-root", ".", "--surface", "touch", "--json"]).stdout);
-    assert.equal(html, renderDrawing(heightDrawing(proposal, defaults, 44)), "the file is the drawing of this project");
-    assert.deepEqual(drawnPanels(html).map((panel) => [panel.title, panel.field, panel.buttons]), [["Now", [[40, 6]], [[40, 999], [40, 999]]], ["44px", [[44, 6]], [[44, 999], [44, 999]]]]);
-    assert.ok(html.includes(`<h1>${HEIGHT_HEADING(44)}</h1>`));
-    assert.ok(!/<script/iu.test(html) && !/\b(?:src|href)\s*=/iu.test(html) && !/http/iu.test(html) && !/<link\b/iu.test(html), "no script and no outside resource");
-    assert.ok(!html.includes("@import") && !html.includes("url("), "no import and no url()");
-    assert.ok(html.includes("@media (max-width:639px){.panels{grid-template-columns:minmax(0,1fr)}}"), "stacked under 640px");
-    assert.ok(!BANNED.test(html), html.match(BANNED)?.[0]);
+    assert.equal(lines.at(-2), heightDrawingLine(proposal, 44), "the two heights, which the page does not name");
+    assert.equal(drawn.stderr.replace(`${lines.at(-2)}\n`, ""), plain.stderr.replace("Nothing was written.\n", `Nothing was recorded; the drawing is at \`${path}\`.\n`), "that line and that sentence, nothing else");
+    assert.equal(drawn.stderr.split("Nothing was").length, 2);
+
+    const drawing = heightDrawing(proposal, defaults, 44);
+    assert.equal(html, renderDrawing(drawing, { colours: drawingColours(JSON.parse(readFileSync(join(root, ".styleseed/palette.json"), "utf8"))) }), "the file is the drawing of this project, in its colours");
+    assert.deepEqual(drawing.panels.map(heightCornersOf), [["Now", "40px", "999px", "12px"], ["With taller controls", "44px", "999px", "12px"]]);
+    checkPage(html, drawing, "height-44.html");
     // Drawing again rewrites the same file; with --own the stdout carries that basis and the file is the same.
     assert.equal(run("--default-height", "44", "--draw").status, 0);
     assert.deepEqual(files(root), [...before, path].sort());
@@ -2867,44 +3117,30 @@ test("--default-height 44 --draw: one file, .styleseed/proposals/height-44.html,
     assert.deepEqual([after.take.kind, after.notes], ["recorded", []], "nothing more to take, and the default is not under the floor");
     // Now the drawing of another height starts from the recorded 44px.
     assert.equal(run("--default-height", "48", "--draw").status, 0);
-    assert.deepEqual(drawnPanels(readFileSync(join(root, ".styleseed/proposals/height-48.html"), "utf8")).map((panel) => panel.field[0][0]), [44, 48]);
+    assert.deepEqual(drawnPanels(readFileSync(join(root, ".styleseed/proposals/height-48.html"), "utf8")).map((panel) => panel.sizes["--ss-control-height"]), ["44px", "48px"]);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test("the texts of touch: setup's 9b draws 44px and asks once; proposals.md says what --draw writes, the touch basis, and the floor line; the resolve workflow names --draw (WO-20 D.4)", () => {
+test("the texts of the drawings and of touch: proposals.md says what --draw writes, the words and colours, what is built on touch and who records 44px, the touch basis, and the floor line; the resolve workflow names --draw (WO-20 D.4, WO-27 2)", () => {
   const flat = (text) => text.replace(/\s+/gu, " ");
-  const setup = doc("ss-setup/WORKFLOW.md");
-  const headings = setup.split("\n").filter((line) => /^### 9/u.test(line));
-  assert.deepEqual(headings, ["### 9. Scaffold and prove", "### 9a. Take the sizes of a measured design system, or keep this look's", "### 9b. Propose the system values and record what the person decides", "### 9c. First screen"]);
-  const nineB = section(setup, headings[2]);
-  const text = flat(nineB);
-  for (const words of [
-    "On a touch product, when \"To take it\" says no entry is offered because the height the look draws is under the touch floor, run the same command with `--surface touch --default-height 44 --draw`:",
-    "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --default-height 44 --draw",
-    "Show the person the drawing it writes as 9a says: open the file, or attach a screenshot of it; if you can do neither, give the file's path and describe the two panels in one sentence each.",
-    "Ask once, in the person's language, whether to use this height for the controls, yes or no. Do not put sizes or numbers in the question.",
-    "On a yes: ask once for the name to record, unless 9a already asked it in this setup; record the entry the command prints, as its last line says (in place of the entry \"To take it\" names, when it names one), with that name and today's date, and resolve again.",
-    "On a no, or if nobody can answer, record nothing.",
-  ]) assert.ok(text.includes(words), words);
-  assert.ok(text.indexOf("--default-height 44 --draw") > text.indexOf("The document opens with \"The system this project starts with\""), "after the paragraph on the document's first section");
-  assert.ok(!BANNED.test(nineB), nineB.match(BANNED)?.[0]);
-  // section() stops at a line that starts with #: none inside the code fences of 9a and 9b.
-  for (const step of [section(setup, headings[1]), nineB]) for (const [, body] of step.matchAll(/```[a-z]*\n([\s\S]*?)```/gu)) for (const line of body.split("\n")) assert.ok(!line.startsWith("#"), line);
-  assert.equal([...nineB.matchAll(/```[a-z]*\n([\s\S]*?)```/gu)].length, 2, "9b runs --write and the 44px drawing");
-
   const proposals = flat(doc("ss-resolve/references/proposals.md"));
   for (const words of [
-    "- `--draw` writes one drawing in the same folder, and nothing else: `.styleseed/proposals/pick-<id>.html` with `--like <id>` (above), `.styleseed/proposals/height-<px>.html` with `--default-height <px>` (below).",
-    "`--draw` is refused without one of the two.",
-    "Setup runs that command with `--draw`, shows the person the drawing, and asks once (its step 9b)",
+    "- `--draw` writes one drawing in the same folder, and nothing else: `.styleseed/proposals/look.html` alone, `.styleseed/proposals/pick-<id>.html` with `--like <id>`, `.styleseed/proposals/height-<px>.html` with `--default-height <px>` (\"The drawings\", above).",
+    "Alone it is refused beside `--write`, `--json`, `--entry`, `--reference`, and `--own`.",
+    "it names no size and no look; what the command prints names them, for the agent.",
+    "`--draw` alone draws the look as the project draws it today, to `.styleseed/proposals/look.html`, and prints every size, where each comes from, and that there is nothing to record.",
+    "are roles of `.styleseed/palette.json`, as they are; the document names the role of each part, so the built screen can match. When one of them cannot be read the drawing is grey, and what the command prints says so.",
+    "an unknown key or a wrong type is refused by name.",
+    "is the corner of list rows when the project records none, as the bundle says for a field the agent writes. A copied StyleSeed Input takes its skin's corner instead.",
+    "Setup records nothing for it: the picture shows the controls at 44px, and they are written as `max(44px, var(--ss-control-height))`. Only a project that copied `engine/components` records the entry of that command, because those components read the variable alone;",
     "the basis reads \"the 44px touch floor of rule CRAFT-control-heights (\"Touch surfaces provide at least 44px targets\")\" and the source `default-height:44; rule:CRAFT-control-heights (touch floor)`",
     "The default is 44px; 32, 36, 40px are the smaller variants of the family (compact and secondary controls).",
-    "With `--draw` it writes `.styleseed/proposals/height-<px>.html`: one panel `Now`",
-    "It takes `--reference`, `--own`, `--page`, `--artifact`, and `--draw`, and is refused beside `--entry`, `--write`, `--json`, `--engine-defaults`, and `--like`.",
+    "With `--draw` it writes `.styleseed/proposals/height-<px>.html`: the small screen at the default height the components draw in this project today",
+    "It takes `--reference`, `--own`, `--page`, `--artifact`, `--draw`, and `--words`, and is refused beside `--entry`, `--write`, `--json`, `--engine-defaults`, and `--like`.",
   ]) assert.ok(proposals.includes(words), words);
   assert.ok(!BANNED.test(proposals), proposals.match(BANNED)?.[0]);
   const resolveWorkflow = flat(doc("ss-resolve/WORKFLOW.md"));
-  assert.ok(resolveWorkflow.includes("With `--draw`, beside `--like <system>` or `--default-height <px>`, it also writes one page under `.styleseed/proposals/` that draws the sizes now and after."));
-  assert.match(cli(repoRoot, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw\]\n/u, "the usage");
-  assert.ok(readFileSync(proposer, "utf8").includes("//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px> [--draw]\n"), "the header comment");
+  assert.ok(resolveWorkflow.includes("`--draw` writes one page under `.styleseed/proposals/`: a small screen of the product in the project's colours and the words of `--words <file>`, as the project draws it, or, beside `--like <system>` or `--default-height <px>`, now and after."));
+  assert.match(cli(repoRoot, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw \[--words <file\.json>\]\]\n/u, "the usage");
+  assert.ok(readFileSync(proposer, "utf8").includes("//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px> [--draw [--words <file>]]\n"), "the header comment");
 });

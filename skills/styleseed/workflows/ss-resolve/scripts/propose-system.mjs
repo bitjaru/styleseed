@@ -13,8 +13,9 @@
 //   node propose-system.mjs --project-root <dir> --surface pointer|touch [--artifact <id>] [--page <id>]
 //                           [--reference <slug>]… [--own <inventory.json>] [--write | --json]
 //   node propose-system.mjs --project-root <dir> --surface … [same inputs] --entry <axis>=<v1,v2,…>
-//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px> [--draw]
-//   node propose-system.mjs --project-root <dir> --surface … [--page <id>] --like <system> [--draw] [--json]
+//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px> [--draw [--words <file>]]
+//   node propose-system.mjs --project-root <dir> --surface … [--page <id>] --draw [--words <file>]
+//   node propose-system.mjs --project-root <dir> --surface … [--page <id>] --like <system> [--draw [--words <file>]] [--json]
 //   node propose-system.mjs --engine-defaults [--page <id>]
 //
 // Default: SYSTEM.md on stdout, nothing written. --json: the proposal object on stdout. --write:
@@ -23,15 +24,18 @@
 // entry for a value set the person chose, on stdout; writes nothing. It also takes the two corner axes the
 // ledger records and no block proposes (controlRadius, fieldRadius: one value each; `--like` prints them with a
 // measured basis), refuses a corner already recorded, and says on stderr which recorded `radii` decision lacks the
-// value. --like <system>: in a project set up with a lock, what taking one of the measured systems of
+// value. --draw alone: in a project set up with a lock, one small screen at the sizes the project draws, in the
+// colours of .styleseed/palette.json and the words of --words (a project-relative JSON file the agent writes), to
+// .styleseed/proposals/look.html; stdout holds every size and where it comes from, for the agent, because no drawing
+// names one. --like <system>: in a project set up with a lock, what taking one of the measured systems of
 // references/measured-systems.json would change (the default control height and the two corners), what each rests
 // on, what stays, and the entries that record it; with --json the pick object. It records nothing; with --draw it
-// writes one file, .styleseed/proposals/pick-<system>.html, the sizes now and with the system drawn side by side
+// writes one file, .styleseed/proposals/pick-<system>.html, that screen now and with the system side by side
 // (pickDrawing), and the document's opening names it. --default-height: the
 // `controlHeights` entry for a default control height (the height and the sizes the shipped components draw
 // around it; its `source` starts with `default-height:<px>; `), on stdout; it records nothing, and with --draw it
-// writes one file, .styleseed/proposals/height-<px>.html, the height drawn now and the new one side by side
-// (heightDrawing), and stderr's last line names it. In a project without a
+// writes one file, .styleseed/proposals/height-<px>.html, that screen at the height drawn now and at the new one side
+// by side (heightDrawing), and stderr names the two heights and the file. In a project without a
 // registry, .styleseed/system.css draws such a height after the next resolve unless its source says the person took
 // the brand recipe's own default, and stderr says what the file will do; a registry project records it and does not
 // draw it, and stderr says so when the height is not the brand recipe's own. On touch, stderr names the floor of
@@ -44,20 +48,25 @@ import { fileURLToPath } from "node:url";
 import { SAFE_ID, normalizeDecisions, parseDefaultHeight, parseStrictJson, safeProjectPath } from "./runtime-contract.mjs";
 import { getRegistryPaths, loadProjectRegistry } from "./project-registry.mjs";
 import { isApproved, isGeneratedEvidence, normalizeReferenceEvidence } from "./reference-contract.mjs";
-import { LIKE_REFUSALS, PROPOSAL_AXES, RECORD_ONLY_DEF, TOUCH_FLOOR, defaultHeightEntryFor, engineDefaultsTable, entryForValues, heightDrawing, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory, normalizeMeasuredSystems, ownScreens, pickDrawing, proposePick, proposeSystem, referenceValues, renderDrawing, renderEngineDefaultsMarkdown, renderPickMarkdown, renderProposalMarkdown } from "./system-proposal.mjs";
+import { LIKE_REFUSALS, LOOK_DRAWING_REGISTRY, NO_COLOURS, PROPOSAL_AXES, RECORD_ONLY_DEF, TOUCH_FLOOR, defaultHeightEntryFor, drawingColours, drawingNotes, engineDefaultsTable, entryForValues, heightDrawing, heightDrawingLine, lookDrawing, normalizeDrawingWords, normalizeEngineDefaults, normalizeEvidencePack, normalizeInventory, normalizeMeasuredSystems, ownScreens, pickDrawing, proposePick, proposeSystem, referenceValues, renderDrawing, renderEngineDefaultsMarkdown, renderLookMarkdown, renderPickMarkdown, renderProposalMarkdown } from "./system-proposal.mjs";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const REFERENCES = resolve(scriptDir, "../references");
 const LEDGER_FILE = ".styleseed/decisions.json";
 const PROPOSALS_DIR = ".styleseed/proposals";
+// The semantic roles the resolver writes in a project without a registry: the colours of a drawing.
+const PALETTE_FILE = ".styleseed/palette.json";
+// The drawing of the look (WO-27): the one file `--draw` alone writes, relative to the project.
+export const LOOK_DRAWING_PATH = `${PROPOSALS_DIR}/look.html`;
 // The drawing of a pick (WO-20 D): the one file `--like <system> --draw` writes, relative to the project.
 export const pickDrawingPath = (id) => `${PROPOSALS_DIR}/pick-${id}.html`;
 // The drawing of a default height (WO-20 D.4): the one file `--default-height <px> --draw` writes.
 export const heightDrawingPath = (height) => `${PROPOSALS_DIR}/height-${height}.html`;
 const USAGE = `usage: propose-system.mjs --project-root <dir> --surface pointer|touch [--artifact <id>] [--page <id>] [--reference <slug>]… [--own <inventory.json>] [--write | --json]
        propose-system.mjs --project-root <dir> --surface pointer|touch [same inputs] --entry <axis>=<v1,v2,…>
-       propose-system.mjs --project-root <dir> --surface pointer|touch [same inputs] --default-height <px> [--draw]
-       propose-system.mjs --project-root <dir> --surface pointer|touch [--page <id>] --like <system> [--draw] [--json]
+       propose-system.mjs --project-root <dir> --surface pointer|touch [same inputs] --default-height <px> [--draw [--words <file.json>]]
+       propose-system.mjs --project-root <dir> --surface pointer|touch [--page <id>] --draw [--words <file.json>]
+       propose-system.mjs --project-root <dir> --surface pointer|touch [--page <id>] --like <system> [--draw [--words <file.json>]] [--json]
        propose-system.mjs --engine-defaults [--page <id>]`;
 const REBUILD = "rebuild with `node scripts/build-evidence-pack.mjs`, or reinstall the skill";
 const MEASURED_REBUILD = "rebuild with `node scripts/build-systems-showcase.mjs`, or reinstall the skill";
@@ -76,7 +85,7 @@ export const DEFAULT_HEIGHT_DRAWN = Object.freeze({
 });
 
 export function parseArgs(argv) {
-  const args = { projectRoot: null, surface: null, artifact: null, page: null, references: [], own: null, write: false, json: false, entry: null, defaultHeight: null, engineDefaults: false, like: null, draw: false, help: false };
+  const args = { projectRoot: null, surface: null, artifact: null, page: null, references: [], own: null, write: false, json: false, entry: null, defaultHeight: null, engineDefaults: false, like: null, draw: false, words: null, help: false };
   const value = (i, flag) => { const next = argv[i + 1]; if (next === undefined || next.startsWith("--")) throw new Error(`${flag} needs a value\n${USAGE}`); return next; };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -95,6 +104,7 @@ export function parseArgs(argv) {
     }
     else if (arg === "--like") { if (args.like !== null) throw new Error("--like: pass one system"); args.like = value(i++, arg); }
     else if (arg === "--draw") args.draw = true;
+    else if (arg === "--words") { if (args.words !== null) throw new Error("--words: pass one file"); args.words = value(i++, arg).replaceAll("\\", "/").replace(/^(?:\.\/)+/u, ""); }
     else if (arg === "--write") args.write = true;
     else if (arg === "--json") args.json = true;
     else if (arg === "--engine-defaults") args.engineDefaults = true;
@@ -107,9 +117,9 @@ export function parseArgs(argv) {
     const flag = [args.write && "--write", args.entry !== null && "--entry", args.defaultHeight !== null && "--default-height", args.engineDefaults && "--engine-defaults", args.references.length > 0 && "--reference", args.own !== null && "--own"].find(Boolean);
     if (flag) throw new Error(LIKE_REFUSALS.flag(flag));
   }
-  if (args.draw && args.like === null && args.defaultHeight === null) throw new Error("--draw draws the sizes a pick or a default height would change; pass it with --like <system> or --default-height <px>");
+  if (args.words !== null && !args.draw) throw new Error("--words holds the words of a drawing; pass it with --draw");
   if (args.engineDefaults) {
-    const extra = [args.projectRoot && "--project-root", args.surface && "--surface", args.artifact && "--artifact", args.references.length && "--reference", args.own && "--own", args.write && "--write", args.json && "--json", args.entry && "--entry", args.defaultHeight !== null && "--default-height"].filter(Boolean);
+    const extra = [args.projectRoot && "--project-root", args.surface && "--surface", args.artifact && "--artifact", args.references.length && "--reference", args.own && "--own", args.write && "--write", args.json && "--json", args.entry && "--entry", args.defaultHeight !== null && "--default-height", args.draw && "--draw"].filter(Boolean);
     if (extra.length) throw new Error(`--engine-defaults reads only the skill's files and takes --page alone; drop ${extra.join(", ")}`);
     return args;
   }
@@ -119,6 +129,10 @@ export function parseArgs(argv) {
   if (args.defaultHeight !== null) {
     const extra = [args.entry !== null && "--entry", args.write && "--write", args.json && "--json"].filter(Boolean);
     if (extra.length) throw new Error(`--default-height prints one entry and writes nothing; drop ${extra.join(", ")}`);
+  }
+  if (args.draw && args.like === null && args.defaultHeight === null) {
+    const extra = [args.entry !== null && "--entry", args.write && "--write", args.json && "--json", args.references.length > 0 && "--reference", args.own !== null && "--own"].filter(Boolean);
+    if (extra.length) throw new Error(`--draw alone draws the look at the sizes this project has; drop ${extra.join(", ")}`);
   }
   if (args.write && args.json) throw new Error("--write and --json are separate outputs; pass one of them");
   if (args.entry !== null && (args.write || args.json)) throw new Error("--entry prints one entry and writes nothing; drop --write and --json");
@@ -246,6 +260,22 @@ export function loadOwn(root, path) {
   return ownScreens({ path, inventory: normalizeInventory(raw, { file: path }) });
 }
 
+// The words of a drawing (--words, a project-relative path to the JSON file the agent wrote).
+export function loadWords(root, path) {
+  let target;
+  try { target = safeProjectPath(root, path); } catch (error) { throw new Error(`--words ${path}: ${error.message}; pass the path of the words file relative to --project-root`); }
+  if (!path.endsWith(".json")) throw new Error(`--words ${path}: the words file is a .json file`);
+  if (!existsSync(target)) throw new Error(`--words ${path}: the file does not exist`);
+  let raw;
+  try { raw = parseStrictJson(readFileSync(target, "utf8")); } catch (error) { throw new Error(`--words ${path}: not valid JSON (${error.message})`); }
+  return normalizeDrawingWords(raw, { file: path });
+}
+
+// The colours of a drawing, or null when the resolver's palette cannot be read: the drawing is grey then.
+function loadColours(root) {
+  try { return drawingColours(parseStrictJson(readFileSync(safeProjectPath(root, PALETTE_FILE), "utf8"))); } catch { return null; }
+}
+
 function parseEntry(text) {
   const match = /^([A-Za-z]+)=(.+)$/u.exec(text);
   if (!match) throw new Error(`--entry ${text}: write it as <axis>=<v1,v2,…>, for example --entry controlHeights=32,40`);
@@ -283,10 +313,14 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
     return 0;
   }
   const measured = loadMeasured();
-  if (args.like !== null) {
-    // The refusals of a pick, in order, before anything of a registry is read (it would first ask for --artifact).
+  const drawLook = args.draw && args.like === null && args.defaultHeight === null;
+  if (args.like !== null || drawLook) {
+    // The refusals of a pick and of the look's drawing, before anything of a registry is read (it would first ask for
+    // --artifact).
     const paths = getRegistryPaths(args.projectRoot);
-    if (existsSync(paths.projectFile) || existsSync(paths.indexFile)) throw new Error(LIKE_REFUSALS.registry);
+    if (existsSync(paths.projectFile) || existsSync(paths.indexFile)) throw new Error(drawLook ? LOOK_DRAWING_REGISTRY : LIKE_REFUSALS.registry);
+  }
+  if (args.like !== null) {
     if (args.artifact !== null) throw new Error(LIKE_REFUSALS.artifact);
     if (!measured.systems.some((system) => system.id === args.like)) throw new Error(LIKE_REFUSALS.unknown(args.like, measured));
   }
@@ -297,21 +331,29 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
   const own = args.own !== null ? loadOwn(loaded.root, args.own) : null;
   const notes = [...references.map((ref) => ref.note).filter(Boolean), ...(own?.skipped ?? []).map((entry) => `--own ${own.path}: ${entry.axis} has ${entry.count} values; a ledger entry holds at most 24, so this axis gets no own-screens option.`)];
   const inputs = { pack, defaults, measured, project: loaded.project, context: { artifact: loaded.artifact, page, surface: args.surface }, references: references.map((ref) => ref.values), own };
+  // --draw (WO-20 D, WO-27): the one file it writes, with the helper --write uses, before anything is printed.
+  const words = args.words !== null ? loadWords(loaded.root, args.words) : null;
+  const colours = args.draw ? loadColours(loaded.root) : null;
+  const draw = (path, data) => {
+    const html = renderDrawing(data, { colours, words });
+    mkdirSync(safeProjectPath(loaded.root, PROPOSALS_DIR), { recursive: true });
+    writeFileSync(safeProjectPath(loaded.root, path), html);
+    return path;
+  };
   if (args.like !== null) {
     const pick = proposePick(inputs, measured, args.like);
-    // --draw (WO-20 D): the one file it writes, with the helper --write uses; the document and the object name it.
-    let drawing = null;
-    if (args.draw) {
-      drawing = pickDrawingPath(pick.system.id);
-      mkdirSync(safeProjectPath(loaded.root, PROPOSALS_DIR), { recursive: true });
-      writeFileSync(safeProjectPath(loaded.root, drawing), renderDrawing(pickDrawing(pick)));
-    }
+    const drawing = args.draw ? draw(pickDrawingPath(pick.system.id), pickDrawing(pick, defaults)) : null;
     if (args.json) stdout(`${JSON.stringify(drawing === null ? pick : { ...pick, drawing }, null, 2)}\n`);
-    else stdout(renderPickMarkdown(pick, { ledgerAt: loaded.project.ledger.path, command: `propose-system.mjs --project-root .${args.page !== null ? ` --page ${page}` : ""} --surface ${args.surface}`, drawing }));
+    else stdout(renderPickMarkdown(pick, { ledgerAt: loaded.project.ledger.path, command: `propose-system.mjs --project-root .${args.page !== null ? ` --page ${page}` : ""} --surface ${args.surface}`, drawing, notes: drawingNotes(defaults, pick.look.recipe, colours !== null) }));
     return 0;
   }
   const proposal = proposeSystem(inputs);
   const command = `propose-system.mjs --project-root .${loaded.artifact ? ` --artifact ${loaded.artifact}` : ""}${args.page !== null ? ` --page ${page}` : ""}${args.references.map((slug) => ` --reference ${slug}`).join("")}${own ? ` --own ${own.path}` : ""} --surface ${args.surface}`;
+  if (drawLook) {
+    const drawing = draw(LOOK_DRAWING_PATH, lookDrawing(proposal, defaults));
+    stdout(renderLookMarkdown(proposal, defaults, { decisions: loaded.project.decisions, command, drawing, coloured: colours !== null }));
+    return 0;
+  }
   const ledgerLine = (place) => `${place}, with approvedBy set to the name the person gives and date to today.`;
   const ledgerAt = `${loaded.project.ledger.path}${loaded.mode === "registry" ? " (decisions)" : ""}`;
   if (args.defaultHeight !== null) {
@@ -323,14 +365,7 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
     const recorded = block.status === "recorded" ? block.recorded.id : null;
     const height = args.defaultHeight;
     const { entry, underFloor, look } = defaultHeightEntryFor(inputs, height);
-    // --draw (WO-20 D.4): the one file it writes, with the helper --write uses, before anything is printed.
-    let drawing = null;
-    if (args.draw) {
-      const drawn = renderDrawing(heightDrawing(proposal, defaults, height));
-      drawing = heightDrawingPath(height);
-      mkdirSync(safeProjectPath(loaded.root, PROPOSALS_DIR), { recursive: true });
-      writeFileSync(safeProjectPath(loaded.root, drawing), drawn);
-    }
+    const drawing = args.draw ? draw(heightDrawingPath(height), heightDrawing(proposal, defaults, height)) : null;
     stdout(`${JSON.stringify(entry, null, 2)}\n`);
     for (const note of notes) stderr(`${note}\n`);
     const floor = `Floor: rule \`${TOUCH_FLOOR.rule}\` says "${TOUCH_FLOOR.clause}".`;
@@ -344,6 +379,7 @@ export function main(argv, { stdout = (text) => process.stdout.write(text), stde
       const drawn = parseDefaultHeight(entry);
       if (drawn && !drawn.lookDefault) stderr(`${drawn.height !== look.height ? DEFAULT_HEIGHT_DRAWN.differs(drawn.height, lookText, look.height, sizes) : DEFAULT_HEIGHT_DRAWN.lookHeight(drawn.height, look.recipe ? "the brand recipe's height" : "the default height")}\n`);
     } else if (height !== look.height) stderr(`${DEFAULT_HEIGHT_DRAWN.registry(lookText, sizes)}\n`);
+    if (drawing !== null) stderr(`${heightDrawingLine(proposal, height)}${colours === null ? ` ${NO_COLOURS}` : ""}\n`);
     const keep = `Keep \`source\` as printed; it carries the default height. ${drawing === null ? "Nothing was written." : `Nothing was recorded; the drawing is at \`${drawing}\`.`}`;
     if (recorded) {
       stderr(`This entry replaces ${recorded}: a ledger holds one project-wide decision on an axis.\n`);

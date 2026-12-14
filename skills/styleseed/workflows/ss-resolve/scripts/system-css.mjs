@@ -143,6 +143,31 @@ const series = (items) => (items.length < 3 ? items.join(" and ") : `${items.sli
 const TABLE = Object.freeze([...LOOK_SIZES.slice(0, 2), Object.freeze({ key: "fieldRadius", variable: "--ss-field-radius" }), ...LOOK_SIZES.slice(2)]);
 
 /**
+ * Every size the file draws and where it comes from, as the lines of a Markdown table, with a line under it for a
+ * recorded height the file does not draw. The bundle's section and the document of the look's drawing
+ * (system-proposal.mjs renderLookMarkdown) print it.
+ * @param {object[]} decisions the normalized ledger
+ * @param {{recipe: string|null, css: Record<string, string>}} look as in renderSystemCss
+ * @returns {string[]}
+ */
+export function systemSizesTable(decisions = [], look) {
+  const { drawn, heightNotDrawn } = systemCssDraws(decisions);
+  const recorded = new Map(drawn.map((entry) => [entry.key, entry]));
+  const row = ({ key, variable }) => {
+    const entry = recorded.get(key);
+    const [value, from] = entry ? [`${entry.value}px`, `recorded as ${entry.entry.id}`]
+      : key === "fieldRadius" ? ["not set", "no look sets it; a field you write reads `var(--ss-field-radius, var(--ss-inset-radius))`"]
+        : [look.css[variable], `${look.recipe ? `the look ${look.recipe}, ` : ""}StyleSeed's default, not measured`];
+    return `| ${ROW_NAMES[key]} | \`${variable}\` | ${value} | ${from} |`;
+  };
+  const notDrawn = !heightNotDrawn ? []
+    : heightNotDrawn.reason === "look-default"
+      ? ["", `${heightNotDrawn.entry.id} took a brand recipe's own default height, so the height is the look's.`]
+      : ["", `${heightNotDrawn.entry.id} names no default height that its values hold, so the height is the look's.`];
+  return ["| What it is | Variable | Value | Where it comes from |", "|---|---|---|---|", ...TABLE.map(row), ...notDrawn];
+}
+
+/**
  * The bundle section of a lock project: every size the file draws, where it comes from, and how a screen uses it.
  * Printed for every ledger, also an empty one. It stands outside "## Project decisions", whose `- **` lines the
  * reference brief reads as decisions (ss-reference/scripts/compile-brief.mjs).
@@ -150,27 +175,11 @@ const TABLE = Object.freeze([...LOOK_SIZES.slice(0, 2), Object.freeze({ key: "fi
  * @param {{recipe: string, css: Record<string, string>}} look as in renderSystemCss
  */
 export function systemCssSection(decisions = [], look) {
-  const { drawn, heightNotDrawn } = systemCssDraws(decisions);
-  const recorded = new Map(drawn.map((entry) => [entry.key, entry]));
-  const row = ({ key, variable }) => {
-    const entry = recorded.get(key);
-    const [value, from] = entry ? [`${entry.value}px`, `recorded as ${entry.entry.id}`]
-      : key === "fieldRadius" ? ["not set", "no look sets it; a field you write reads `var(--ss-field-radius, var(--ss-inset-radius))`"]
-        : [look.css[variable], `the look ${look.recipe}, StyleSeed's default, not measured`];
-    return `| ${ROW_NAMES[key]} | \`${variable}\` | ${value} | ${from} |`;
-  };
-  const notDrawn = !heightNotDrawn ? []
-    : heightNotDrawn.reason === "look-default"
-      ? [`${heightNotDrawn.entry.id} took a brand recipe's own default height, so the height is the look's.`, ""]
-      : [`${heightNotDrawn.entry.id} names no default height that its values hold, so the height is the look's.`, ""];
   return [
     "## Sizes this project draws",
     "",
-    "| What it is | Variable | Value | Where it comes from |",
-    "|---|---|---|---|",
-    ...TABLE.map(row),
+    ...systemSizesTable(decisions, look),
     "",
-    ...notDrawn,
     `Import \`${SYSTEM_CSS_PATH}\` once in the global stylesheet, outside every \`@layer\`. If you have only this bundle and not that file, declare the values of the table once on \`:root\` in the global stylesheet instead.`,
     "",
     "Every button, field, select, card, list row, and section you write or reuse reads its height, corner, padding, and gap from these variables, wherever the table has one. A smaller button is `calc(var(--ss-control-height) - 4px)`. Do not write the px in their place and do not declare these variables again: a size changes through another look or a recorded entry.",

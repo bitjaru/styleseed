@@ -47,9 +47,10 @@ this skill, and the engine default, labelled not measured. Its `SYSTEM.md` opens
 with: one table of what the shipped components draw with the project's look and what its ledger records, then one
 entry to take it or the reason there is none. With `--like <system>` it prints, for one of the design systems on the
 page of measured systems, what taking it would change (the default control height and the two corners), what each
-change rests on, and the entries that record it. With `--draw`, beside `--like <system>` or `--default-height <px>`,
-it also writes one page under `.styleseed/proposals/` that draws the sizes now and after. It writes no ledger and no
-name. See [system proposals](references/proposals.md).
+change rests on, and the entries that record it. `--draw` writes one page under `.styleseed/proposals/`: a small
+screen of the product in the project's colours and the words of `--words <file>`, as the project draws it, or, beside
+`--like <system>` or `--default-height <px>`, now and after. It works in a project set up with a lock. The tool writes
+no ledger and no name. See [system proposals](references/proposals.md).
 
 For spacing recommendations and scoped control, see the [spatial roles guide](references/spacing.md).
 Optional project/artifact `spacing` compiles into a role table and artifact-scoped CSS in the bundle.

@@ -1,7 +1,8 @@
 # Render faults: measured defects on rendered screens
 
 Some defects exist only in pixels: a label that runs into its neighbour, an amount broken as `10` /
-`kg`, text 2px from the edge of its card, an emoji where an icon belongs. `drift-report.mjs --faults`
+`kg`, text 2px from the edge of its card, an emoji where an icon belongs, a 16px icon button crowded
+against the next one. `drift-report.mjs --faults`
 measures them on the same page loads as the drift report and writes `FAULTS.md` and `faults.json`
 beside the drift files.
 
@@ -64,6 +65,7 @@ counterpart there.
 | `near-align` | Two consecutive stacked in-flow children of one parent, both text without a surface (start: the first fragment's left) or both surfaces (start: the box left). | The starts differ by 1 to 3px. | Centred or end-aligned children (by `text-align`, or centres or right edges that agree); list items with markers; table parts. | 1–3px | `(S)` near-aligned, same band | none | reports |
 | `emoji-icon` | An element whose own text is one to eight emoji, inside a control, leading a flex row whose later siblings hold text, or alone in a square surface of at most 64px. | Every record. | Emoji anywhere else: in a sentence, a message, a heading. | — | `(S)` emoji icon | `CRAFT-functional-icons` | reports |
 | `icon-mix` | Top-level `svg` icons of 8–32px, signed `<viewBox grid>\|<stroke, fill, or both>`, grouped by their nearest `nav`, list, table, toolbar, tab list, or menu. | A group with at least two icons outside a selected item and at least two signatures. | Icons in a selected item (`aria-selected`, `aria-current`, `aria-pressed`, `aria-checked`, or `data-state` active, on, checked, open): an outline default with a filled selected state is allowed (CC-9 in https://github.com/bitjaru/styleseed/blob/main/engine/VISUAL-CRAFT.md). | — | `(S)` mixed icons, redefined: it flags filled beside outline, which our canon allows for state | `CRAFT-icon-family` | reports |
+| `small-target` | A shown control (link, button, field, summary, or an element with a control role), the outermost where controls nest, larger than 2×2, with pointer events and not disabled. Its box is its target. | A side is under 24px and a 24px circle centred on its box meets another control's box or the same circle of another control under 24px (touching is not meeting). | A link in running text (its block holds other text on the same line); a checkbox, radio, range, or colour input, or a select, drawn natively (`appearance` not `none`); a visually hidden control (2×2 or less, or clipped to nothing). | 24px | WCAG 2.2 SC 2.5.8 Target Size (Minimum), level AA, its size and spacing test (https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | none | reports |
 
 A finding carries the rule of its class only while that rule id is in the catalog; otherwise `rule` is
 `null`. The good and bad page of every class are in `scripts/lib/fault-pairs.mjs` of the StyleSeed
@@ -99,10 +101,17 @@ the gate. State variants (`--states`) count like at-rest screens.
 A class may only become a gate when it is a gate candidate (`amount-wrap`, `text-overlap`,
 `text-spill`: breaks rather than taste) and a calibration run on our own screens
 (`scripts/calibrate-render-faults.mjs`: the gallery, the site registry's five pages, and ten product
-showcases, at both viewports) finds none of it. The other seven classes report. The calibration of
+showcases, at both viewports) finds none of it. The other eight classes report. The calibration of
 2026-11-11 (rerun after the review fixes to the probe) found each of the three candidates on our own
 screens, so today every class reports: `DL-23-amounts-never-wrap` stays `strong`, and text-overlap and
 text-spill map to no rule.
+
+`small-target` reports and never gates, whatever the catalog says: 2.5.8 also passes a control whose
+function is offered by another control of enough size on the same page, a size the information
+requires, and a size the browser sets, and the probe can see none of these reliably. It is also the
+measured half of the 44px touch line in ss-a11y: the `small-target` row of the candidate distribution
+counts controls under 16, 20, 24, 32, and 44px, so a touch product can read how many sit under 44px
+without a finding for each.
 
 The project's decisions ledger can waive a **default** rule per screen: an entry with
 `kind: "exception"`, the finding's `rule`, no `axis`, and either no scope or `scope.screens` naming
@@ -118,6 +127,12 @@ cannot be waived; the ledger refuses such an exception before anything is measur
   a number counts as its unit (false negatives, not false positives).
 - `img` icons and icon fonts are not classified; `img` of at most 32px are counted as `unknown`.
 - Text inside form fields is not a text node and is not measured.
+- `small-target` measures border boxes: a `label` that widens a control's hit area, or a
+  pseudo-element that does, is not seen, so such a control can be reported though its hit area is larger. A
+  natively drawn checkbox, radio, range, colour input, or select is skipped even when its author
+  resized it, since the probe cannot tell. A link whose block holds other text on its line is taken
+  as running text. A control nested in another is part of the outer one. Only controls with a side
+  under 44px are recorded, with at most 8 neighbours within 32px of the centre each.
 - Open shadow roots, iframes, and inner scroll containers are not traversed or scrolled; only the
   window is measured, at the top (after the scroll pass with `--scroll`). SVG path geometry is not read.
 - Caps per viewport: 6,000 text fragments and 300 records per list; what a cap drops is counted in

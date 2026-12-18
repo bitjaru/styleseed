@@ -89,6 +89,13 @@ export const FAULT_PAIRS = Object.freeze([
     good: doc('icon-mix good', '.item{display:flex;align-items:center;gap:12px;padding:8px 0;color:inherit;text-decoration:none}', `<nav class="card" aria-label="Main"><a class="item" href="#home">${STROKE_HOME}<span>Home</span></a><a class="item" href="#orders">${STROKE_BOX}<span>Orders</span></a></nav>`),
     bad: doc('icon-mix bad', '.item{display:flex;align-items:center;gap:12px;padding:8px 0;color:inherit;text-decoration:none}', `<nav class="card" aria-label="Main"><a class="item" href="#home">${STROKE_HOME}<span>Home</span></a><a class="item" href="#orders">${FILL_BOX}<span>Orders</span></a></nav>`),
   },
+  {
+    // Three 16px icon buttons 4px apart: centres 20px apart, so each 24px circle meets the next. The
+    // repair gives each button a 28px box around the same 16px icon.
+    id: 'small-target',
+    good: doc('small-target good', '.bar{display:flex;gap:4px}.icon{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:#eef1f0;color:inherit}.icon svg{width:16px;height:16px}', `<div class="card"><div class="bar" role="toolbar" aria-label="Item"><button class="icon" type="button" aria-label="Home">${STROKE_HOME}</button><button class="icon" type="button" aria-label="Box">${STROKE_BOX}</button><button class="icon" type="button" aria-label="Alerts">${STROKE_BELL}</button></div></div>`),
+    bad: doc('small-target bad', '.bar{display:flex;gap:4px}.icon{display:grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:4px;background:#eef1f0;color:inherit}.icon svg{width:16px;height:16px}', `<div class="card"><div class="bar" role="toolbar" aria-label="Item"><button class="icon" type="button" aria-label="Home">${STROKE_HOME}</button><button class="icon" type="button" aria-label="Box">${STROKE_BOX}</button><button class="icon" type="button" aria-label="Alerts">${STROKE_BELL}</button></div></div>`),
+  },
 ].map(pair => Object.freeze(pair)));
 
 // A switch: the track is the trigger, the thumb travels 20px. Only the thumb's transition differs.

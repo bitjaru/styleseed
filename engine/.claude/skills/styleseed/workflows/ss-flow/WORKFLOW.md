@@ -49,6 +49,9 @@ Description: $ARGUMENTS
 - Key features should be reachable with an appropriate number of steps for the product and platform;
   do not impose a universal tap count.
 - Back navigation must always be available (except root screens)
+- Back from a detail returns the list as it was: same filter, sort, and scroll position. On the web,
+  filter and sort live in the URL, so reload, back, and a shared link give the same list
+- Leaving an edit with unsaved changes keeps them (a draft) or asks first; it never drops them quietly
 - Error states must provide **recovery paths** (retry, go back, contact support)
 - Loading states must use skeleton screens (never spinners in cards)
 

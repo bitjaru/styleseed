@@ -44,6 +44,7 @@ Do not invent a rendered observation or turn a normal comparison grid into a hie
 - [ ] Progress indicators for multi-step flows
 - [ ] Active state clearly shown on navigation items
 - [ ] Real-time data has timestamp showing freshness
+- [ ] A late reply never replaces the result of a newer choice
 
 #### 2. Match Between System and Real World
 - [ ] Labels use user's language, not technical jargon
@@ -56,6 +57,9 @@ Do not invent a rendered observation or turn a normal comparison grid into a hie
 - [ ] Destructive actions have confirmation dialogs
 - [ ] Undo available for reversible actions (toast with undo)
 - [ ] Bottom sheet/modal can be dismissed (backdrop tap, swipe down, X button)
+- [ ] Closing a modal returns focus to the control that opened it; a disclosure menu does not trap focus
+- [ ] Back from a detail keeps the list's filter, sort, and scroll; on the web filter and sort are in the URL
+- [ ] Leaving an edit with unsaved changes keeps them or asks first
 - [ ] No dark patterns (no forced actions, always a way to dismiss)
 
 #### 4. Consistency and Standards
@@ -96,6 +100,8 @@ Do not invent a rendered observation or turn a normal comparison grid into a hie
 - [ ] Partial failures don't break the whole page (one card fails, others load)
 - [ ] Network errors show retry button
 - [ ] Form errors highlight the specific field
+- [ ] A failed load or refused permission is not shown as an empty list
+- [ ] A bulk action states its scope in numbers; after a partial failure the successes stay, each failure has its reason, and retry covers only the failures
 
 #### 10. Help and Documentation
 - [ ] Empty states guide users to take action
@@ -107,6 +113,7 @@ Do not invent a rendered observation or turn a normal comparison grid into a hie
 #### Touch & Gesture
 - [ ] On touch surfaces, hit areas minimum 44x44px; preserve applicable accessibility floors for every input mode
 - [ ] Minimum 8px between adjacent touch targets
+- [ ] Every pointer target is at least 24×24px or spaced per WCAG 2.2 SC 2.5.8 (the `small-target` report of `drift-report.mjs --faults`)
 - [ ] No hover-dependent interactions (mobile has no hover)
 - [ ] Swipe gestures have visible affordances (carousel indicators)
 

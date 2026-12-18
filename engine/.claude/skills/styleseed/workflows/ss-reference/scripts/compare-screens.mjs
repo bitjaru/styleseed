@@ -305,7 +305,7 @@ function verdictFor(total, drifted, axes, { accentOnlyInState = [], accentMissin
     lines.push(`Approved exceptions used: ${[...used].sort(([a], [b]) => byId(a, b)).map(([id, list]) => `${id} on ${list.join(', ')}`).join('; ')}.`);
   }
   if (ledger?.notMeasured?.length) lines.push(`Not measured (pass --structure): ${ledger.notMeasured.map(d => `${d.id} (${AXIS_TITLES[d.axis]})`).join(', ')}.`);
-  if (ledger?.notChecked?.length) lines.push(`Recorded; this report does not check a button's or a field's corner: ${ledger.notChecked.map(d => `${d.id} (${AXIS_TITLES[d.axis]})`).join(', ')}.`);
+  if (ledger?.notChecked?.length) lines.push(`Recorded; the drift table does not compare a button's or a field's corner: ${ledger.notChecked.map(d => `${d.id} (${AXIS_TITLES[d.axis]})`).join(', ')}.`);
   if (accentOnlyInState.length) lines.push(`On ${accentOnlyInState.join(', ')} the primary action appears only in a state; the accent was read from the state variant.`);
   if (accentMissing.length) lines.push(`No accent was derived on ${accentMissing.join(', ')}; if the primary action appears only in a state, re-measure with --states.`);
   return lines.join(' ');

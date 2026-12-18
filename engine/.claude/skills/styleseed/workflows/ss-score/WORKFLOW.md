@@ -22,7 +22,12 @@ offset by appearance points. Plain scoring does not run or attach functional evi
 an authorized build/test task. An artifact with no functional contract is unverified for
 functionality, even when its other gates pass.
 
-For the executable contract and stable diagnostics, run the canonical checker:
+**In a project without a registry** (set up with `STYLESEED.md` alone) the checker and the evidence gate do not run; the
+checker ends with `SS000`. Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the
+number is your own reading. When the score is part of a build, it stays in your record: Step 6 of the
+[build workflow](../ss-build/WORKFLOW.md) says what the person is told.
+
+In a registry project, for the executable contract and stable diagnostics, run the canonical checker:
 
 ```bash
 node <installed-ss-score>/scripts/styleseed-check.mjs scan \
@@ -91,7 +96,10 @@ Rule set: operations-console × SaaS × dashboard × enterprise-workbench × swi
 ## What to score
 
 Score the file (or each file in a directory) on **eight weighted categories** that
-map to the design language. Total = 100.
+map to the design language. Total = 100. The sections named in the table are those of
+https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md and
+https://github.com/bitjaru/styleseed/blob/main/engine/VISUAL-CRAFT.md (when they cannot be opened, go on
+with this workflow's own rules, the deductions below).
 
 | Category | Weight | Reads from |
 |---|---|---|
@@ -240,7 +248,7 @@ a −4.
 Gate mode applies within an authorized build or fix task. Plain scoring stays read-only with
 respect to implementation and configuration. A low score is not permission to begin editing.
 
-1. Score the just-generated UI and run the deterministic check with `--gate`.
+1. Score the just-generated UI and, in a registry project, run the deterministic check with `--gate`.
 2. If **< 80** or **any blocking finding** exists, return findings to the authorized implementation
    step (blocking first), then re-score after fixes.
    `/ss-review` can explain findings but is read-only; it is not the editing step.

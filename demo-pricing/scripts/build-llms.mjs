@@ -244,11 +244,11 @@ writeFileSync(
 
 const llmsRouter = `# StyleSeed — Agent Router
 
-StyleSeed gives a product that has no design system a starting one. Setup proposes a brand recipe, a palette
-(built from a key colour when the person supplies one), and control and text sizes, and the person decides. A
-brand recipe is StyleSeed's default and is not measured. Control height and text size come with counts from
-public design systems where the shipped evidence has them; the other sizes are StyleSeed's defaults and are
-labelled so. A newer measurement of seven design systems is at https://styleseed-demo.vercel.app/systems;
+StyleSeed gives a product that has no design system a starting one. Setup chooses a brand recipe and a palette
+(built from a key colour), draws one small screen of the product with them, and asks the person whether to build
+it like that. A brand recipe is StyleSeed's default and is not measured. For a person who wants to decide the
+sizes, control height and text size come with counts from public design systems where the shipped evidence has
+them; the other sizes are StyleSeed's defaults and are labelled so. A newer measurement of seven design systems is at https://styleseed-demo.vercel.app/systems;
 setup can take a project's control height and button and field corners from one of them, after drawing them.
 The goal is to make expert design judgment repeatable by coding agents, not to replace experts with aesthetic
 preferences. Expert-level output and universal design-system import are not established capabilities; human
@@ -273,7 +273,7 @@ review still matters.
    Installation is not proof these checks ran. A score does not replace human acceptance.
 
 Do not load \`llms-full.txt\` after resolution succeeds. It is an archive/debug mirror, not the
-default context. The resolver normally emits a targeted 10–20 KB bundle instead of the full
+default context. The resolver normally emits a targeted bundle of about 30 KB instead of the full
 handbook.
 
 ## Start from the user's problem

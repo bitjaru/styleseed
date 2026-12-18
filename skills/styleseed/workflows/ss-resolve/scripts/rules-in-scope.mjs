@@ -61,8 +61,9 @@ function renderDecision(entry) {
 }
 
 // `ledgerPath` is where the entries are recorded: `.styleseed/project.json` for a registry, the array in
-// `.styleseed/decisions.json` for a project without one. `systemCss` is passed by the compile of a project without a
-// registry only, the one that writes `.styleseed/system.css`: a paragraph after the entries says what the file draws.
+// `.styleseed/decisions.json` for a project without one. What such a project draws of them is in a bundle section of
+// its own (system-css.mjs systemCssSection); `systemCss` is passed for an adapter that has no such section, and a
+// paragraph after the entries says what the file draws.
 export function renderRulesSection(rules, selection = {}, { decisions = [], artifactId = null, ledgerPath = ".styleseed/project.json", systemCss = false } = {}) {
   const { invariants, defaults } = selectRules(rules, selection);
   const applicable = decisionsFor(decisions, artifactId);

@@ -27,7 +27,8 @@ Description: $ARGUMENTS
 
 1. Read the design system reference:
    - `CLAUDE.md` for component inventory
-   - `DESIGN-LANGUAGE.md` for layout patterns (sections 13-14, 19-20)
+   - https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md
+     for layout patterns (sections 13-14, 19-20). When it cannot be opened, go on with this workflow's own rules.
    - `components/patterns/` for available building blocks
 
 2. Apply these UX principles:

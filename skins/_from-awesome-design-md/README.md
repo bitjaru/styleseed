@@ -1,12 +1,11 @@
 # Using Brands from awesome-design-md
 
-Any of the 58+ brands in [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) can be used as a skin.
+Any of the 58+ brands in [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) can be turned into a skin by hand. A skin is tokens: it changes the colors, not the layout.
 
 ## How It Works
 
 1. Pick a brand from awesome-design-md
-2. Use `/ss-setup` — it fetches the DESIGN.md automatically and extracts colors
-3. Or manually create a skin:
+2. Create the skin by hand. `/ss-setup` does not fetch or convert a DESIGN.md:
 
 ```bash
 # 1. Read the brand's DESIGN.md

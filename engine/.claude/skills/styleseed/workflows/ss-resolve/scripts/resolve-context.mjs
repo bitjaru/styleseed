@@ -82,7 +82,24 @@ Options:
   --stdout
   --check
   --list
+  --show <kind>[:<id>]  (grammars|adapters|domains|pages|recipes|palettes|profiles)
 `;
+}
+
+// `--show <kind>[:<id>]`: the catalog's own text of one id, or of every id of a kind. It reads the skill's files alone.
+const SHOW_KINDS = ["grammars", "adapters", "domains", "pages", "recipes", "palettes", "profiles"];
+const AUTO_PICKS = { recipes: ["brand recipe", "output grammar", AUTO_RECIPE_BY_GRAMMAR], palettes: ["palette recipe", "brand recipe", AUTO_PALETTE_BY_RECIPE] };
+function showTexts(selector) {
+  const [kind, ...rest] = selector.split(":");
+  const id = rest.length ? rest.join(":") : null;
+  if (!SHOW_KINDS.includes(kind)) return { error: `--show ${selector}: unknown kind "${kind}"; the kinds are ${SHOW_KINDS.join(", ")}` };
+  const ids = Object.keys(catalog[kind]);
+  const picks = Object.hasOwn(AUTO_PICKS, kind) ? AUTO_PICKS[kind] : null;
+  const auto = picks && [`# ${kind}:auto`, "", `The ${picks[0]} that \`auto\` picks, by the ${picks[1]}:`, "", ...Object.entries(picks[2]).map(([from, to]) => `- \`${from}\`: \`${to}\``)].join("\n");
+  if (id === null) return { text: [...ids.map((each) => `# ${kind}:${each}\n\n${catalog[kind][each]}`), ...(auto ? [auto] : [])].join("\n\n") };
+  if (id === "auto" && auto) return { text: auto };
+  if (!ids.includes(id)) return { error: `--show ${selector}: unknown id "${id}"; the ids are ${[...(auto ? ["auto"] : []), ...ids].join(", ")}` };
+  return { text: catalog[kind][id] };
 }
 
 function parseLegacyLock(path) {
@@ -130,7 +147,7 @@ function parseLegacyLock(path) {
   if (motionLine) {
     const motionValue = motionLine.replace(/^\s*-\s+Motion:\s*/u, "").trim();
     if (!/^(spring|silk|snap|float|pulse)\s+(restrained|standard|lively)$/iu.test(motionValue)) {
-      throw new Error(`Unsupported legacy Motion value: ${motionValue}`);
+      throw new Error(`Unsupported legacy Motion value: ${motionValue}. Write one of spring, silk, snap, float, pulse and one of restrained, standard, lively, for example "Motion: Spring restrained".`);
     }
   }
   return { path: "legacy:STYLESEED.md", normalized, duplicates, unknown, text };
@@ -305,6 +322,12 @@ function checkCompiled(projectRoot, compiled) {
   return 0;
 }
 
+// After a mismatch: the command that writes the outputs again, with the selection `--check` was given.
+function resolveAgainLine(argv) {
+  const rest = argv.filter((arg) => !["--check", "--stdout"].includes(arg)).map((arg) => (/^[\w.:/@=\\-]+$/u.test(arg) ? arg : `"${arg}"`));
+  return `Resolve again: node <installed-ss-resolve>/scripts/resolve-context.mjs ${rest.join(" ")}`.trimEnd();
+}
+
 function resolveTargets(registry, args) {
   if (!registry) return [];
   const artifacts = [...registry.artifacts].sort((left, right) => left.id.localeCompare(right.id));
@@ -339,6 +362,13 @@ if (args.list) {
   process.exit(0);
 }
 
+if (args.show !== undefined) {
+  // A pipe is written in the background on some systems: exit once the text is out.
+  const { text, error } = showTexts(args.show);
+  await new Promise((done) => (error ? process.stderr : process.stdout).write(`${error ?? text}\n`, done));
+  process.exit(error ? 1 : 0);
+}
+
 const projectRoot = resolve(args["project-root"] ?? process.cwd());
 const agent = args.agent ?? "codex";
 if (!catalog.agents[agent]) throw new Error(`Unknown agent "${agent}"`);
@@ -369,7 +399,11 @@ if (!registry) {
     legacyLock: lock,
     mode: "legacy",
   });
-  if (args.check) process.exit(checkCompiled(projectRoot, compiled));
+  if (args.check) {
+    const status = checkCompiled(projectRoot, compiled);
+    if (status) console.error(resolveAgainLine(process.argv.slice(2)));
+    process.exit(status);
+  }
   if (args.stdout) {
     process.stdout.write(compiled.bundle);
     process.exit(0);
@@ -379,7 +413,7 @@ if (!registry) {
   console.log(`wrote ${resolve(projectRoot, compiled.manifest.bundle.path)} (${Buffer.byteLength(compiled.bundle)} bytes, ${compiled.manifest.bundle.sha256})`);
   console.log(`wrote ${resolve(projectRoot, compiled.manifestPath)}`);
   if (compiled.paletteJson) console.log(`wrote ${resolve(projectRoot, ".styleseed/palette.json")} and ${resolve(projectRoot, ".styleseed/palette.css")}`);
-  console.log(`wrote ${resolve(projectRoot, SYSTEM_CSS_PATH)} (${systemCssDrawsLine(normalized.project.decisions ?? [])}); import it once in the global stylesheet, outside every @layer`);
+  console.log(`wrote ${resolve(projectRoot, SYSTEM_CSS_PATH)} (${systemCssDrawsLine(normalized.project.decisions ?? [], compiled.manifest.selection.adapter === "product-ui" ? compiled.manifest.selection.recipe : null)}); import it once in the global stylesheet, outside every @layer`);
   process.exit(0);
 }
 
@@ -402,6 +436,7 @@ const compiledTargets = targets.map((entry) => compileContext({
 if (args.check) {
   let status = 0;
   for (const compiled of compiledTargets) status = Math.max(status, checkCompiled(projectRoot, compiled));
+  if (status) console.error(resolveAgainLine(process.argv.slice(2)));
   process.exit(status);
 }
 if (args.stdout) {

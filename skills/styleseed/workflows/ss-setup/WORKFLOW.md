@@ -10,107 +10,184 @@ Before this workflow, follow the once-per-session [update preflight](../ss-updat
 
 # StyleSeed setup
 
-StyleSeed setup chooses a **design method for the result**, not a favorite brand to imitate.
-Use `/ss-resolve --list` (Claude Code) or `$ss-resolve --list` (Codex) to inspect the supported
-grammar, adapter, domain, page, recipe, palette, and profile IDs without loading the full handbook.
+Setup settles a **design method for the result**, not a favorite brand to imitate. You work the choices out, draw one
+small screen of the person's own product, and ask one question about the picture. The person does not have to know
+what a design system is.
 
 ## When not to use
 
 - Project already has a valid `STYLESEED.md` → use `/ss-update`.
-- User supplied references that are not represented by a built-in grammar → run
-  `/ss-reference` before setup, then select the compiled grammar.
+- User supplied references that are not represented by a built-in grammar → run `/ss-reference` before setup, then
+  select the compiled grammar.
 - One component inside an established system → `/ss-component`.
 
-The method, review, and reference compiler are framework-agnostic. The bundled component
-scaffold currently targets React and Tailwind v4; on another stack configure the lock and
-apply the method without pretending the scaffold is portable.
+## The flow
 
-## Wizard — one decision at a time
+### 1. Work out the selection
 
-### 1. Product job and surface
+Infer it from the request and the project, as "How to choose" below says: what is being made, who uses it, and whether
+with a mouse or by touch. Ask about the product only when the request does not say what is being made.
 
-Ask what is being built, who uses it, and whether it is a mobile/desktop product, website,
-social carousel, slide deck, document/report, or single-frame graphic. Select a surface adapter
-from `ADAPTERS.md`, then infer domain and page/artifact type.
+Always settle a key colour: the person's when they gave one, else the primary of the palette you chose (in its
+`--show palettes:<id>` text), reported as your choice. When they gave it as a word, the colour is theirs and the exact
+shade is yours. Without one the resolver fills in a purple of its own.
 
-### 2. Output grammar
+Resolve with the selection as flags (`--agent codex` in Codex). `--palette-mode` is the palette's own `Mode`, in the
+same text, unless the person asked for the other one; without it a dark palette comes out light.
 
-Recommend exactly one grammar from `RULESETS.md` and explain the job match in one sentence:
+```bash
+node <installed-ss-resolve>/scripts/resolve-context.mjs --project-root . --agent claude --adapter product-ui \
+  --grammar consumer-service --domain booking --page form --recipe auto \
+  --palette civic-blue --palette-mode light --key-color "#0B5CAD" --palette-character balanced
+```
 
-- `consumer-service`
-- `operations-console`
-- `technical-instrument`
-- `editorial-reading`
-- `commerce-conversion`
-- `institutional-service`
-- `expressive-marketing`
-- `sequential-story`
-- `reference:<slug>` when `/ss-reference` already compiled one
+Do not write `STYLESEED.md` yet. It is written on the answer, so a setup that stops here is still "missing design
+lock" for every other workflow.
 
-Do not recommend Toss as the universal default. It is one reference family for
-`consumer-service`. If none fits and the user has references, route to `/ss-reference`.
+### 2. Draw it
 
-### 3. Page type and domain bias
+Write `.styleseed/words.json`, in the person's language and about their product. Every key is optional, each text has 1
+to 60 characters, and `now`, `then`, and `other` name the pictures when there are two or three:
 
-Confirm the concrete page (dashboard, form, landing, detail, list, settings, onboarding) and
-read its domain × page intersection. This controls composition; the aesthetic profile does not.
+```json
+{
+  "lang": "en", "heading": "The booking screen, one small part", "now": "Now", "then": "Like GitHub", "other": "Round buttons",
+  "title": "Book a repair", "rows": [["Bicycle", "City bike"], ["Repair", "New brakes"], ["Drop-off", "Tuesday"]],
+  "field": "What is wrong with it?", "placeholder": "The brakes squeak", "secondary": "Back", "primary": "Book this day"
+}
+```
 
-### 4. Brand recipe
+```bash
+node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --draw --words .styleseed/words.json
+```
 
-Recommend one morphology from `BRAND-RECIPES.md`. Use `auto` when the maintained grammar mapping
-fits. Use an explicit recipe when the product needs a different geometry, containment,
-navigation, control, or collection language. A recipe is not a company clone and does not
-select colors.
+Use `--surface pointer` when the product is used with a mouse first, and add `--like <id>` when the request already
+names one of the measured systems of step 4. The command writes one page under `.styleseed/proposals/` and prints a
+document for you; the sizes are in the document, and none is in the drawing.
 
-Say where the recommendation comes from in the same message. When the choice is `auto`:
-`This is StyleSeed's default for <kind of product>. It is not measured.` When you recommend an
-explicit recipe: `This is my recommendation from StyleSeed's built-in looks. It is not measured.`
-Then give the link once: `Design systems we measured: https://styleseed-demo.vercel.app/systems`.
-Say it in the person's language. Never call a recipe measured, typical of an industry, official,
-or endorsed.
+A deck, a report, a carousel, or a single graphic has no drawing: describe the choice in two or three plain sentences
+and ask the same question.
 
-### 5. Palette recipe
+### 3. Ask one question
 
-Recommend one semantic palette from `PALETTE-RECIPES.md`. Use `auto` when its maintained recipe
-mapping fits. An explicit palette must still preserve semantic roles, surface/chrome separation,
-status cues, and validated contrast. The recipe is a product posture, not a finite swatch list.
-When the user supplies a key color, select perceptual character, light/dark environment, surface
-temperature, and accent relationship; `$ss-resolve` then derives the actual OKLCH ramps and roles.
-Palette selection is not permission to recolor every surface.
-When the team already has a design system, pick no palette and no key colour: record its token file
-as the canon (`tokens` in `.styleseed/project.json`, DTCG · Tokens Studio · Figma Variables) so the
-resolver maps roles onto the imported values and the generator does not run. Roles the file cannot
-supply are mapped explicitly, never generated. See the resolver's
-[token canon guide](../ss-resolve/references/tokens.md).
+One message, in the person's language, in this order. An update notice waits for the report.
 
-### 6. Optional aesthetic profile
+1. What you understood: what they are making, who uses it, and whether with a mouse or by touch.
+2. The picture: open it, or attach a screenshot of it. If you can do neither, give the file's full path and one plain
+   sentence on what it shows. Say so when the exact shade is yours, and when their colour is drawn as one that
+   looks different, with the document's reason ("your yellow is darker here: the palette sets how light a colour is").
+3. Where it comes from. With `--recipe auto`: `This is StyleSeed's default for <kind of product>. It is not measured.`
+   With a look you named: `This is my recommendation from StyleSeed's built-in looks. It is not measured.` With
+   `--like`: the button sizes are StyleSeed's reading of `<system>` (the fields' corner too, when the document changes
+   it; the fields' height only when it was measured there), and the rest is what the sentence for your look says.
+4. The question: shall I build it like this? With two pictures, ask about the second.
+5. What else they may answer: say what looks wrong, give their brand colour, or name one of the measured systems.
 
-Recommend one profile from `PRESETS.md` only when it strengthens the product. `none` is a good
-default. A profile modifies coordinated visual axes but cannot replace the output grammar.
+```text
+You are making a booking screen for a bicycle repair shop, for its customers, used by touch on a phone.
+I drew a small part of it. Open this file in a browser: /full/path/.styleseed/proposals/look.html
+It shows the repair and the day in a white card, a field for what is wrong, and two buttons, in your blue.
+This is StyleSeed's default for a booking service. It is not measured.
+Shall I build it like this?
+You can also say what looks wrong, give me your brand colour, or name a design system you like.
+Design systems we measured: https://styleseed-demo.vercel.app/systems
+```
 
-### 7. Brand and bounded axes
+Do not name sizes or numbers, and use none of these words: axis, ledger, corpus, lineage, bucket, claim, kit, pooled,
+token, grammar, recipe, lock, radius. Never call a look measured, typical of an industry, official, or endorsed.
 
-Lock a real brand color if supplied; otherwise start from the selected palette's primary role. For
-a supplied key, recommend `calm|balanced|vivid|deep` from the product posture rather than asking for
-an unbounded mood word. Then confirm light/dark mode, `neutral|warm|cool` surfaces, and
-`auto|tonal|adjacent|contrast` accent relationship. Confirm font/language, density, radius,
-elevation, imagery/data role, and motion inside the grammar's allowed ranges. Do not use generic
-indigo or a stale purple mislabeled as Toss. The words chosen here (density, radius) are postures. The
-numbers for control height, type sizes, corner radius, row height, and spacing unit are proposed with
-their basis in step 9b.
+### 4. Take the answer
 
-### 7a. Spatial relationships
+Once a picture is settled, whatever the answer was, write `STYLESEED.md` ("The design lock" below) and resolve with
+`--from-lock STYLESEED.md` in place of the selection flags. The lock records the selection, not who chose it.
 
-Explain the intended groups and spacing tradeoff before selecting numbers. Preserve existing
-spacing tokens. For registry product UI, use the resolver's [spatial roles guide](../ss-resolve/references/spacing.md)
-to recommend and persist page inset, section/group/stack/inline gaps, and component inset separately.
-Keep typography and hit targets independent. Legacy setup keeps native tokens; do not invent
-unparsed lock fields. Spatial-role recommendations are heuristic starting values and are not measured.
-The measured proposals are in step 9b.
+- **Yes.** When the document's "To take it" has entries, ask once for the name ("Which name should these choices be
+  recorded under?"), append the entries as the document places them, with that name and today's date, and resolve
+  again. Otherwise record nothing and ask for no name; the one exception, a touch product that copied
+  `engine/components`, is in the document. Without a name, say once that the sizes of a measured system need one to be
+  kept; still none, build the look and say so. Never fill in a name yourself.
+- **A system's name.** Match it to one of these: cloudscape (AWS Cloudscape), patternfly (Red Hat PatternFly), antpro
+  (Ant Design Pro), shadcn (shadcn/ui), primer (GitHub Primer), mui (MUI templates), govuk (GOV.UK Frontend). If two
+  could match, ask which. If none matches, name the seven and let them pick; do not pick for them. Draw with
+  `--like <id>`, show the two pictures, and ask the same question. When nothing would change, say so.
+- **"You choose", or no preference.** Build the look as drawn and say so. Do not choose a system for them.
+- **A correction in words.** A colour: resolve with the new `--key-color` and draw again. Rounder, squarer, denser,
+  calmer: resolve with another look and draw, or offer a measured system that differs that way. Never turn the words
+  into a number of your own. After two redraws, say which parts StyleSeed cannot change and ask which picture to keep.
+- **Three pictures** (the document has "Optional": the third has other buttons). Ask which one, by its place and by
+  what is visibly different; when the first two are the same, between the first and the third. It is the one question,
+  not a second one. The third takes the "Optional" entry as well.
+- **Nobody can answer.** Build the look as drawn, record nothing, and say in the report that nobody chose it.
 
-### 8. Write the design lock
+### 5. Build the first screen
 
-Create `STYLESEED.md`:
+Build what was drawn, from `.styleseed/effective-rules.md`, not from `llms-full.txt`: each part takes the palette role
+the drawing's document names for it, the edges of fields and plain buttons included. On a touch product, controls are
+`max(44px, var(--ss-control-height))`, as the bundle says.
+
+**Do not go through control height, text sizes, corners, row height, and spacing one by one.** The picture settled them.
+
+The resolver also writes `.styleseed/system.css`, the sizes of the look (`product-ui` only) and, over them, the recorded
+ones, and `.styleseed/palette.css`, the colour roles of the palette it generated, which have no value without it. Import
+each once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not
+through `@import … layer(…)`. The path is relative to that stylesheet: `@import "../.styleseed/system.css";` from a
+Next.js `app/globals.css`, `@import "../../.styleseed/system.css";` from `src/styles/`.
+
+If the user asked for a first screen, run `/ss-score` to the gate floor, finish with `/ss-verify` when renderable, and
+measure the built screen. The command does not find the browser by itself:
+
+```bash
+node <installed-ss-verify>/scripts/drift-report.mjs <url> --out .styleseed/evidence/drift/<date> --project-root . \
+  --structure --sizes --gate --browser <path to the project's playwright/index.mjs>
+```
+
+When the project has no Playwright, do not install it and do not ask about it; report the screen as not checked there.
+
+### 6. Report
+
+Report as Step 6 of the [build workflow](../ss-build/WORKFLOW.md) says. An update notice comes last, in one sentence.
+
+## How to choose
+
+These two commands read the skill's own files and need no project. The first prints the ids; the second the text of one,
+or of every one of a kind (`grammars`, `adapters`, `domains`, `pages`, `recipes`, `palettes`, `profiles`).
+`--show recipes` and `--show palettes` also say what `auto` picks. Read the texts of what you are about to choose.
+
+```bash
+node <installed-ss-resolve>/scripts/resolve-context.mjs --list
+node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer-service
+```
+
+- **Surface adapter**: `product-ui` (also a website), `social-carousel`, `slide-deck`, `document-report`, or
+  `single-frame`.
+- **Output grammar**, exactly one, by the job: `consumer-service`, `operations-console`, `technical-instrument`,
+  `editorial-reading`, `commerce-conversion`, `institutional-service`, `expressive-marketing`, `sequential-story`, or
+  `reference:<slug>` when `/ss-reference` compiled one. Toss is one reference family of the first, not a default for all.
+- **Domain and page type** control composition.
+- **Brand recipe**, the look: `auto` when the grammar's own fits, an explicit one when the product needs another
+  geometry or density. From round to square buttons: `calm-consumer`, `native-mobile`, `expressive-brand`,
+  `commerce-operator`, `creative-professional`, `developer-platform`, `enterprise-workbench`, `editorial-authority`,
+  `public-service`. Lower controls: `developer-platform`, `enterprise-workbench`. It is not a company clone and does not
+  select colors.
+- **Palette recipe**: a posture, not a swatch list; `auto` when the recipe's own fits. With the key colour choose
+  `calm|balanced|vivid|deep`, light or dark, `neutral|warm|cool` surfaces, and the `auto|tonal|adjacent|contrast`
+  accent; the resolver derives the roles and checks their contrast. Do not use generic indigo.
+- **Aesthetic profile**: `none` is a good default. A profile cannot replace the grammar.
+- **Font, density, radius, elevation, motion, imagery**: postures inside the grammar's ranges. Keep the project's own
+  font and spacing tokens.
+
+The bundled components target React and Tailwind v4. On another stack configure the lock and apply the method without
+pretending they are portable.
+
+**A project with a registry** (`.styleseed/project.json`) has no drawing and no pick: its sizes are in its artifacts.
+When the team already has a design system, pick no palette and no key colour: record its token file as the canon
+(`tokens`), as the [token canon guide](../ss-resolve/references/tokens.md) says; roles the file cannot supply are
+mapped, never generated. Spacing roles are recommended and kept per artifact with the
+[spatial roles guide](../ss-resolve/references/spacing.md); they are starting values, not measured.
+
+## The design lock
+
+`STYLESEED.md` holds every flag the settled picture was resolved with, with the same value, and today's date:
 
 ```markdown
 # StyleSeed — Design Lock
@@ -143,138 +220,40 @@ Create `STYLESEED.md`:
 - Locked: YYYY-MM-DD
 ```
 
-For a compiled grammar use its actual path and confidence. Reject unknown enum values rather
-than treating the lock as an exemption. The lock holds selections. Decided values go to the
-decisions ledger in steps 9a and 9b; do not add lock lines for them.
+`--key-color` goes to `Key color` and `Primary action`; an `auto` stays `auto`. `Motion` is one of
+`spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`. For a compiled grammar use its actual path and
+confidence. The resolver refuses an unknown value for a flag and for `Motion`; it does not check the other lines, such as
+`Font`, `Radius`, and `Density`. Decided sizes go to the decisions ledger, not to lock lines.
 
-### 9. Scaffold and prove
+## When the person wants to decide the sizes themselves
 
-Compile the selected method before code:
-
-```bash
-node <installed-ss-resolve>/scripts/resolve-context.mjs \
-  --project-root . --from-lock STYLESEED.md --agent claude
-```
-
-Use `--agent codex` in Codex. The resolver writes `.styleseed/effective-rules.md`, `.styleseed/system.css`
-(which draws nothing until the ledger records a default control height or a corner), and a hash-verifiable
-`.styleseed/manifest.json`. Read the effective bundle, not `llms-full.txt`.
-
-### 9a. Take the sizes of a measured design system, or keep this look's
-
-For product UI in a project set up with a lock, after the first resolve. Ask once, in the person's language,
-with the link: seven public design systems were measured (https://styleseed-demo.vercel.app/systems); take the
-button height and the button and field corners of one of them, or keep the ones of the look chosen in step 4.
-Do not list sizes or numbers in the question.
-
-If they keep the look, go on to 9b. If they name a system in their own words, match it to one of these:
-cloudscape (AWS Cloudscape), patternfly (Red Hat PatternFly), antpro (Ant Design Pro), shadcn (shadcn/ui),
-primer (GitHub Primer), mui (MUI templates), govuk (GOV.UK Frontend). If two could match, ask which. If none
-matches, or the person asks you to choose, name the seven and let them pick; do not pick for them.
-
-Run:
-
-```bash
-node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface pointer --like <id> --draw
-```
-
-Use `--surface touch` as 9b says. Show the person the drawing it writes: open the file, or attach a screenshot
-of it; if you can do neither, give the file's path and describe the two panels in one sentence each. Say in at
-most three sentences, in their language, what would change and what stays, from the document's first table and
-"What stays". Do not read out its other words (the look's name, ledger, radii, approvedBy, the drift report, the
-44px command): the document is for you.
-
-- When "To take it" has entries: ask "take these sizes", yes or no. When the document also has "Optional", ask
-  that as a second yes-or-no question with its panel of the drawing, only after a yes to the first.
-- When "To take it" has nothing to record and there is no "Optional": say nothing would change and go on to 9b.
-- When "To take it" has nothing to record and there is an "Optional": ask only the optional question, with its
-  panel.
-- When the person answers with a correction in words ("rounder", "smaller"), offer a closer system or keeping
-  the look. Never turn the words into a number of your own.
-
-On a yes: ask once for the name to record ("Which name should these choices be recorded under?"), append the
-entries the person said yes to, as the document places them, with that name and today's date, and resolve
-again. Then import `.styleseed/system.css` as 9b says, and go on to 9b. On a no, or if nobody can answer,
-record nothing and go on to 9b.
-
-### 9b. Propose the system values and record what the person decides
-
-For product UI, after the first resolve and before any code:
+For a person who asks for it, or a team that has a designer. It is not a step of the flow.
 
 ```bash
 node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface pointer --write
 ```
 
-When 9a recorded a default height, the height row already says so, and "To take it" has nothing to record for the
-height. Use `--surface touch` when the product is used by touch first, `--artifact <id>` in a registry project, and
-`--reference <slug>` for each reference the person measured with `/ss-reference`. It writes
-`.styleseed/proposals/SYSTEM.md` and `system.json`. For control height, type sizes, corner radius, table row height,
-and spacing unit, each block gives a value and its basis, strongest first: what the project already recorded, what the
-person measured, counts over the measured design systems that ship with this skill ("32px on 3 of 4 measured
-systems"), and last the engine default, which is labelled not measured.
+Add `--artifact <id>` in a registry project and `--reference <slug>` for each reference measured with `/ss-reference`.
+It writes `.styleseed/proposals/SYSTEM.md`: control height, type sizes, corner radius, table row height, and spacing
+unit, each with a value and what the value rests on.
 
-The document opens with "The system this project starts with", one table of what the look draws and what the
-ledger records, and under "To take it" one entry or the reason there is none; present that first, then the blocks.
-For a control height taken from the corpus or chosen by the person, get the entry from `--default-height <px>`: one
-height recorded alone flags the other sizes of the shipped components.
+Present "The system this project starts with" and "To take it" first, then one axis at a time with its counts as
+printed. Say the date of the run with each count and, when the corpus line names a later run on the page of measured
+systems, say that too. Where the counts split or are thin, show the distribution and what the choice depends on; do not
+pick for the person. They take the proposed value, another option, a value of their own, or skip the axis. For anything
+other than the printed entry, get the entry from `--entry <axis>=<values>`, and a control height from
+`--default-height <px>` (in a project without a registry, `--draw` adds a picture of it): one height recorded alone
+flags the other sizes of the shipped components. For an entry marked as one part of a set, ask for the other values first.
 
-On a touch product, when "To take it" says no entry is offered because the height the look draws is under the touch
-floor, run the same command with `--surface touch --default-height 44 --draw`:
-
-```bash
-node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --default-height 44 --draw
-```
-
-Show the person the drawing it writes as 9a says: open the file, or attach a screenshot of it; if you can do neither,
-give the file's path and describe the two panels in one sentence each. Ask once, in the person's language, whether
-to use this height for the controls, yes or no. Do not put sizes or numbers in the question. On a yes: ask once for
-the name to record, unless 9a already asked it in this setup; record the entry the command prints, as its last line
-says (in place of the entry "To take it" names, when it names one), with that name and today's date, and resolve
-again. On a no, or if nobody can answer, record nothing.
-
-Present one axis at a time with its counts as printed. Where the counts split or are thin, show the distribution and
-what the choice depends on; do not pick for the person. The person takes the proposed value, another option, a value
-of their own, or skips the axis. For anything other than the printed entry, get the entry from
-`--entry <axis>=<values>`; for an entry marked as one part of a set, ask for the remaining values first. Record only
-what the person chose: append the entries to the ledger (`decisions` in `.styleseed/project.json`, or the array in
-`.styleseed/decisions.json` when the project has no registry), number them from the next free `D-` id, and set
-`approvedBy` to the name the person gives and `date` to today. Never fill in a name yourself and never record a
-skipped axis. If nobody can answer, record nothing and report the proposals as open.
-
-Resolve again. The bundle lists the entries under "Project decisions", where they outrank the defaults. A proposal
-is a count and a choice; it does not review the product. Details and limits:
+Append only what the person chose to the ledger (`decisions` in `.styleseed/project.json`, or the array in
+`.styleseed/decisions.json` without a registry), numbered from the next free `D-` id, with `approvedBy` set to the name
+the person gives and `date` to today. Never fill in a name yourself and never record a skipped axis. If nobody can
+answer, record nothing and report the proposals as open. Then resolve again. Details and limits:
 [system proposals](../ss-resolve/references/proposals.md).
-
-The resolver also writes `.styleseed/system.css`, which draws the default control height and the button and field
-corners the ledger records and holds one comment line while the ledger records none. A default height the person took
-from the brand recipe's own default is left to the recipe, so it is not in the file. Import it once in the project's
-global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not through
-`@import … layer(…)`. When the project has no global stylesheet yet, add the import when the stylesheet is created.
-The path is relative to that stylesheet, for example `@import "../.styleseed/system.css";` from a Next.js
-`app/globals.css`, or `@import "../../.styleseed/system.css";` from `src/styles/`. A layered import shows as fields
-that take the recorded corner while buttons keep the recipe's corner and every control keeps the recipe's height.
-
-### 9c. First screen
-
-If the user asked for a first screen, build from that bundle, run `/ss-score` to the gate floor,
-and finish with `/ss-verify` when renderable. When decisions were recorded, measure the built screen
-against them: `drift-report.mjs <url> --out .styleseed/evidence/drift/<date> --project-root . --structure`.
-If visual rendering is unavailable, disclose that it was skipped.
-
-## Completion report
-
-Report the selected grammar and why, page/domain intersection, brand recipe, palette recipe,
-optional profile, lock path,
-compiled bundle and manifest paths, files changed, score, visual verification status, and
-the ledger entries recorded (id, axis, basis) and the axes left open.
-Mention `/ss-reference` as the path for future references that need their own grammar.
 
 ## Rules
 
-- Ask one question at a time and recommend a concrete default.
-- Output grammar is required; aesthetic profile is optional.
-- Brand recipe is required; `auto` resolves to a concrete maintained recipe.
-- Palette recipe is required; `auto` resolves to a contrast-verified semantic palette.
-- A skin is tokens, not design judgment.
-- Never fetch a brand `DESIGN.md` and treat its palette as a complete rule set.
+- One question with a picture. Another only where a step asks it: what is being made, which system was meant, which
+  picture to keep, and the name a measured system's sizes are recorded under.
+- A skin is tokens, not design judgment. Never fetch a brand `DESIGN.md` and treat its palette as a complete rule set.
 - Never scaffold an unscored first page or claim visual verification without a screenshot.

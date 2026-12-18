@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:66e6dba043f3f406049faf55a43f2ff11b099d9f4073fb16eddb3607b2aba1e8",
+  "engineRevision": "sha256:6dfc7ff11cd2b04cf7db95bc05f49117b3e93a760a1da281c21ab2e974fef812",
   "distributionSource": {
     "schemaVersion": 1,
     "channel": "edge",
@@ -10,7 +10,7 @@
   },
   "distributions": {
     "core": {
-      "revision": "sha256:66e6dba043f3f406049faf55a43f2ff11b099d9f4073fb16eddb3607b2aba1e8",
+      "revision": "sha256:6dfc7ff11cd2b04cf7db95bc05f49117b3e93a760a1da281c21ab2e974fef812",
       "files": [
         {
           "path": "LICENSE",
@@ -39,48 +39,48 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-build/WORKFLOW.md",
-          "sha256": "31bf33d04e4224cf03e7a6fbcfdd353fa7774c2b8d04c5da7293b46eee21f8bd",
-          "bytes": 7848
+          "sha256": "842298169e517af54ddece827d812dcfedb73c1650ced3314b588fe046107972",
+          "bytes": 9088
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-component/WORKFLOW.md",
-          "sha256": "80f79288f24828019c043374075c3501dc91af7da65093368984de0e11ef7a1d",
-          "bytes": 5925
+          "sha256": "1dff89006bd122fafce282b29c259714f4319b717286e63e147b05208c9a7533",
+          "bytes": 6283
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-copy/WORKFLOW.md",
-          "sha256": "d4c4c3006b800732cfb5c916126536793165b7ca8bc677399727238b53f2bcac",
-          "bytes": 4057
+          "sha256": "d4f194c124724776ef2d497a35784abec62b75801e5dfe5adea8bd7d35034cae",
+          "bytes": 4277
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-dial/WORKFLOW.md",
-          "sha256": "e18013d71d9c699d170b79eee06334f5ec502ee274139827c8580cc92f1713cc",
-          "bytes": 11220
+          "sha256": "82b9e5028ac216a4cf63f3bb541964bc22906210473496fd7060cc3a761e32eb",
+          "bytes": 11552
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-feedback/WORKFLOW.md",
-          "sha256": "c50b4cea7e8bc1d06945b96cf19ba12734c818674fe7ff8ac910c0e09f647d2d",
-          "bytes": 3806
+          "sha256": "95c7bd1ef78f6b1792c13b00b76e6c4ed9200b6fbd0bafe2e69b367cbf0a4bd5",
+          "bytes": 3939
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-flow/WORKFLOW.md",
-          "sha256": "e4248ea741a6ce308f1b1339e8fe2167f2532d56e6a1b80c97211879e2ad633d",
-          "bytes": 3336
+          "sha256": "793567dd3d957e202a6248445d9ea05f8a9d92556db65086130bc1e4fae688d9",
+          "bytes": 3458
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-lint/WORKFLOW.md",
-          "sha256": "ea7d5a45f08bd76451f850fa1982536656f1f62b16561b1380ea0430568a71c6",
-          "bytes": 5382
+          "sha256": "7f6f6f13d7768ebae5bb98f3e19143074c8a79871647248fa7833bc8b95d2536",
+          "bytes": 5470
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-motion/WORKFLOW.md",
-          "sha256": "26db36012732ad37bc019c42c052b57a3aac50e1ef0075681da0f94b7fedd60c",
-          "bytes": 11269
+          "sha256": "461e1446beff2e2131a7b5b8735753a1dac206541bbae4f5c9d941b5c48ecbe4",
+          "bytes": 11405
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-page/WORKFLOW.md",
-          "sha256": "0da151c3025e9cf12abc432f11ab547c70c34180c85d67db60b6eebfa112abd9",
-          "bytes": 5539
+          "sha256": "7040bcef9c3b4bb5d225750a11da3fb7c35cb274fc5a9ceb6708d679ba23fb8c",
+          "bytes": 5741
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-pattern/WORKFLOW.md",
@@ -89,8 +89,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/WORKFLOW.md",
-          "sha256": "aab4f8212ac4f46939c6a53bb44dd00a5a7f633e318e940b40b6520467f97732",
-          "bytes": 7440
+          "sha256": "b29fdded06aa200485c298040c8d8970949e4d3a075e82ee584c70fb9ec995f7",
+          "bytes": 7911
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/scripts/analyze-observations.mjs",
@@ -104,8 +104,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/scripts/compare-screens.mjs",
-          "sha256": "aaa00e7c6946e9c724341fa04bb7b4536e1bacf5f3b6efae6c25fdedda060455",
-          "bytes": 37848
+          "sha256": "0c6cb1b532815105c776908d1e7b5034872745b60738252642e4aedeff116c1a",
+          "bytes": 37854
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/scripts/compile-brief.mjs",
@@ -134,8 +134,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/WORKFLOW.md",
-          "sha256": "0aca2415bd9b4c7bc078b06e50cec32af94d9d32592669fe17d2ab0dc090e7a2",
-          "bytes": 8355
+          "sha256": "e6365347affc787ae1335074421b2145045e00ab996d065c96f73867674e455d",
+          "bytes": 8787
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/artifact-index.schema.json",
@@ -149,13 +149,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/decisions.md",
-          "sha256": "352361153b77e6b9600f8f9076b083c3cb446cf6eec97c5dfb8ce60a15169828",
-          "bytes": 19320
+          "sha256": "42b2b0b8ca62d1235c8391e11caf98946298c2d3e887065781a1369bc056872c",
+          "bytes": 20311
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/engine-defaults.json",
-          "sha256": "1edfc5324233601983b3b5d5421b41fde13629af0d9f0c3666b62a33a097207e",
-          "bytes": 3375
+          "sha256": "9d79908bf7e2f641309cfc2df391ecc32a1b0ad6bb186876586cb677c83dd849",
+          "bytes": 6672
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/evidence-pack.json",
@@ -189,8 +189,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/proposals.md",
-          "sha256": "aaf6023db7985f4d8a2e087ded5e99a965e17fb0cdf8343a34e0efac2900e358",
-          "bytes": 25213
+          "sha256": "fbfacceef0a03ceabc7e21a80fff8de7528fedd34c293e02d3e6e82309ea9092",
+          "bytes": 27439
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/reference-evidence.schema.json",
@@ -209,8 +209,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-          "sha256": "6271607e97c9fe24e7755dd3429e8b1f165bb3b51e5fa9ec32b03bab6c0d73ef",
-          "bytes": 25274
+          "sha256": "fb0853a31712f46e5848938a8598dcebe03a32c9cce0e740fe36d7226e33636c",
+          "bytes": 26440
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -244,8 +244,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs",
-          "sha256": "077868cb77e3a48a0f7d4145c528934142e32a88a0a04bdb2054d04a5a0a9f6e",
-          "bytes": 31487
+          "sha256": "8fb655803c229acc8a3406c4b2af3e3a0a94766e6be9d9da5795edc494d7f42e",
+          "bytes": 34796
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/recommend-spacing.mjs",
@@ -259,13 +259,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-          "sha256": "80d1b3b721d9b098feb460420264e1735f3ea0cf3d7f63040dcbcc0fce4cdd8d",
-          "bytes": 19591
+          "sha256": "2ac4ff521dca77f1fd3cd2884585a52269cc99057a2bfa7de1aabe00e3363afe",
+          "bytes": 22132
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-          "sha256": "5079301b0d614222e2c377d59331b1153e72233ee453e2da91112a96e29eb82e",
-          "bytes": 5496
+          "sha256": "22819b6548588db441a5807226b010b22330cfc3207eb9f4d82da7e2884926a7",
+          "bytes": 5549
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -289,13 +289,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-css.mjs",
-          "sha256": "47fd8721cd1454134ac9bd1ce3e5bf7cf00aa075971bb85e0a5b08428303869d",
-          "bytes": 7478
+          "sha256": "915c79918048a69d65a353b685ff973e853a741102f4d7bbd2faf25f66bfec97",
+          "bytes": 16342
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs",
-          "sha256": "05ff2313f510195d255d26e78d20e2a3ea5785dffaeb1a068df71d7ade3f5f41",
-          "bytes": 131023
+          "sha256": "ea0fcc9660fb596202d7eeaf85eae7e2bfa5e9553bdc69f17057a4a950376646",
+          "bytes": 146080
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/token-canon.mjs",
@@ -304,18 +304,18 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-restyle/WORKFLOW.md",
-          "sha256": "86ddf842f018bb6cf579c18a0eae9f2d5466692c32346266f030f2d03db41b5a",
-          "bytes": 2319
+          "sha256": "cdfda31e21d241af40cf445f76899d28383784ca5b9dbd90f1a51da4e7d4c4df",
+          "bytes": 2634
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-review/WORKFLOW.md",
-          "sha256": "6dcf10d94632c5553b4ce1bd6cfcc555b5e0b6cf42769dc3ad319bb951c1ac7b",
-          "bytes": 7814
+          "sha256": "eb4cfde4a1a9451e3a44ff0d4206f5bd44c3fcc1a43f8a5cd4f8446a238c5592",
+          "bytes": 7942
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-score/WORKFLOW.md",
-          "sha256": "20efe486ea656ab0b8fb957cb6e694016f766b226b2029b9ec92bbca1d8c13a7",
-          "bytes": 17597
+          "sha256": "5c45d7fe164aaeee774e2de95069d5afa24d43f69d2eb7661e3f735bfdc8d593",
+          "bytes": 18345
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-score/references/acceptance-report.schema.json",
@@ -379,18 +379,18 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-score/scripts/styleseed-check.mjs",
-          "sha256": "74e74b473cd0deb6359b4cbfdc3a2ab0953021043b2463fef88fde98c7b72863",
-          "bytes": 16384
+          "sha256": "fb0d3285f76061c76d3653e71860038646d71fb206f009e6a7fd60a556d597f2",
+          "bytes": 16749
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-          "sha256": "4b3418d2ef2e4a88669fe91a32c4de7569d1106ac6c6f088733cc1875b1b248c",
-          "bytes": 15612
+          "sha256": "1ddf2c786e3bd00bba3891946293c7d799c91aac89329adda60b5704bacdd0d9",
+          "bytes": 15861
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
-          "sha256": "efc74af49fc84a7f00746d7d220ec928bfd7b6e168a03fde0c17760fa8416937",
-          "bytes": 6949
+          "sha256": "b3564214f3da5b2aca1e5bbd9e32608d2fe1bd3ea26219cd352767fa3e01556e",
+          "bytes": 7133
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/agents/openai.yaml",
@@ -414,8 +414,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/WORKFLOW.md",
-          "sha256": "574d345a5bb0f44609aae2be7f62e635d59971e607c11a9d351ce0f58f008e22",
-          "bytes": 8123
+          "sha256": "6de62aad012c9d0dcdd663cf81d990089e2988092f1123aa502e4ecf58b73319",
+          "bytes": 8189
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/scripts/generate-palette.mjs",
@@ -434,8 +434,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-update/references/update-preflight.md",
-          "sha256": "fb891abd9e3ef165cb45e6c9a73516e5877c14e35919fcf1dab7f2725c7ab4f3",
-          "bytes": 3596
+          "sha256": "a066613c71a0aa89fd6b4cad5a84c5e63516561cc2c5690336b8dbc3d82038b4",
+          "bytes": 3772
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-update/references/upgrade-notice.json",
@@ -459,8 +459,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/WORKFLOW.md",
-          "sha256": "eca2a40e5f274833fc99fea9a08a6a4caad47f5cf6562b9f07a0ade6c55523fd",
-          "bytes": 19662
+          "sha256": "3be18de72a0249564de639ffaa8355fc043835ea08f82917041056aa5957c248",
+          "bytes": 21169
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/references/applied-checks.md",
@@ -469,8 +469,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/references/render-faults.md",
-          "sha256": "0ab58f6588a40c6dc81f024bbd7d691a3ba77704b0bf0d13467c6fc2c4131b27",
-          "bytes": 21744
+          "sha256": "f2428fa7731773c31c31b9da09e47038cc3f079a5ec963138e1edbd6175cd663",
+          "bytes": 21852
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/analyze-faults.mjs",
@@ -478,9 +478,14 @@
           "bytes": 17186
         },
         {
+          "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/analyze-sizes.mjs",
+          "sha256": "c04e79f5bd7916ba12cfd1c27ebacd450d61894193fd7269f4f0603b130457cd",
+          "bytes": 15610
+        },
+        {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/drift-report.mjs",
-          "sha256": "42acbc46d11881291c036ecbec5ab1fc43a23b5614812886f80f882744968079",
-          "bytes": 20796
+          "sha256": "df0783490a596756115b290d5066c65034731302417ccf103a177eba2b736e37",
+          "bytes": 24852
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/inspect-appearance.mjs",
@@ -496,6 +501,11 @@
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-faults.mjs",
           "sha256": "8e0ff4fc071f1c9b521ad85ac3710f302557c738db6841f3392de3b622f7350d",
           "bytes": 35510
+        },
+        {
+          "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-sizes.mjs",
+          "sha256": "469919dd07c0931ac87b6da3b688aa1bca0106f668ee51b6a7eec5641fa9cc6c",
+          "bytes": 9002
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-transition.mjs",
@@ -524,18 +534,18 @@
         },
         {
           "path": "engine/AGENTS.md",
-          "sha256": "38dc55e451d339b37c740c10f7beb97a365c5cdb119b7a3c649dfe578af3a22d",
-          "bytes": 11755
+          "sha256": "1f57ac88cc60b4c69c99271d9a36e4d32f994f9e60621c4053284d3259401d40",
+          "bytes": 12101
         },
         {
           "path": "engine/APP-PLAYBOOKS.md",
-          "sha256": "27f377812cf7613f8d0e68da815dd732507ebc6ce938df721d3c78f56189844f",
-          "bytes": 18042
+          "sha256": "477e6733d9f62d1ebd27dafb7a12c037273e6ad9307cf058422cb3e98cc8a905",
+          "bytes": 18035
         },
         {
           "path": "engine/ARCHITECTURE.md",
-          "sha256": "5194417e2f98922706feb0949258d2aab7778b6adad84fbc0f85d8032a10b9b4",
-          "bytes": 13422
+          "sha256": "de02b48c950679e500aa576d3282bf2b4a3d72c34459f4ae21173aa11d1c50d8",
+          "bytes": 13423
         },
         {
           "path": "engine/BRAND-RECIPES.md",
@@ -544,8 +554,8 @@
         },
         {
           "path": "engine/CLAUDE.md",
-          "sha256": "d362a4396f86a897ad587c7970fca0bed5245682fa0e17201b847c3ac2a1d797",
-          "bytes": 50212
+          "sha256": "942ec76d2dbf27062362b68997579c4f48deba02728b5cc820c58fe4ac0004ae",
+          "bytes": 50675
         },
         {
           "path": "engine/CRAFT-BASELINE.md",
@@ -604,8 +614,8 @@
         },
         {
           "path": "engine/UPDATE.md",
-          "sha256": "9b9b046443c27ae239fe432c92554c47aa16c5df1c858024906deb016bd30962",
-          "bytes": 8672
+          "sha256": "c333f1d06cef141a9875ece657c85cda9ccc66aa6026f96d0c9122fffc3e633e",
+          "bytes": 9059
         },
         {
           "path": "engine/UX-WRITING.md",
@@ -665,7 +675,7 @@
       ]
     },
     "skills": {
-      "revision": "sha256:90d676426f895a71749a39973d7d4e841370767fbea768e0a5f189dac4c65f45",
+      "revision": "sha256:1c986603cc4538491ce4856b9bdfe7550522948d303bc06a348f89faa59f1ded",
       "files": [
         {
           "path": "engine/.claude/skills/styleseed/SKILL.md",
@@ -684,48 +694,48 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-build/WORKFLOW.md",
-          "sha256": "31bf33d04e4224cf03e7a6fbcfdd353fa7774c2b8d04c5da7293b46eee21f8bd",
-          "bytes": 7848
+          "sha256": "842298169e517af54ddece827d812dcfedb73c1650ced3314b588fe046107972",
+          "bytes": 9088
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-component/WORKFLOW.md",
-          "sha256": "80f79288f24828019c043374075c3501dc91af7da65093368984de0e11ef7a1d",
-          "bytes": 5925
+          "sha256": "1dff89006bd122fafce282b29c259714f4319b717286e63e147b05208c9a7533",
+          "bytes": 6283
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-copy/WORKFLOW.md",
-          "sha256": "d4c4c3006b800732cfb5c916126536793165b7ca8bc677399727238b53f2bcac",
-          "bytes": 4057
+          "sha256": "d4f194c124724776ef2d497a35784abec62b75801e5dfe5adea8bd7d35034cae",
+          "bytes": 4277
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-dial/WORKFLOW.md",
-          "sha256": "e18013d71d9c699d170b79eee06334f5ec502ee274139827c8580cc92f1713cc",
-          "bytes": 11220
+          "sha256": "82b9e5028ac216a4cf63f3bb541964bc22906210473496fd7060cc3a761e32eb",
+          "bytes": 11552
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-feedback/WORKFLOW.md",
-          "sha256": "c50b4cea7e8bc1d06945b96cf19ba12734c818674fe7ff8ac910c0e09f647d2d",
-          "bytes": 3806
+          "sha256": "95c7bd1ef78f6b1792c13b00b76e6c4ed9200b6fbd0bafe2e69b367cbf0a4bd5",
+          "bytes": 3939
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-flow/WORKFLOW.md",
-          "sha256": "e4248ea741a6ce308f1b1339e8fe2167f2532d56e6a1b80c97211879e2ad633d",
-          "bytes": 3336
+          "sha256": "793567dd3d957e202a6248445d9ea05f8a9d92556db65086130bc1e4fae688d9",
+          "bytes": 3458
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-lint/WORKFLOW.md",
-          "sha256": "ea7d5a45f08bd76451f850fa1982536656f1f62b16561b1380ea0430568a71c6",
-          "bytes": 5382
+          "sha256": "7f6f6f13d7768ebae5bb98f3e19143074c8a79871647248fa7833bc8b95d2536",
+          "bytes": 5470
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-motion/WORKFLOW.md",
-          "sha256": "26db36012732ad37bc019c42c052b57a3aac50e1ef0075681da0f94b7fedd60c",
-          "bytes": 11269
+          "sha256": "461e1446beff2e2131a7b5b8735753a1dac206541bbae4f5c9d941b5c48ecbe4",
+          "bytes": 11405
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-page/WORKFLOW.md",
-          "sha256": "0da151c3025e9cf12abc432f11ab547c70c34180c85d67db60b6eebfa112abd9",
-          "bytes": 5539
+          "sha256": "7040bcef9c3b4bb5d225750a11da3fb7c35cb274fc5a9ceb6708d679ba23fb8c",
+          "bytes": 5741
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-pattern/WORKFLOW.md",
@@ -734,8 +744,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/WORKFLOW.md",
-          "sha256": "aab4f8212ac4f46939c6a53bb44dd00a5a7f633e318e940b40b6520467f97732",
-          "bytes": 7440
+          "sha256": "b29fdded06aa200485c298040c8d8970949e4d3a075e82ee584c70fb9ec995f7",
+          "bytes": 7911
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/scripts/analyze-observations.mjs",
@@ -749,8 +759,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/scripts/compare-screens.mjs",
-          "sha256": "aaa00e7c6946e9c724341fa04bb7b4536e1bacf5f3b6efae6c25fdedda060455",
-          "bytes": 37848
+          "sha256": "0c6cb1b532815105c776908d1e7b5034872745b60738252642e4aedeff116c1a",
+          "bytes": 37854
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-reference/scripts/compile-brief.mjs",
@@ -779,8 +789,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/WORKFLOW.md",
-          "sha256": "0aca2415bd9b4c7bc078b06e50cec32af94d9d32592669fe17d2ab0dc090e7a2",
-          "bytes": 8355
+          "sha256": "e6365347affc787ae1335074421b2145045e00ab996d065c96f73867674e455d",
+          "bytes": 8787
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/artifact-index.schema.json",
@@ -794,13 +804,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/decisions.md",
-          "sha256": "352361153b77e6b9600f8f9076b083c3cb446cf6eec97c5dfb8ce60a15169828",
-          "bytes": 19320
+          "sha256": "42b2b0b8ca62d1235c8391e11caf98946298c2d3e887065781a1369bc056872c",
+          "bytes": 20311
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/engine-defaults.json",
-          "sha256": "1edfc5324233601983b3b5d5421b41fde13629af0d9f0c3666b62a33a097207e",
-          "bytes": 3375
+          "sha256": "9d79908bf7e2f641309cfc2df391ecc32a1b0ad6bb186876586cb677c83dd849",
+          "bytes": 6672
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/evidence-pack.json",
@@ -834,8 +844,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/proposals.md",
-          "sha256": "aaf6023db7985f4d8a2e087ded5e99a965e17fb0cdf8343a34e0efac2900e358",
-          "bytes": 25213
+          "sha256": "fbfacceef0a03ceabc7e21a80fff8de7528fedd34c293e02d3e6e82309ea9092",
+          "bytes": 27439
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/references/reference-evidence.schema.json",
@@ -854,8 +864,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-          "sha256": "6271607e97c9fe24e7755dd3429e8b1f165bb3b51e5fa9ec32b03bab6c0d73ef",
-          "bytes": 25274
+          "sha256": "fb0853a31712f46e5848938a8598dcebe03a32c9cce0e740fe36d7226e33636c",
+          "bytes": 26440
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -889,8 +899,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs",
-          "sha256": "077868cb77e3a48a0f7d4145c528934142e32a88a0a04bdb2054d04a5a0a9f6e",
-          "bytes": 31487
+          "sha256": "8fb655803c229acc8a3406c4b2af3e3a0a94766e6be9d9da5795edc494d7f42e",
+          "bytes": 34796
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/recommend-spacing.mjs",
@@ -904,13 +914,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-          "sha256": "80d1b3b721d9b098feb460420264e1735f3ea0cf3d7f63040dcbcc0fce4cdd8d",
-          "bytes": 19591
+          "sha256": "2ac4ff521dca77f1fd3cd2884585a52269cc99057a2bfa7de1aabe00e3363afe",
+          "bytes": 22132
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-          "sha256": "5079301b0d614222e2c377d59331b1153e72233ee453e2da91112a96e29eb82e",
-          "bytes": 5496
+          "sha256": "22819b6548588db441a5807226b010b22330cfc3207eb9f4d82da7e2884926a7",
+          "bytes": 5549
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -934,13 +944,13 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-css.mjs",
-          "sha256": "47fd8721cd1454134ac9bd1ce3e5bf7cf00aa075971bb85e0a5b08428303869d",
-          "bytes": 7478
+          "sha256": "915c79918048a69d65a353b685ff973e853a741102f4d7bbd2faf25f66bfec97",
+          "bytes": 16342
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs",
-          "sha256": "05ff2313f510195d255d26e78d20e2a3ea5785dffaeb1a068df71d7ade3f5f41",
-          "bytes": 131023
+          "sha256": "ea0fcc9660fb596202d7eeaf85eae7e2bfa5e9553bdc69f17057a4a950376646",
+          "bytes": 146080
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/token-canon.mjs",
@@ -949,18 +959,18 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-restyle/WORKFLOW.md",
-          "sha256": "86ddf842f018bb6cf579c18a0eae9f2d5466692c32346266f030f2d03db41b5a",
-          "bytes": 2319
+          "sha256": "cdfda31e21d241af40cf445f76899d28383784ca5b9dbd90f1a51da4e7d4c4df",
+          "bytes": 2634
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-review/WORKFLOW.md",
-          "sha256": "6dcf10d94632c5553b4ce1bd6cfcc555b5e0b6cf42769dc3ad319bb951c1ac7b",
-          "bytes": 7814
+          "sha256": "eb4cfde4a1a9451e3a44ff0d4206f5bd44c3fcc1a43f8a5cd4f8446a238c5592",
+          "bytes": 7942
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-score/WORKFLOW.md",
-          "sha256": "20efe486ea656ab0b8fb957cb6e694016f766b226b2029b9ec92bbca1d8c13a7",
-          "bytes": 17597
+          "sha256": "5c45d7fe164aaeee774e2de95069d5afa24d43f69d2eb7661e3f735bfdc8d593",
+          "bytes": 18345
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-score/references/acceptance-report.schema.json",
@@ -1024,18 +1034,18 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-score/scripts/styleseed-check.mjs",
-          "sha256": "74e74b473cd0deb6359b4cbfdc3a2ab0953021043b2463fef88fde98c7b72863",
-          "bytes": 16384
+          "sha256": "fb0d3285f76061c76d3653e71860038646d71fb206f009e6a7fd60a556d597f2",
+          "bytes": 16749
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-          "sha256": "4b3418d2ef2e4a88669fe91a32c4de7569d1106ac6c6f088733cc1875b1b248c",
-          "bytes": 15612
+          "sha256": "1ddf2c786e3bd00bba3891946293c7d799c91aac89329adda60b5704bacdd0d9",
+          "bytes": 15861
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
-          "sha256": "efc74af49fc84a7f00746d7d220ec928bfd7b6e168a03fde0c17760fa8416937",
-          "bytes": 6949
+          "sha256": "b3564214f3da5b2aca1e5bbd9e32608d2fe1bd3ea26219cd352767fa3e01556e",
+          "bytes": 7133
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/agents/openai.yaml",
@@ -1059,8 +1069,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/WORKFLOW.md",
-          "sha256": "574d345a5bb0f44609aae2be7f62e635d59971e607c11a9d351ce0f58f008e22",
-          "bytes": 8123
+          "sha256": "6de62aad012c9d0dcdd663cf81d990089e2988092f1123aa502e4ecf58b73319",
+          "bytes": 8189
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-tokens/scripts/generate-palette.mjs",
@@ -1079,8 +1089,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-update/references/update-preflight.md",
-          "sha256": "fb891abd9e3ef165cb45e6c9a73516e5877c14e35919fcf1dab7f2725c7ab4f3",
-          "bytes": 3596
+          "sha256": "a066613c71a0aa89fd6b4cad5a84c5e63516561cc2c5690336b8dbc3d82038b4",
+          "bytes": 3772
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-update/references/upgrade-notice.json",
@@ -1104,8 +1114,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/WORKFLOW.md",
-          "sha256": "eca2a40e5f274833fc99fea9a08a6a4caad47f5cf6562b9f07a0ade6c55523fd",
-          "bytes": 19662
+          "sha256": "3be18de72a0249564de639ffaa8355fc043835ea08f82917041056aa5957c248",
+          "bytes": 21169
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/references/applied-checks.md",
@@ -1114,8 +1124,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/references/render-faults.md",
-          "sha256": "0ab58f6588a40c6dc81f024bbd7d691a3ba77704b0bf0d13467c6fc2c4131b27",
-          "bytes": 21744
+          "sha256": "f2428fa7731773c31c31b9da09e47038cc3f079a5ec963138e1edbd6175cd663",
+          "bytes": 21852
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/analyze-faults.mjs",
@@ -1123,9 +1133,14 @@
           "bytes": 17186
         },
         {
+          "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/analyze-sizes.mjs",
+          "sha256": "c04e79f5bd7916ba12cfd1c27ebacd450d61894193fd7269f4f0603b130457cd",
+          "bytes": 15610
+        },
+        {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/drift-report.mjs",
-          "sha256": "42acbc46d11881291c036ecbec5ab1fc43a23b5614812886f80f882744968079",
-          "bytes": 20796
+          "sha256": "df0783490a596756115b290d5066c65034731302417ccf103a177eba2b736e37",
+          "bytes": 24852
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/inspect-appearance.mjs",
@@ -1141,6 +1156,11 @@
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-faults.mjs",
           "sha256": "8e0ff4fc071f1c9b521ad85ac3710f302557c738db6841f3392de3b622f7350d",
           "bytes": 35510
+        },
+        {
+          "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-sizes.mjs",
+          "sha256": "469919dd07c0931ac87b6da3b688aa1bca0106f668ee51b6a7eec5641fa9cc6c",
+          "bytes": 9002
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-transition.mjs",
@@ -1188,48 +1208,48 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-build/WORKFLOW.md",
-      "sha256": "31bf33d04e4224cf03e7a6fbcfdd353fa7774c2b8d04c5da7293b46eee21f8bd",
-      "bytes": 7848
+      "sha256": "842298169e517af54ddece827d812dcfedb73c1650ced3314b588fe046107972",
+      "bytes": 9088
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-component/WORKFLOW.md",
-      "sha256": "80f79288f24828019c043374075c3501dc91af7da65093368984de0e11ef7a1d",
-      "bytes": 5925
+      "sha256": "1dff89006bd122fafce282b29c259714f4319b717286e63e147b05208c9a7533",
+      "bytes": 6283
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-copy/WORKFLOW.md",
-      "sha256": "d4c4c3006b800732cfb5c916126536793165b7ca8bc677399727238b53f2bcac",
-      "bytes": 4057
+      "sha256": "d4f194c124724776ef2d497a35784abec62b75801e5dfe5adea8bd7d35034cae",
+      "bytes": 4277
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-dial/WORKFLOW.md",
-      "sha256": "e18013d71d9c699d170b79eee06334f5ec502ee274139827c8580cc92f1713cc",
-      "bytes": 11220
+      "sha256": "82b9e5028ac216a4cf63f3bb541964bc22906210473496fd7060cc3a761e32eb",
+      "bytes": 11552
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-feedback/WORKFLOW.md",
-      "sha256": "c50b4cea7e8bc1d06945b96cf19ba12734c818674fe7ff8ac910c0e09f647d2d",
-      "bytes": 3806
+      "sha256": "95c7bd1ef78f6b1792c13b00b76e6c4ed9200b6fbd0bafe2e69b367cbf0a4bd5",
+      "bytes": 3939
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-flow/WORKFLOW.md",
-      "sha256": "e4248ea741a6ce308f1b1339e8fe2167f2532d56e6a1b80c97211879e2ad633d",
-      "bytes": 3336
+      "sha256": "793567dd3d957e202a6248445d9ea05f8a9d92556db65086130bc1e4fae688d9",
+      "bytes": 3458
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-lint/WORKFLOW.md",
-      "sha256": "ea7d5a45f08bd76451f850fa1982536656f1f62b16561b1380ea0430568a71c6",
-      "bytes": 5382
+      "sha256": "7f6f6f13d7768ebae5bb98f3e19143074c8a79871647248fa7833bc8b95d2536",
+      "bytes": 5470
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-motion/WORKFLOW.md",
-      "sha256": "26db36012732ad37bc019c42c052b57a3aac50e1ef0075681da0f94b7fedd60c",
-      "bytes": 11269
+      "sha256": "461e1446beff2e2131a7b5b8735753a1dac206541bbae4f5c9d941b5c48ecbe4",
+      "bytes": 11405
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-page/WORKFLOW.md",
-      "sha256": "0da151c3025e9cf12abc432f11ab547c70c34180c85d67db60b6eebfa112abd9",
-      "bytes": 5539
+      "sha256": "7040bcef9c3b4bb5d225750a11da3fb7c35cb274fc5a9ceb6708d679ba23fb8c",
+      "bytes": 5741
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-pattern/WORKFLOW.md",
@@ -1238,8 +1258,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-reference/WORKFLOW.md",
-      "sha256": "aab4f8212ac4f46939c6a53bb44dd00a5a7f633e318e940b40b6520467f97732",
-      "bytes": 7440
+      "sha256": "b29fdded06aa200485c298040c8d8970949e4d3a075e82ee584c70fb9ec995f7",
+      "bytes": 7911
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-reference/scripts/analyze-observations.mjs",
@@ -1253,8 +1273,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-reference/scripts/compare-screens.mjs",
-      "sha256": "aaa00e7c6946e9c724341fa04bb7b4536e1bacf5f3b6efae6c25fdedda060455",
-      "bytes": 37848
+      "sha256": "0c6cb1b532815105c776908d1e7b5034872745b60738252642e4aedeff116c1a",
+      "bytes": 37854
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-reference/scripts/compile-brief.mjs",
@@ -1283,8 +1303,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/WORKFLOW.md",
-      "sha256": "0aca2415bd9b4c7bc078b06e50cec32af94d9d32592669fe17d2ab0dc090e7a2",
-      "bytes": 8355
+      "sha256": "e6365347affc787ae1335074421b2145045e00ab996d065c96f73867674e455d",
+      "bytes": 8787
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/artifact-index.schema.json",
@@ -1298,13 +1318,13 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/decisions.md",
-      "sha256": "352361153b77e6b9600f8f9076b083c3cb446cf6eec97c5dfb8ce60a15169828",
-      "bytes": 19320
+      "sha256": "42b2b0b8ca62d1235c8391e11caf98946298c2d3e887065781a1369bc056872c",
+      "bytes": 20311
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/engine-defaults.json",
-      "sha256": "1edfc5324233601983b3b5d5421b41fde13629af0d9f0c3666b62a33a097207e",
-      "bytes": 3375
+      "sha256": "9d79908bf7e2f641309cfc2df391ecc32a1b0ad6bb186876586cb677c83dd849",
+      "bytes": 6672
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/evidence-pack.json",
@@ -1338,8 +1358,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/proposals.md",
-      "sha256": "aaf6023db7985f4d8a2e087ded5e99a965e17fb0cdf8343a34e0efac2900e358",
-      "bytes": 25213
+      "sha256": "fbfacceef0a03ceabc7e21a80fff8de7528fedd34c293e02d3e6e82309ea9092",
+      "bytes": 27439
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/references/reference-evidence.schema.json",
@@ -1358,8 +1378,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-      "sha256": "6271607e97c9fe24e7755dd3429e8b1f165bb3b51e5fa9ec32b03bab6c0d73ef",
-      "bytes": 25274
+      "sha256": "fb0853a31712f46e5848938a8598dcebe03a32c9cce0e740fe36d7226e33636c",
+      "bytes": 26440
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -1393,8 +1413,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/propose-system.mjs",
-      "sha256": "077868cb77e3a48a0f7d4145c528934142e32a88a0a04bdb2054d04a5a0a9f6e",
-      "bytes": 31487
+      "sha256": "8fb655803c229acc8a3406c4b2af3e3a0a94766e6be9d9da5795edc494d7f42e",
+      "bytes": 34796
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/recommend-spacing.mjs",
@@ -1408,13 +1428,13 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-      "sha256": "80d1b3b721d9b098feb460420264e1735f3ea0cf3d7f63040dcbcc0fce4cdd8d",
-      "bytes": 19591
+      "sha256": "2ac4ff521dca77f1fd3cd2884585a52269cc99057a2bfa7de1aabe00e3363afe",
+      "bytes": 22132
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-      "sha256": "5079301b0d614222e2c377d59331b1153e72233ee453e2da91112a96e29eb82e",
-      "bytes": 5496
+      "sha256": "22819b6548588db441a5807226b010b22330cfc3207eb9f4d82da7e2884926a7",
+      "bytes": 5549
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -1438,13 +1458,13 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/system-css.mjs",
-      "sha256": "47fd8721cd1454134ac9bd1ce3e5bf7cf00aa075971bb85e0a5b08428303869d",
-      "bytes": 7478
+      "sha256": "915c79918048a69d65a353b685ff973e853a741102f4d7bbd2faf25f66bfec97",
+      "bytes": 16342
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/system-proposal.mjs",
-      "sha256": "05ff2313f510195d255d26e78d20e2a3ea5785dffaeb1a068df71d7ade3f5f41",
-      "bytes": 131023
+      "sha256": "ea0fcc9660fb596202d7eeaf85eae7e2bfa5e9553bdc69f17057a4a950376646",
+      "bytes": 146080
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/token-canon.mjs",
@@ -1453,18 +1473,18 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-restyle/WORKFLOW.md",
-      "sha256": "86ddf842f018bb6cf579c18a0eae9f2d5466692c32346266f030f2d03db41b5a",
-      "bytes": 2319
+      "sha256": "cdfda31e21d241af40cf445f76899d28383784ca5b9dbd90f1a51da4e7d4c4df",
+      "bytes": 2634
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-review/WORKFLOW.md",
-      "sha256": "6dcf10d94632c5553b4ce1bd6cfcc555b5e0b6cf42769dc3ad319bb951c1ac7b",
-      "bytes": 7814
+      "sha256": "eb4cfde4a1a9451e3a44ff0d4206f5bd44c3fcc1a43f8a5cd4f8446a238c5592",
+      "bytes": 7942
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-score/WORKFLOW.md",
-      "sha256": "20efe486ea656ab0b8fb957cb6e694016f766b226b2029b9ec92bbca1d8c13a7",
-      "bytes": 17597
+      "sha256": "5c45d7fe164aaeee774e2de95069d5afa24d43f69d2eb7661e3f735bfdc8d593",
+      "bytes": 18345
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-score/references/acceptance-report.schema.json",
@@ -1528,18 +1548,18 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-score/scripts/styleseed-check.mjs",
-      "sha256": "74e74b473cd0deb6359b4cbfdc3a2ab0953021043b2463fef88fde98c7b72863",
-      "bytes": 16384
+      "sha256": "fb0d3285f76061c76d3653e71860038646d71fb206f009e6a7fd60a556d597f2",
+      "bytes": 16749
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-      "sha256": "4b3418d2ef2e4a88669fe91a32c4de7569d1106ac6c6f088733cc1875b1b248c",
-      "bytes": 15612
+      "sha256": "1ddf2c786e3bd00bba3891946293c7d799c91aac89329adda60b5704bacdd0d9",
+      "bytes": 15861
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
-      "sha256": "efc74af49fc84a7f00746d7d220ec928bfd7b6e168a03fde0c17760fa8416937",
-      "bytes": 6949
+      "sha256": "b3564214f3da5b2aca1e5bbd9e32608d2fe1bd3ea26219cd352767fa3e01556e",
+      "bytes": 7133
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-studio/agents/openai.yaml",
@@ -1563,8 +1583,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-tokens/WORKFLOW.md",
-      "sha256": "574d345a5bb0f44609aae2be7f62e635d59971e607c11a9d351ce0f58f008e22",
-      "bytes": 8123
+      "sha256": "6de62aad012c9d0dcdd663cf81d990089e2988092f1123aa502e4ecf58b73319",
+      "bytes": 8189
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-tokens/scripts/generate-palette.mjs",
@@ -1583,8 +1603,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-update/references/update-preflight.md",
-      "sha256": "fb891abd9e3ef165cb45e6c9a73516e5877c14e35919fcf1dab7f2725c7ab4f3",
-      "bytes": 3596
+      "sha256": "a066613c71a0aa89fd6b4cad5a84c5e63516561cc2c5690336b8dbc3d82038b4",
+      "bytes": 3772
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-update/references/upgrade-notice.json",
@@ -1608,8 +1628,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-verify/WORKFLOW.md",
-      "sha256": "eca2a40e5f274833fc99fea9a08a6a4caad47f5cf6562b9f07a0ade6c55523fd",
-      "bytes": 19662
+      "sha256": "3be18de72a0249564de639ffaa8355fc043835ea08f82917041056aa5957c248",
+      "bytes": 21169
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-verify/references/applied-checks.md",
@@ -1618,8 +1638,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-verify/references/render-faults.md",
-      "sha256": "0ab58f6588a40c6dc81f024bbd7d691a3ba77704b0bf0d13467c6fc2c4131b27",
-      "bytes": 21744
+      "sha256": "f2428fa7731773c31c31b9da09e47038cc3f079a5ec963138e1edbd6175cd663",
+      "bytes": 21852
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-verify/scripts/analyze-faults.mjs",
@@ -1627,9 +1647,14 @@
       "bytes": 17186
     },
     {
+      "path": ".claude/skills/styleseed/workflows/ss-verify/scripts/analyze-sizes.mjs",
+      "sha256": "c04e79f5bd7916ba12cfd1c27ebacd450d61894193fd7269f4f0603b130457cd",
+      "bytes": 15610
+    },
+    {
       "path": ".claude/skills/styleseed/workflows/ss-verify/scripts/drift-report.mjs",
-      "sha256": "42acbc46d11881291c036ecbec5ab1fc43a23b5614812886f80f882744968079",
-      "bytes": 20796
+      "sha256": "df0783490a596756115b290d5066c65034731302417ccf103a177eba2b736e37",
+      "bytes": 24852
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-verify/scripts/inspect-appearance.mjs",
@@ -1645,6 +1670,11 @@
       "path": ".claude/skills/styleseed/workflows/ss-verify/scripts/observe-faults.mjs",
       "sha256": "8e0ff4fc071f1c9b521ad85ac3710f302557c738db6841f3392de3b622f7350d",
       "bytes": 35510
+    },
+    {
+      "path": ".claude/skills/styleseed/workflows/ss-verify/scripts/observe-sizes.mjs",
+      "sha256": "469919dd07c0931ac87b6da3b688aa1bca0106f668ee51b6a7eec5641fa9cc6c",
+      "bytes": 9002
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-verify/scripts/observe-transition.mjs",
@@ -1673,18 +1703,18 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "38dc55e451d339b37c740c10f7beb97a365c5cdb119b7a3c649dfe578af3a22d",
-      "bytes": 11755
+      "sha256": "1f57ac88cc60b4c69c99271d9a36e4d32f994f9e60621c4053284d3259401d40",
+      "bytes": 12101
     },
     {
       "path": "APP-PLAYBOOKS.md",
-      "sha256": "27f377812cf7613f8d0e68da815dd732507ebc6ce938df721d3c78f56189844f",
-      "bytes": 18042
+      "sha256": "477e6733d9f62d1ebd27dafb7a12c037273e6ad9307cf058422cb3e98cc8a905",
+      "bytes": 18035
     },
     {
       "path": "ARCHITECTURE.md",
-      "sha256": "5194417e2f98922706feb0949258d2aab7778b6adad84fbc0f85d8032a10b9b4",
-      "bytes": 13422
+      "sha256": "de02b48c950679e500aa576d3282bf2b4a3d72c34459f4ae21173aa11d1c50d8",
+      "bytes": 13423
     },
     {
       "path": "BRAND-RECIPES.md",
@@ -1693,8 +1723,8 @@
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "d362a4396f86a897ad587c7970fca0bed5245682fa0e17201b847c3ac2a1d797",
-      "bytes": 50212
+      "sha256": "942ec76d2dbf27062362b68997579c4f48deba02728b5cc820c58fe4ac0004ae",
+      "bytes": 50675
     },
     {
       "path": "CRAFT-BASELINE.md",
@@ -1753,8 +1783,8 @@
     },
     {
       "path": "UPDATE.md",
-      "sha256": "9b9b046443c27ae239fe432c92554c47aa16c5df1c858024906deb016bd30962",
-      "bytes": 8672
+      "sha256": "c333f1d06cef141a9875ece657c85cda9ccc66aa6026f96d0c9122fffc3e633e",
+      "bytes": 9059
     },
     {
       "path": "UX-WRITING.md",

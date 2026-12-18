@@ -1,10 +1,10 @@
 # StyleSeed — Agent Router
 
-StyleSeed gives a product that has no design system a starting one. Setup proposes a brand recipe, a palette
-(built from a key colour when the person supplies one), and control and text sizes, and the person decides. A
-brand recipe is StyleSeed's default and is not measured. Control height and text size come with counts from
-public design systems where the shipped evidence has them; the other sizes are StyleSeed's defaults and are
-labelled so. A newer measurement of seven design systems is at https://styleseed-demo.vercel.app/systems;
+StyleSeed gives a product that has no design system a starting one. Setup chooses a brand recipe and a palette
+(built from a key colour), draws one small screen of the product with them, and asks the person whether to build
+it like that. A brand recipe is StyleSeed's default and is not measured. For a person who wants to decide the
+sizes, control height and text size come with counts from public design systems where the shipped evidence has
+them; the other sizes are StyleSeed's defaults and are labelled so. A newer measurement of seven design systems is at https://styleseed-demo.vercel.app/systems;
 setup can take a project's control height and button and field corners from one of them, after drawing them.
 The goal is to make expert design judgment repeatable by coding agents, not to replace experts with aesthetic
 preferences. Expert-level output and universal design-system import are not established capabilities; human
@@ -29,7 +29,7 @@ review still matters.
    Installation is not proof these checks ran. A score does not replace human acceptance.
 
 Do not load `llms-full.txt` after resolution succeeds. It is an archive/debug mirror, not the
-default context. The resolver normally emits a targeted 10–20 KB bundle instead of the full
+default context. The resolver normally emits a targeted bundle of about 30 KB instead of the full
 handbook.
 
 ## Start from the user's problem
@@ -91,7 +91,7 @@ Example: https://styleseed-demo.vercel.app/fix-ui-spacing
 
 There is no single best one. It depends on what the product is and who uses it. Start from a few decisions that fit together: a look, a key colour, and how tall and how round the controls are. Before you pick, look at how public design systems draw the same parts. When a tool recommends something, ask where the recommendation comes from. A value measured on public design systems is evidence. A default is a starting point.
 
-StyleSeed’s setup recommends one of its built-in looks for the kind of product and says that this is its own default, not a measured value. For control height and text size it shows counts from public design systems where it has them; its other sizes are its own defaults and are labelled so. Setup can take the button height and the button and field corners from one of the measured systems: it draws them and asks before recording them.
+StyleSeed’s setup picks one of its built-in looks for the kind of product, draws a small screen of your product with it, and asks whether to build it like that. It says that the look is its own default, not a measured value. It can take the button height and the button and field corners from one of the measured systems instead: it draws them and asks before recording them. If you want to decide the sizes yourself, it shows counts from public design systems for control height and text size where it has them; its other sizes are its own defaults and are labelled so.
 
 Guide and prompt: https://styleseed-demo.vercel.app/faq#which-design-system
 Evidence: https://styleseed-demo.vercel.app/systems

@@ -28,7 +28,7 @@ Each domain sets positions on seven dials, plus signature patterns and traps:
 > accessibility, and cross-artifact coherence always hold. Cards, number ratios, shadow levels,
 > and color-role counts are contextual decisions owned by the selected grammar and adapter.
 
-`/ss-setup` already asks for the app type — load the matching playbook before
+`/ss-setup` works out the app type — load the matching playbook before
 scaffolding, and re-read it from `/ss-page`.
 
 ---

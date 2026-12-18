@@ -8,13 +8,14 @@
 // states what was measured, on how many systems of which kind, and leaves the value to the person. Nothing is
 // scored, nothing gates, and no entry it prints compiles: `approvedBy` and `date` stay empty until the
 // person who decides puts their name on it. A pick (WO-20 C, proposePick) reads one of the measured systems of the
-// page from measured-systems.json and prints what taking it would change, with the entries that record it; its
-// drawing (WO-20 D, pickDrawing) shows the sizes now and with the system side by side. The drawing of a default
-// height (WO-20 D.4, heightDrawing) shows the height drawn now and the new one; renderDrawing draws both.
+// page from measured-systems.json and prints what taking it would change, with the entries that record it. Three
+// drawings show a small screen of the product in its own colours and words (renderDrawing): the look as the project
+// draws it (WO-27, lookDrawing), now and with a picked system (pickDrawing), and now and at another default height
+// (heightDrawing).
 // Pure: no I/O, no clock; the same input gives the same bytes.
 import { FACT_LEDGER, isApproved, proposeDecisions } from "./reference-contract.mjs";
 import { defaultHeightSource, parseDefaultHeight } from "./runtime-contract.mjs";
-import { systemCssDraws } from "./system-css.mjs";
+import { LOOK_VALUE, ROW_NAMES, lookCssError, systemCssDraws, systemSizesTable } from "./system-css.mjs";
 
 export const PROPOSAL_VERSION = 2;
 // A corpus value is proposed when it leads on at least minLineages measured systems, on at least
@@ -57,6 +58,7 @@ const AXIS_DEF = new Map(PROPOSAL_AXES.map((entry) => [entry.axis, entry]));
 const cornerClause = (v) => (v === 0 ? "have square corners" : v === 999 ? "are pills" : `use ${an(v)} ${v}px corner`);
 const cornerWords = (v) => (v === 0 ? "square corners" : v === 999 ? "pill corners" : `${v}px`);
 const isCorner = (value) => Number.isInteger(value) && value >= 0 && (value <= 200 || value === 999);
+const CORNERS_NOT_IN_TABLE = "The drift table does not compare a button's or a field's corner.";
 export const RECORD_ONLY_DEF = Object.freeze({
   controlRadius: Object.freeze({ axis: "controlRadius", title: "Control corner", unit: "px", sentence: (v) => `Buttons and the other controls that share their corner ${cornerClause(v[0])}.` }),
   fieldRadius: Object.freeze({ axis: "fieldRadius", title: "Field corner", unit: "px", sentence: (v) => `Inputs, selects, and textareas ${cornerClause(v[0])}.` }),
@@ -89,7 +91,7 @@ function checker(file, hint = REBUILD) {
   return { fail, keys, array, version };
 }
 const PACK_SCHEMA = 1;
-const DEFAULTS_SCHEMA = 2;
+const DEFAULTS_SCHEMA = 3;
 const viewportOk = (value) => value === "both" || (Number.isInteger(value) && value > 0);
 const bucketValueOk = (value) => (typeof value === "number" && Number.isFinite(value)) || typeof value === "boolean" || value === "mixed";
 
@@ -204,8 +206,10 @@ export function normalizeEngineDefaults(input, { file = "engine-defaults.json" }
   if (!Object.hasOwn(input.recipes, "default")) fail("recipes", "must hold `default` (the :root block of recipes.css), the control height of a project that names no recipe");
   const recipes = {};
   for (const [id, recipe] of Object.entries(input.recipes)) {
-    keys(recipe, RECIPE_KEYS, `recipes.${id}`);
-    recipes[id] = Object.fromEntries(RECIPE_KEYS.map((key) => [key, key === "controlHeight" ? positive(recipe[key], `recipes.${id}.${key}`) : numberOrNull(recipe[key], `recipes.${id}.${key}`)]));
+    keys(recipe, [...RECIPE_KEYS, "css"], `recipes.${id}`);
+    const cssError = lookCssError(recipe.css);
+    if (cssError) fail(`recipes.${id}.css`, cssError);
+    recipes[id] = { ...Object.fromEntries(RECIPE_KEYS.map((key) => [key, key === "controlHeight" ? positive(recipe[key], `recipes.${id}.${key}`) : numberOrNull(recipe[key], `recipes.${id}.${key}`)])), css: { ...recipe.css } };
   }
   keys(input.controlHeight, ["variable", "offsets"], "controlHeight");
   if (input.controlHeight.variable !== CONTROL_HEIGHT_VARIABLE) fail("controlHeight.variable", `must be "${CONTROL_HEIGHT_VARIABLE}"`);
@@ -652,7 +656,7 @@ export function proposeSystem(input) {
 // The proposal without `system`, and the recorded corners it was built with. The second proposal of
 // defaultHeightEntryFor is made here, never with proposeSystem: `system` offers an entry built from that second
 // proposal, so proposeSystem calling itself would never end.
-function proposeBlocks({ pack, defaults, project, context, references = [], own = null, rule = PROPOSAL_RULE }) {
+function proposeBlocks({ pack, defaults, project, context, references = [], own = null, measured = null, rule = PROPOSAL_RULE }) {
   if (own !== null && !(isObject(own) && isObject(own.values) && isObject(own.axes) && typeof own.path === "string")) throw new Error("own: pass the ownScreens result for the product's inventory, or null");
   const decisions = project.decisions ?? [];
   // The recorded corners (no scope, no exception on these axes) reach the `radii` block's engine default.
@@ -701,6 +705,8 @@ function proposeBlocks({ pack, defaults, project, context, references = [], own 
       fragmentOnly: pack.lineages.length - withScreens.length, screens: withScreens.reduce((sum, lineage) => sum + lineage.screens, 0),
       viewports: pack.run.viewports.map((pair) => pair[0]), touch: pack.run.touch === true,
       systems: pack.lineages.map((lineage) => ({ name: lineage.name, kind: lineage.kind, screens: lineage.screens, fragments: lineage.fragments })),
+      // The page of measured systems, when it shows a later run than these counts come from.
+      page: measured && measured.run > pack.run.id ? { run: measured.run, systems: measured.systems.length } : null,
     },
     rule: { ...rule }, ledger: { ...project.ledger }, axes,
   };
@@ -945,16 +951,9 @@ function readingSentence(measured, claim, source, value) {
   return ` From StyleSeed's reading of ${system.name}, run ${match[2]} (${MEASURED_PAGE}#${system.id}).`;
 }
 
-const ROW_NAMES = Object.freeze({
-  controlHeight: "Default height of controls (buttons, inputs, selects, tabs)",
-  controlRadius: "Corner of buttons and the controls that share it",
-  fieldRadius: "Corner of inputs, selects, and textareas",
-  insetRadius: "Corner of list rows",
-  surfaceRadius: "Corner of cards",
-  surfacePadding: "Padding inside a section card and the other pattern cards",
-  sectionGap: "Gap between sections",
-  pageGutter: "Side margin of the page",
-});
+// Where a field's corner comes from in a project without a registry when nothing records it: what the bundle says
+// (system-css.mjs), in words.
+const FIELD_NOT_SET = "no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner";
 
 /**
  * The system the project starts with: what the shipped components draw with its look, what its ledger records, and
@@ -1032,8 +1031,10 @@ function systemFor(input, proposal, corners) {
     : control.value === shipped.controlRadius
       ? (registry ? `recorded as ${control.id}; ${w.draws} the same corner.` : `recorded as ${control.id}. ${SYSTEM_CSS} sets it after a resolve, where the file is imported, and keeps it if the look changes.`)
       : (registry ? `recorded as ${control.id}. Not drawn for a registry project: the components draw ${w.corner(shipped.controlRadius)}.` : `recorded as ${control.id}. ${SYSTEM_CSS} draws it after a resolve, where the file is imported, in place of ${w.corner(shipped.controlRadius)}.`);
-  const fieldFrom = !field ? "the skin, not measured; no brand recipe sets it"
-    : registry ? `recorded as ${field.id}. Not drawn for a registry project: the components draw the skin's corner.` : `recorded as ${field.id}. ${SYSTEM_CSS} draws it after a resolve, where the file is imported, in place of the skin's corner.`;
+  // A registry project's fields are the shipped Input, whose corner is the skin's. In a lock project a field may also
+  // be one the agent wrote, which reads the list-row corner (the bundle says so).
+  const fieldFrom = !field ? (registry ? "the skin, not measured; no brand recipe sets it" : FIELD_NOT_SET)
+    : registry ? `recorded as ${field.id}. Not drawn for a registry project: the components draw the skin's corner.` : `recorded as ${field.id}. ${SYSTEM_CSS} draws it after a resolve, where the file is imported.`;
   // WO-20 C: a recorded value taken from a measured system says so, read from the entry's source and the file alone.
   const decisionOf = (corner) => (corner ? (project.decisions ?? []).find((entry) => entry.id === corner.id) ?? null : null);
   const readFrom = {
@@ -1044,7 +1045,7 @@ function systemFor(input, proposal, corners) {
   const rows = [
     { key: "controlHeight", value, from },
     { key: "controlRadius", value: cornerValue(control ? control.value : shipped.controlRadius), from: controlFrom },
-    { key: "fieldRadius", value: field ? cornerValue(field.value) : "the skin's corner", from: fieldFrom },
+    { key: "fieldRadius", value: field ? cornerValue(field.value) : registry ? "the skin's corner" : "not set", from: fieldFrom },
     { key: "insetRadius", value: cornerValue(shipped.insetRadius), from: plain },
     { key: "surfaceRadius", value: cornerValue(shipped.surfaceRadius), from: plain },
     { key: "surfacePadding", value: pxValue(shipped.surfacePadding), from: plain },
@@ -1054,7 +1055,7 @@ function systemFor(input, proposal, corners) {
 
   // Under the table: the corner note, then the touch floor of the default height drawn here.
   const notes = [];
-  if (control || field) notes.push("The drift report does not check a button's or a field's corner.");
+  if (control || field) notes.push(CORNERS_NOT_IN_TABLE);
   const drawnHere = heightRow === "H1" && !registry ? D : X;
   if (touch && drawnHere < TOUCH_FLOOR.px) notes.push(`Floor: rule \`${TOUCH_FLOOR.rule}\` says "${TOUCH_FLOOR.clause}". The default height drawn here, ${drawnHere}px, is under it.`);
 
@@ -1114,7 +1115,7 @@ export function renderProposalMarkdown(p, { command = commandFor(p.inputs) } = {
   for (const note of system.notes) out.push(note, "");
   out.push("## To take it", "", ...takeLines(system, command, p.inputs.mode === "registry"), "");
   out.push("## Details and counts", "");
-  out.push(`- Corpus: run \`${p.pack.run}\`. ${plural(p.pack.withScreens, "design system", "design systems")} measured on full product screens (${plural(p.pack.productSystems, "product system", "product systems")}, ${plural(p.pack.kits, "kit", "kits")}; ${plural(p.pack.screens, "published demo screen", "published demo screens")})${fragmentOnly}. Desktop consoles at ${p.pack.viewports[0]} wide${p.pack.viewports[1] ? `, the same pages narrowed to ${p.pack.viewports[1]}` : ""}; ${p.pack.touch ? "touch input measured" : "no touch measurement"}. One system counts once.`);
+  out.push(`- Corpus: run \`${p.pack.run}\`. ${plural(p.pack.withScreens, "design system", "design systems")} measured on full product screens (${plural(p.pack.productSystems, "product system", "product systems")}, ${plural(p.pack.kits, "kit", "kits")}; ${plural(p.pack.screens, "published demo screen", "published demo screens")})${fragmentOnly}. Desktop consoles at ${p.pack.viewports[0]} wide${p.pack.viewports[1] ? `, the same pages narrowed to ${p.pack.viewports[1]}` : ""}; ${p.pack.touch ? "touch input measured" : "no touch measurement"}. One system counts once.${p.pack.page ? ` ${MEASURED_PAGE} shows ${plural(p.pack.page.systems, "system", "systems")} from the later run \`${p.pack.page.run}\`; these counts are of ${p.pack.withScreens}, from the earlier run \`${p.pack.run}\`.` : ""}`);
   out.push(`- Project: page \`${p.inputs.page}\` (corpus rows: ${p.inputs.pageRow === "all" ? "all page types pooled" : p.inputs.pageRow}) · density \`${p.inputs.density ?? "not set"}\` · brand recipe \`${p.inputs.recipe ?? "not resolved"}\` · ledger \`${p.ledger.path}\` (${plural(p.ledger.entries, "entry", "entries")}; next id \`${p.ledger.nextId}\`)`);
   out.push(`- Rule: a corpus value is proposed when it leads on at least ${p.rule.minLineages} measured systems, on at least ${share} of the systems measured for its row, with at least ${plural(p.rule.minProductSystems, "product system", "product systems")} among them. Below that the counts are shown and nothing is proposed.`);
   if (p.inputs.surface === "touch" && !p.pack.touch) out.push("- **This run holds no touch measurement, so nothing below is proposed from the corpus.** To get a measured basis, measure a reference you choose or your own screens and pass it with `--reference <slug>`.");
@@ -1172,11 +1173,13 @@ export function renderProposalMarkdown(p, { command = commandFor(p.inputs) } = {
 
 export const PICK_VERSION = 1;
 const PILL = 999;
+// A pick and the look's drawing are refused in a registry project with one sentence.
+const NO_REGISTRY = "works in a project without a registry, after a resolve: a registry project does not draw a recorded height or corner.";
 // The refusals of `propose-system.mjs --like`, each one sentence (the command prints them and exits 1).
 export const LIKE_REFUSALS = Object.freeze({
   flag: (flag) => `--like does not take ${flag}: a pick reads only the project, --surface, and --page.`,
-  registry: "`--like` works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height or corner.",
-  artifact: "--like does not take --artifact: a project set up with a lock has no artifacts.",
+  registry: `\`--like\` ${NO_REGISTRY}`,
+  artifact: "--like does not take --artifact: a project without a registry has no artifacts.",
   unknown: (id, measured) => `--like ${id}: not one of the measured systems (${measured.systems.map((system) => system.id).join(", ")}); see ${MEASURED_PAGE}.`,
 });
 // The three sizes a pick can bring, in the order of Part S's table; each row's name is that table's.
@@ -1186,6 +1189,8 @@ const PICK_ROWS = Object.freeze([
   Object.freeze({ what: "fieldCorner", claim: "field.radius", key: "fieldRadius", axis: "fieldRadius" }),
 ]);
 const cornerReading = (value) => (value === PILL ? "pills" : value === 0 ? "square corners" : `${value}px corners`);
+// The value of a pick's row with the system: its reading where an entry would record it, else what is drawn now.
+const withSystem = (row) => (row.outcome === "entry" ? row.reading.value : row.now.value);
 const projectWideOn = (decisions, axis) => decisions.find((entry) => entry.kind === "decision" && entry.axis === axis && !entry.scope) ?? null;
 
 /**
@@ -1274,10 +1279,10 @@ export function proposePick(input, measured, id) {
  * @param {object} pick from proposePick
  * @param {{ledgerAt?: string, command?: string, drawing?: string|null}} [options] the ledger's path as the placing
  *   sentences name it, the command prefix printed before `--default-height` (propose-system.mjs passes the one that
- *   carries `--page`), and the project-relative path of the drawing `--draw` wrote (WO-20 D), which replaces
- *   "Nothing was written." with the sentence that names it
+ *   carries `--page`), the project-relative path of the drawing `--draw` wrote (WO-20 D), which replaces
+ *   "Nothing was written." with the sentence that names it, and the lines about that drawing (drawingNotes)
  */
-export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json", command = `propose-system.mjs --project-root . --surface ${pick.surface}`, drawing = null } = {}) {
+export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json", command = `propose-system.mjs --project-root . --surface ${pick.surface}`, drawing = null, notes = [] } = {}) {
   const { name } = pick.system;
   const look = pick.look.recipe ? `the brand recipe \`${pick.look.recipe}\`` : "StyleSeed's default look";
   const cornerValue = (value) => (value === PILL ? "pills" : value === 0 ? "square" : `${value}px`);
@@ -1297,9 +1302,10 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
   out.push(`${name} is one of ${pick.count} public design systems StyleSeed measured on ${pick.system.run}, on ${pick.system.screens} of its published demo screens. The readings are StyleSeed's own; StyleSeed is not affiliated with ${name}.`);
   out.push(`Taking it would change ${changed === 0 ? "none of the three" : changed === 1 ? "one of the three" : changed === 2 ? "two of the three" : "all three"} sizes a pick can bring. ${drawing === null ? "Nothing was written." : `Nothing was recorded; the drawing is at \`${drawing}\`.`}`);
   out.push(`Every reading, screen by screen: ${pick.system.page}`, "");
+  if (drawing !== null) for (const note of notes) out.push(note, "");
 
   const nowText = (row) => {
-    if (row.now.value === null) return row.what === "fieldCorner" ? "the skin's corner" : `not a fixed value, ${look}`;
+    if (row.now.value === null) return row.what === "fieldCorner" ? "not set" : `not a fixed value, ${look}`;
     return `${valueOf(row, row.now.value)}, ${row.now.from === "recorded" ? `recorded as ${row.now.id}` : look}`;
   };
   const thenText = (row) => {
@@ -1313,6 +1319,9 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
     return row.why === "touch-floor" ? `${text}; under the ${TOUCH_FLOOR.px}px floor for touch (rule \`${TOUCH_FLOOR.rule}\`)` : text;
   };
   out.push("## What it changes", "", `| | Now | With ${name} | Measured there |`, "|---|---|---|---|", ...pick.rows.map((row) => `| ${row.name} | ${nowText(row)} | ${thenText(row)} | ${measuredText(row)} |`), "");
+  const [tall] = pick.rows;
+  if (["entry", "same"].includes(tall.outcome) && tall.beside.value !== tall.reading.value) out.push(`${tall.beside.value === null ? "The height of fields was not measured there" : tall.beside.value === "mixed" ? "The height of fields has no single value there" : `Fields are about ${tall.beside.value}px there`}: here a field takes the buttons' height.`, "");
+  if (pick.rows.find((row) => row.what === "fieldCorner").now.value === null) out.push(`The corner of fields is not set today: ${FIELD_NOT_SET}.`, "");
 
   const [table, menu] = pick.notApplied.map((item) => item.reading);
   const notApplied = table.value !== null && menu.value !== null
@@ -1320,7 +1329,7 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
     : table.value !== null ? `Table rows (${said(table, true)} there) are shown on the page and not recorded; menu items were not measured there. The shipped components cannot draw either from a recorded value yet.`
       : menu.value !== null ? `Menu items (${said(menu, true)} there) are shown on the page and not recorded; table rows were not measured there. The shipped components cannot draw either from a recorded value yet.`
         : "Table rows and menu items were not measured there; the shipped components could not draw them from a recorded value yet.";
-  out.push("## What stays", "", `- Cards, panels, and list rows keep the corners of ${look}; gaps and text sizes stay.`, `- ${notApplied}`, "");
+  out.push("## What stays", "", `- Cards, panels, and list rows keep the corners of ${look}; gaps and text sizes stay.${drawing === null ? "" : " The drawing has them as the bundle lists them under \"Sizes this project draws\"."}`, `- ${notApplied}`, "");
 
   const placing = (row, optional = false) => {
     if (row.place.append) return `Append it to ${ledgerAt} as ${row.place.append}${optional ? ", the next free id; if entries were added since, run the command again." : "."}`;
@@ -1339,7 +1348,7 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
     if (height) {
       const id = height.place.append ?? height.place.replace;
       const sizes = pick.look.values.filter((value) => !height.entry.values.includes(value));
-      out.push(`The drift report then reads any control height outside \`${id}\`'s values as \`violates\`${sizes.length ? `; where the file is not imported the components keep ${pick.look.height}px and it reads ${valuesText(sizes, "px")} so` : ""}. It does not check the corners.`, "");
+      out.push(`The drift report then reads any control height outside \`${id}\`'s values as \`violates\`${sizes.length ? `; where the file is not imported the components keep ${pick.look.height}px and it reads ${valuesText(sizes, "px")} so` : ""}. ${CORNERS_NOT_IN_TABLE}`, "");
     }
   } else {
     const thing = { height: "the buttons' height", controlCorner: "the buttons' corner", fieldCorner: "the fields' corner" };
@@ -1351,7 +1360,8 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
     out.push(`Nothing to record: ${pick.rows.map(reason).join("; ")}.`, "");
   }
   const heightRow = pick.rows.find((row) => row.what === "height");
-  if (heightRow.why === "touch-floor" && heightRow.now.value < TOUCH_FLOOR.px) out.push(`To record a ${TOUCH_FLOOR.px}px default with the sizes around it: \`${command} --default-height ${TOUCH_FLOOR.px}\`.`, "");
+  const under = [heightRow.now.value, withSystem(heightRow)].find((value) => value < TOUCH_FLOOR.px);
+  if (pick.surface === "touch" && under !== undefined) out.push(...touchLines(under, command, drawing !== null), "");
 
   const optional = pick.rows.find((row) => row.outcome === "optional");
   if (optional) {
@@ -1375,122 +1385,299 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
   return out.join("\n");
 }
 
-// --- the drawing of a pick (WO-20 D) ---------------------------------------------------------------------------
+// --- the drawings (WO-20 D, WO-27) -----------------------------------------------------------------------------
 
-// A corner the proposer does not know is drawn at 6px: a field whose corner the project does not record takes the
-// skin's corner, and the proposer does not know the project's theme (6px is Tailwind's `rounded-md`, the corner of
-// four of the seven skins); a control corner that is not a plain number in the recipe values is drawn the same way.
-// The caption says so in both cases.
-export const DRAWN_UNKNOWN_CORNER = 6;
+// `--draw` alone in a registry project, refused.
+export const LOOK_DRAWING_REGISTRY = `\`--draw\` ${NO_REGISTRY}`;
+// `--default-height <px> --draw` in a registry project, refused: the recorded height would not be drawn.
+export const HEIGHT_DRAWING_REGISTRY = "`--default-height <px> --draw` works in a project without a registry, after a resolve: a registry project does not draw a recorded height.";
 
-// One panel of a drawing: the px it is drawn at and its caption. A corner the proposer does not know is null here and
-// is drawn at DRAWN_UNKNOWN_CORNER; the caption says so.
-function drawnPanel(title, h, c, f) {
-  const shown = `shown at ${DRAWN_UNKNOWN_CORNER}px`;
+// The colours of a drawing: these roles of `.styleseed/palette.json`, or the greys when one of them cannot be read.
+// All or none: one grey beside the project's colours could make a text unreadable.
+export const DRAWING_GREYS = Object.freeze({
+  background: "#F5F5F5", surface: "#FFFFFF", chrome: "#E5E5E5", foreground: "#111111", mutedForeground: "#555555",
+  chromeForeground: "#111111", border: "#CFCFCF", primary: "#111111", primaryForeground: "#FFFFFF",
+});
+/**
+ * The roles a drawing uses, read from a parsed `.styleseed/palette.json`, or null when one is missing or is not
+ * `#RRGGBB`.
+ * @param {unknown} palette
+ * @returns {Record<string, string> | null}
+ */
+export function drawingColours(palette) {
+  const roles = palette?.roles;
+  if (!roles || typeof roles !== "object" || Array.isArray(roles)) return null;
+  const names = Object.keys(DRAWING_GREYS);
+  if (!names.every((name) => Object.hasOwn(roles, name) && typeof roles[name] === "string" && /^#[0-9A-Fa-f]{6}$/u.test(roles[name]))) return null;
+  return Object.fromEntries(names.map((name) => [name, roles[name]]));
+}
+
+// The words of a drawing, in English, about no product in particular. `--words` replaces any of them; the heading and
+// the titles of the panels come from the drawing itself (pickDrawing, heightDrawing, lookDrawing).
+const DRAWING_WORDS = Object.freeze({
+  lang: "en", title: "This week", rows: Object.freeze([["Planned", "12"], ["In progress", "5"], ["Done", "3"]]),
+  field: "Title", placeholder: "A few words", secondary: "Cancel", primary: "Save",
+});
+const WORD_KEYS = ["lang", "heading", "now", "then", "other", "title", "rows", "field", "placeholder", "secondary", "primary"];
+// A character a person sees: not a space, not a control or format character, and not one that is drawn as nothing
+// (zero-width characters, Hangul fillers, the blank braille pattern).
+const VISIBLE = /[^\p{White_Space}\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
+// Control characters, line and paragraph separators, and the controls that turn or isolate the direction of the text
+// around them. A right-to-left text needs none of these; its marks U+200E, U+200F, and U+061C are taken.
+const UNPRINTED = /[\p{Cc}\p{Zl}\p{Zp}\u202A-\u202E\u2066-\u2069]/u;
+const isWords = (value) => typeof value === "string" && VISIBLE.test(value) && [...value].length <= 60 && !UNPRINTED.test(value);
+/**
+ * The words file of a drawing, checked: every key is optional, an unknown one or one of the wrong type is refused by
+ * name. `lang` is a BCP 47 tag; `rows` is one to three pairs of label and value; every text has 1 to 60 characters,
+ * at least one of them visible, and no control character or direction control.
+ * @param {unknown} raw the parsed file
+ * @param {{file?: string}} [options] the path the refusals name
+ */
+export function normalizeDrawingWords(raw, { file = "the words file" } = {}) {
+  const refuse = (message) => { throw new Error(`--words ${file}: ${message}`); };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) refuse(`must be an object with any of the keys ${WORD_KEYS.join(", ")}`);
+  for (const [key, value] of Object.entries(raw)) {
+    if (!WORD_KEYS.includes(key)) refuse(`unknown key "${key}"; the keys are ${WORD_KEYS.join(", ")}`);
+    if (key === "lang") {
+      if (typeof value !== "string" || value.length > 35 || !/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/u.test(value)) refuse("\"lang\" must be a language tag such as ko, en, or pt-BR");
+    } else if (key === "rows") {
+      if (!Array.isArray(value) || value.length < 1 || value.length > 3 || !value.every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isWords))) refuse("\"rows\" must be one to three [label, value] pairs, each text 1 to 60 characters, at least one of them visible, without control characters or direction controls");
+    } else if (!isWords(value)) refuse(`"${key}" must be a text of 1 to 60 characters, at least one of them visible, without control characters or direction controls`);
+  }
+  return Object.fromEntries(WORD_KEYS.filter((key) => Object.hasOwn(raw, key)).map((key) => [key, key === "rows" ? raw.rows.map((pair) => [...pair]) : raw[key]]));
+}
+
+// One panel of a drawing: which one it is (the key of its title in the words file), its English title, and the size
+// variables it is drawn at. A field whose corner nothing records is drawn with the corner of list rows, as the bundle
+// tells the agent to write it.
+function drawnPanel(key, title, css, { height, control, field }) {
+  const text = (value, variable) => (value === null ? css[variable] : `${value}px`);
   return {
+    key,
     title,
-    height: h,
-    control: c ?? DRAWN_UNKNOWN_CORNER,
-    field: f ?? DRAWN_UNKNOWN_CORNER,
-    caption: `controls ${h}px · buttons ${c === null ? `a corner that is not a fixed value (${shown})` : cornerReading(c)} · fields ${f === null ? `your theme's corner (${shown})` : cornerReading(f)}`,
+    sizes: {
+      "--ss-control-height": `${height}px`,
+      "--ss-control-radius": text(control, "--ss-control-radius"),
+      "--ss-field-radius": text(field, "--ss-inset-radius"),
+      "--ss-surface-radius": css["--ss-surface-radius"],
+      "--ss-surface-border-width": css["--ss-surface-border-width"],
+      "--ss-surface-padding": css["--ss-surface-padding"],
+      "--ss-section-gap": css["--ss-section-gap"],
+      "--ss-page-gutter": css["--ss-page-gutter"],
+    },
   };
+}
+const lookCss = (defaults, recipe) => defaults.recipes[recipe ?? "default"].css;
+// What the project draws today: the recorded default height where `.styleseed/system.css` draws it (row H1), else the
+// look's; the recorded corners, else null.
+const drawnToday = (system) => ({
+  height: system.heightRow === "H1" ? system.recorded : system.look.height,
+  control: system.corners.controlRadius?.value ?? null,
+  field: system.corners.fieldRadius?.value ?? null,
+});
+// In a product used by touch a control is drawn at 44px or more, as the bundle tells the agent to write it.
+const drawnHeight = (height, surface) => (surface === "touch" ? Math.max(TOUCH_FLOOR.px, height) : height);
+
+/**
+ * The drawing `propose-system.mjs --draw` writes, as data: one panel, the look as the project draws it today.
+ * @param {object} proposal from proposeSystem, in a project without a registry
+ * @param {object} defaults engine defaults, normalized
+ * @returns {{heading: string, panels: {key: string, title: string|null, sizes: Record<string, string>}[]}}
+ */
+export function lookDrawing(proposal, defaults) {
+  if (proposal.inputs.mode === "registry") throw new Error(LOOK_DRAWING_REGISTRY);
+  const { system } = proposal;
+  const today = drawnToday(system);
+  return { heading: "A small screen of your product", panels: [drawnPanel("look", null, lookCss(defaults, system.look.recipe), { ...today, height: drawnHeight(today.height, proposal.inputs.surface) })] };
 }
 
 /**
  * The drawing `propose-system.mjs --like <id> --draw` writes, as data: one panel for what the project draws now, one
  * for what it would draw with the system (the reading of a row whose outcome is `entry`, what it draws now for every
- * other outcome), and, only when the control corner is `optional`, a third with the optional entry's corner. Each
- * panel holds the px it is drawn at and its caption. Read from the pick alone; renderDrawing renders it.
+ * other outcome), and, only when the control corner is `optional`, a third with the optional entry's corner. Read from
+ * the pick and the look's sizes alone; renderDrawing renders it.
  * @param {object} pick from proposePick
- * @returns {{heading: string, panels: {title: string, height: number, control: number, field: number, caption: string}[]}}
+ * @param {object} defaults engine defaults, normalized
+ * @returns {{heading: string, panels: {key: string, title: string, sizes: Record<string, string>}[]}}
  */
-export function pickDrawing(pick) {
+export function pickDrawing(pick, defaults) {
   const { name } = pick.system;
   const [height, control, field] = ["height", "controlCorner", "fieldCorner"].map((what) => pick.rows.find((row) => row.what === what));
-  const withSystem = (row) => (row.outcome === "entry" ? row.reading.value : row.now.value);
-  const panels = [
-    drawnPanel("Now", height.now.value, control.now.value, field.now.value),
-    drawnPanel(`With ${name}`, withSystem(height), withSystem(control), withSystem(field)),
-  ];
-  if (control.outcome === "optional") panels.push(drawnPanel(`With ${name}, ${control.why === "becomes-pill" ? "pill buttons" : "buttons that are not pills"}`, withSystem(height), control.entry.values[0], withSystem(field)));
+  // A corner that is the look's goes in as the look's own text (null here), also where that is not a plain px.
+  const corner = (row, value) => (row.now.from === "look" && value === row.now.value ? null : value);
+  const panel = (key, title, of) => drawnPanel(key, title, lookCss(defaults, pick.look.recipe), {
+    height: drawnHeight(of(height), pick.surface), control: corner(control, of(control)), field: corner(field, of(field)),
+  });
+  const panels = [panel("now", "Now", (row) => row.now.value), panel("then", `With ${name}`, withSystem)];
+  if (control.outcome === "optional") panels.push(panel("other", `With ${name}, ${control.why === "becomes-pill" ? "round buttons" : "buttons that are not round"}`, (row) => (row === control ? control.entry.values[0] : withSystem(row))));
   return { heading: `${name}: what would change`, panels };
 }
 
-// `--default-height <px> --draw` in a registry project, refused: the recorded height would not be drawn.
-export const HEIGHT_DRAWING_REGISTRY = "`--default-height <px> --draw` works in a project set up with a lock (`STYLESEED.md`): a registry project does not draw a recorded height.";
-
 /**
  * The drawing `propose-system.mjs --default-height <px> --draw` writes, as data (WO-20 D.4): `Now`, the default control
- * height the components draw in this project today (the recorded default where `.styleseed/system.css` draws it, row
- * H1, else the look's), with today's button and field corners as a pick reads them; and `<px>px`, the new height with
- * the same corners. Read from the proposal's `system` and the engine defaults alone; renderDrawing renders it.
+ * height the components draw in this project today, and the new height, both with today's corners and the look's other
+ * sizes. Both heights are drawn as they are, also on touch: the command is about the height itself. The px are in what
+ * the command prints, not in the drawing.
  * @param {object} proposal from proposeSystem, in a project without a registry
  * @param {object} defaults engine defaults, normalized
  * @param {number} height the default control height in px
- * @returns {{heading: string, panels: {title: string, height: number, control: number, field: number, caption: string}[]}}
+ * @returns {{heading: string, panels: {key: string, title: string, sizes: Record<string, string>}[]}}
  */
 export function heightDrawing(proposal, defaults, height) {
   if (proposal.inputs.mode === "registry") throw new Error(HEIGHT_DRAWING_REGISTRY);
   if (!Number.isSafeInteger(height) || height < 1) throw new Error(`--default-height ${height}: give the default control height as a whole number of px, for example --default-height 32`);
   const { system } = proposal;
-  const shipped = defaults.recipes[system.look.recipe ?? "default"];
-  const now = system.heightRow === "H1" ? system.recorded : system.look.height;
-  const control = system.corners.controlRadius ? system.corners.controlRadius.value : shipped.controlRadius ?? null;
-  const field = system.corners.fieldRadius ? system.corners.fieldRadius.value : null;
-  return { heading: `Default control height ${height}px: what would change`, panels: [drawnPanel("Now", now, control, field), drawnPanel(`${height}px`, height, control, field)] };
+  const today = drawnToday(system);
+  const css = lookCss(defaults, system.look.recipe);
+  const then = height > today.height ? "With taller controls" : height < today.height ? "With shorter controls" : "With the same height";
+  return { heading: "The height of controls: what would change", panels: [drawnPanel("now", "Now", css, today), drawnPanel("then", then, css, { ...today, height })] };
 }
 
-const escapeHtml = (text) => String(text).replace(/[&<>"]/gu, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[ch]);
+// The line --default-height prints on stderr about its drawing: the two heights, which the drawing does not name, and
+// where a field's corner comes from when nothing records it.
+export function heightDrawingLine(proposal, height) {
+  const today = drawnToday(proposal.system);
+  return `The drawing shows the controls at ${today.height}px, as now, and at ${height}px.${today.field === null ? ` The corner of fields is not set: ${FIELD_NOT_SET}.` : ""}`;
+}
+
+// The touch floor, for the agent: what is built instead of an entry, and the one project that records one.
+function touchLines(height, command, drawn) {
+  return [
+    "## On touch",
+    "",
+    `${height}px is under the floor of rule \`${TOUCH_FLOOR.rule}\` ("${TOUCH_FLOOR.clause}").${drawn ? ` The drawing shows the controls at ${TOUCH_FLOOR.px}px.` : ""} Write controls as \`max(${TOUCH_FLOOR.px}px, var(--ss-control-height))\`, as the bundle says. Nothing is recorded for it and no name is asked. One exception: a project that copied \`engine/components\` records the entry \`${command} --default-height ${TOUCH_FLOOR.px}\` prints, because those components read the variable alone.`,
+  ];
+}
 
 /**
- * A drawing as one self-contained HTML page: no script, no external resource, inline CSS, the system font stack.
- * Each panel draws a field and a row of two buttons at its sizes, side by side, stacked under 640px. Rendered from
- * the drawing alone; every text is escaped.
- * @param {{heading: string, panels: object[]}} drawing from pickDrawing or heightDrawing
+ * The document of the look's drawing, for the agent: every size the drawing uses, where each comes from, and that
+ * there is nothing to record.
+ * @param {object} proposal from proposeSystem, in a project without a registry
+ * @param {object} defaults engine defaults, normalized
+ * @param {{decisions?: object[], command: string, drawing: string, coloured: boolean, keyLine?: string|null}} options the normalized ledger,
+ *   the command prefix printed before `--default-height`, the project-relative path of the drawing, whether the
+ *   project's palette was read, and the line about a key colour that is drawn as another one (keyColourLine)
  */
-export function renderDrawing(drawing) {
-  const px = (value) => {
-    if (!(typeof value === "number" && Number.isFinite(value) && value >= 0)) throw new Error(`drawing: ${value} is not a size in px`);
-    return `${value}px`;
+export function renderLookMarkdown(proposal, defaults, { decisions = [], command, drawing, coloured, keyLine = null }) {
+  const { system, inputs } = proposal;
+  const { recipe } = system.look;
+  const today = drawnToday(system);
+  const out = [`# ${recipe ? `The look \`${recipe}\`` : "StyleSeed's default look"}, drawn`, ""];
+  out.push(`One small screen at the sizes below. Nothing was recorded; the drawing is at \`${drawing}\`. Show the person the drawing; the table is for you.`, "");
+  for (const note of drawingNotes(defaults, recipe, coloured, keyLine)) out.push(note, "");
+  out.push(...systemSizesTable(decisions, { recipe, css: lookCss(defaults, recipe) }), "");
+  if (today.field === null) out.push("The drawing gives the field the corner of list rows. A copied StyleSeed Input takes its skin's corner instead.", "");
+  if (inputs.surface === "touch" && today.height < TOUCH_FLOOR.px) out.push(...touchLines(today.height, command, true), "");
+  out.push("## To take it", "", "Nothing to record: the sizes follow the look that the lock names, and what is recorded already stays. Ask for no name.", "");
+  return out.join("\n");
+}
+// Said in what a command prints when the drawing is grey.
+export const NO_COLOURS = "The drawing is grey: the roles of `.styleseed/palette.json` could not be read. Resolve again with the key colour, then draw again.";
+// A look without a border and without padding has no card: its rows lie on the page between rules.
+const hasNoCard = (sizes) => sizes["--ss-surface-padding"] === "0px" && sizes["--ss-surface-border-width"] === "0px";
+/**
+ * The line that says the filled button is not drawn in the key colour, with both values and the reason, or null when
+ * it is, or when the palette cannot be read. The reason is the generator's (palette-generator.mjs): it keeps the key's
+ * hue and takes lightness and chroma from the palette's character and mode. It does not ask whether a text could be read
+ * on the key colour itself, so the line does not say that it could not.
+ * @param {unknown} palette a parsed `.styleseed/palette.json`
+ * @returns {string | null}
+ */
+export function keyColourLine(palette) {
+  const key = palette?.input?.keyColor;
+  const colours = drawingColours(palette);
+  if (!colours || typeof key !== "string" || !/^#[0-9A-Fa-f]{6}$/u.test(key) || key.toUpperCase() === colours.primary.toUpperCase()) return null;
+  return `The key colour \`${key}\` is drawn as \`${colours.primary}\`: the palette keeps its hue and sets how light and how strong it is.`;
+}
+// What a command's document says about its drawing: that it is grey, which role each part has, and that the key colour
+// is drawn as another one.
+export function drawingNotes(defaults, recipe, coloured, keyLine = null) {
+  const card = hasNoCard(lookCss(defaults, recipe)) ? "the rows lie on it between `border` lines without a card, because this look has no card border and no padding" : "the card is `surface` with `border` lines";
+  return [
+    ...(coloured ? [] : [NO_COLOURS]),
+    `In the drawing the page is \`background\`, ${card}, the field and the plain button are \`surface\` with a \`mutedForeground\` edge, and the filled button is \`primary\`.`,
+    ...(keyLine === null ? [] : [keyLine]),
+  ];
+}
+
+const escapeHtml = (text) => String(text).replace(/[&<>"']/gu, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[ch]);
+
+/**
+ * A drawing as one self-contained HTML page: no script, no external resource, inline CSS, fonts of the system alone.
+ * Each panel is one small screen of the product at its sizes: the page with its side margin, a title, a card with
+ * rows of label and value, and after the section gap a field and two buttons. Panels stand side by side, stacked
+ * under 720px. A page text names no px and no look.
+ * @param {{heading: string, panels: object[]}} drawing from lookDrawing, pickDrawing, or heightDrawing
+ * @param {{colours?: Record<string, string>|null, words?: object|null}} [options] the roles (drawingColours; the greys
+ *   without them) and the checked words file (normalizeDrawingWords)
+ */
+export function renderDrawing(drawing, { colours = null, words = null } = {}) {
+  const c = colours ?? DRAWING_GREYS;
+  const w = { ...DRAWING_WORDS, ...(words ?? {}) };
+  const heading = w.heading ?? drawing.heading;
+  const single = drawing.panels.length === 1;
+  const panel = (p, index) => {
+    const style = Object.entries(p.sizes).map(([variable, value]) => {
+      if (!LOOK_VALUE.test(value)) throw new Error(`drawing: ${variable} ${value} is not a size`);
+      return `${variable}:${value}`;
+    }).join(";");
+    const title = w[p.key] ?? p.title;
+    const level = title === null ? "h2" : "h3";
+    return [
+      `<section class="panel" data-panel="${index + 1}">`,
+      ...(title === null ? [] : [`<h2 class="name">${escapeHtml(title)}</h2>`]),
+      `<div class="screen" style="${style}">`,
+      `<${level} class="title">${escapeHtml(w.title)}</${level}>`,
+      `<dl class="${hasNoCard(p.sizes) ? "rows flat" : "rows card"}">${w.rows.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>`,
+      "<div class=\"form\">",
+      `<label>${escapeHtml(w.field)}<input type="text" placeholder="${escapeHtml(w.placeholder)}" readonly></label>`,
+      `<div class="buttons"><button type="button" class="secondary">${escapeHtml(w.secondary)}</button><button type="button" class="primary">${escapeHtml(w.primary)}</button></div>`,
+      "</div>",
+      "</div>",
+      "</section>",
+    ].join("\n");
   };
-  const panel = (p, index) => [
-    `<section class="panel" data-panel="${index + 1}">`,
-    `<h2>${escapeHtml(p.title)}</h2>`,
-    `<label>Email<input type="email" placeholder="name@example.com" readonly style="height:${px(p.height)};border-radius:${px(p.field)}"></label>`,
-    `<div class="buttons"><button type="button" class="secondary" style="height:${px(p.height)};border-radius:${px(p.control)}">Cancel</button><button type="button" class="primary" style="height:${px(p.height)};border-radius:${px(p.control)}">Save</button></div>`,
-    `<p class="caption">${escapeHtml(p.caption)}</p>`,
-    "</section>",
-  ].join("\n");
   const css = [
     "*{box-sizing:border-box}",
     "html{-webkit-text-size-adjust:100%}",
-    "body{margin:0;padding:24px 16px;background:#fff;color:#111;font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif}",
-    "main{max-width:1200px;margin:0 auto}",
-    "h1{margin:0 0 16px;font-size:18px;line-height:1.4;font-weight:600}",
-    `.panels{display:grid;grid-template-columns:repeat(${drawing.panels.length},minmax(0,1fr));gap:16px}`,
-    "@media (max-width:639px){.panels{grid-template-columns:minmax(0,1fr)}}",
-    ".panel{min-width:0;border:1px solid #e5e5e5;border-radius:8px;padding:16px}",
-    "h2{margin:0 0 12px;font-size:15px;line-height:1.4;font-weight:600}",
-    "label{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}",
-    "input{display:block;width:100%;margin:0;border:1px solid #cfcfcf;background:#fff;color:#111;padding:0 12px;font:inherit;font-size:14px}",
-    ".buttons{display:flex;gap:8px;margin-top:12px}",
-    "button{margin:0;border:0;padding:0 16px;font:inherit;font-size:14px;font-weight:600;line-height:1}",
-    ".primary{background:#111;color:#fff}",
-    ".secondary{background:#e9e9e9;color:#111}",
-    ".caption{margin:12px 0 0;font-size:12px;line-height:1.5;color:#555}",
+    `body{margin:0;padding:32px 16px;background:${c.chrome};color:${c.foreground};font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}`,
+    `main{max-width:${drawing.panels.length * 480 + (drawing.panels.length - 1) * 24}px;margin:0 auto}`,
+    `h1{margin:0 0 20px;color:${c.chromeForeground};font-size:18px;line-height:1.4;font-weight:600}`,
+    `.panels{display:grid;grid-template-columns:repeat(${drawing.panels.length},minmax(0,1fr));gap:24px}`,
+    "@media (max-width:719px){.panels{grid-template-columns:minmax(0,1fr)}}",
+    ".panel{display:flex;flex-direction:column;min-width:0}",
+    `.name{margin:0 0 8px;color:${c.chromeForeground};font-size:15px;line-height:1.4;font-weight:600}`,
+    `.screen{flex:1;padding:calc(var(--ss-page-gutter) + 8px) var(--ss-page-gutter);border:1px solid ${c.border};background:${c.background}}`,
+    ".title{margin:0 0 16px;font-size:22px;line-height:1.3;font-weight:700}",
+    ".rows{margin:0}",
+    `.rows div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid ${c.border}}`,
+    `.rows dt{color:${c.mutedForeground}}`,
+    ".rows dd{margin:0;font-weight:600;text-align:end;font-variant-numeric:tabular-nums}",
+    `.card{padding:var(--ss-surface-padding);border:var(--ss-surface-border-width) solid ${c.border};border-radius:var(--ss-surface-radius);background:${c.surface}}`,
+    ".card div:first-child{padding-top:0;border-top:0}",
+    ".card div:last-child{padding-bottom:0}",
+    `.flat{border-bottom:1px solid ${c.border}}`,
+    ".form{margin-top:var(--ss-section-gap)}",
+    "label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}",
+    `input{width:100%;height:var(--ss-control-height);margin:0;padding:0 12px;border:1px solid ${c.mutedForeground};border-radius:var(--ss-field-radius);background:${c.surface};color:${c.foreground};font:inherit;font-weight:400;text-overflow:ellipsis}`,
+    `input::placeholder{color:${c.mutedForeground};opacity:1}`,
+    ".buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}",
+    "button{min-height:var(--ss-control-height);margin:0;padding:4px 16px;border:1px solid transparent;border-radius:var(--ss-control-radius);font:inherit;font-size:14px;font-weight:600;line-height:1.3}",
+    `.primary{border-color:${c.primary};background:${c.primary};color:${c.primaryForeground}}`,
+    `.secondary{border-color:${c.mutedForeground};background:${c.surface};color:${c.foreground}}`,
   ].join("\n");
   return [
     "<!doctype html>",
-    "<html lang=\"en\">",
+    `<html lang="${escapeHtml(w.lang)}">`,
     "<head>",
     "<meta charset=\"utf-8\">",
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
-    `<title>${escapeHtml(drawing.heading)}</title>`,
+    `<title>${escapeHtml(heading)}</title>`,
     `<style>\n${css}\n</style>`,
     "</head>",
-    "<body>",
+    "<body dir=\"auto\">",
     "<main>",
-    `<h1>${escapeHtml(drawing.heading)}</h1>`,
+    `<h1>${escapeHtml(heading)}</h1>`,
     `<div class="panels">\n${drawing.panels.map(panel).join("\n")}\n</div>`,
     "</main>",
     "</body>",

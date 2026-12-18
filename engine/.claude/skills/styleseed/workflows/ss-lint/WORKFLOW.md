@@ -15,7 +15,7 @@ When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, reso
 
 ## Canonical executable check
 
-For a reproducible, artifact-bound scan with machine-readable output, use:
+In a registry project, for a reproducible, artifact-bound scan with machine-readable output, use:
 
 ```bash
 node <installed-ss-score>/scripts/styleseed-check.mjs scan \
@@ -49,10 +49,10 @@ Target: **$ARGUMENTS**
 
 ## What This Does
 
-Use the canonical checker above for executable diagnostics. The searches below are manual
-review hints for applicable project conventions, not additional hard-error detectors. Run on
-affected UI files when requested or required by the build workflow; do not lint unrelated edits.
-Do not edit code in lint-only mode. Once required checks pass, repeat only after relevant changes
+In a registry project, use the canonical checker above for executable diagnostics; in a project
+without one it does not run. The searches below are manual review hints for applicable project
+conventions, not additional hard-error detectors. Run on affected UI files when requested or
+required by the build workflow; do not lint unrelated edits. Do not edit code in lint-only mode. Once required checks pass, repeat only after relevant changes
 or new evidence of a problem. Use `--all` only when all artifacts are explicitly in scope.
 
 ## Checks

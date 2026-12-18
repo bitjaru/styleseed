@@ -249,7 +249,7 @@ test("engine defaults: sizes equal the component contracts, the spacing set is t
   assert.deepEqual(committedDefaults.components.table, { source: "engine/components/ui/table.tsx", headHeight: 40, headPaddingX: 8, text: 14 });
   assert.equal(committedDefaults.measured, false);
   assert.equal(Object.keys(committedDefaults.recipes).length, 10);
-  assert.deepEqual(committedDefaults.recipes["enterprise-workbench"], { controlRadius: 3, insetRadius: 2, surfaceRadius: 4, sectionGap: 16, pageGutter: 24, surfacePadding: 20, controlHeight: 36 });
+  assert.deepEqual(committedDefaults.recipes["enterprise-workbench"], { controlRadius: 3, insetRadius: 2, surfaceRadius: 4, sectionGap: 16, pageGutter: 24, surfacePadding: 20, controlHeight: 36, css: { "--ss-control-height": "36px", "--ss-control-radius": "3px", "--ss-inset-radius": "2px", "--ss-icon-radius": "2px", "--ss-surface-radius": "4px", "--ss-surface-border-width": "1px", "--ss-surface-padding": "20px", "--ss-section-gap": "16px", "--ss-page-gutter": "24px" } });
   assert.equal(committedDefaults.recipes["expressive-brand"].sectionGap, null, "a clamp() value is not a plain px number");
   const statement = catalogRules.find((rule) => rule.id === "CRAFT-spacing-scale").statement;
   assert.equal(committedDefaults.spacingScale.rule, "CRAFT-spacing-scale");
@@ -273,15 +273,35 @@ test("engine defaults: sizes equal the component contracts, the spacing set is t
   assert.equal(misfit.problems.filter((problem) => problem.includes("names --ss-control-height")).length, 1, "reported once");
 });
 
-// WO-17 B2, B3: version 2 carries each recipe's control height and the offsets the shipped components draw.
+// WO-27 1.1: version 3 carries the nine sizes of each recipe as recipes.css writes them.
+const SIZE_VARIABLES = ["--ss-control-height", "--ss-control-radius", "--ss-inset-radius", "--ss-icon-radius", "--ss-surface-radius", "--ss-surface-border-width", "--ss-surface-padding", "--ss-section-gap", "--ss-page-gutter"];
+
+test("engine defaults version 3: every recipe carries its nine sizes as CSS text, a clamp() kept; a missing or odd value names the block", () => {
+  const recipesCss = readFileSync(resolve(repoRoot, "engine/css/recipes.css"), "utf8");
+  const build = (css) => buildEngineDefaults({ sources: componentSources(), componentFiles: componentFiles(), colours: themeColors(), recipesCss: css, rules: catalogRules });
+  for (const [id, { css }] of Object.entries(committedDefaults.recipes)) {
+    assert.deepEqual(Object.keys(css), SIZE_VARIABLES, `${id}: the nine, in order, without the shadow and the icon background`);
+    const start = recipesCss.indexOf(id === "default" ? ":root {" : `[data-styleseed-recipe="${id}"] {`);
+    const block = recipesCss.slice(start, recipesCss.indexOf("}", start));
+    for (const [name, value] of Object.entries(css)) assert.ok(block.includes(`${name}: ${value};`), `${id} ${name}: ${value}`);
+  }
+  assert.equal(committedDefaults.recipes["expressive-brand"].css["--ss-page-gutter"], "clamp(20px, 4vw, 48px)");
+  assert.equal(committedDefaults.recipes["public-service"].css["--ss-surface-padding"], "0px", "0px, never a bare 0");
+  const change = (from, to) => { const css = recipesCss.replace(from, to); assert.notEqual(css, recipesCss); return build(css).problems; };
+  assert.deepEqual(change(/(\[data-styleseed-recipe="public-service"\] \{[^}]*?)\n  --ss-icon-radius: 0px;/u, "$1"), ["engine/css/recipes.css: the [data-styleseed-recipe=\"public-service\"] block does not declare --ss-icon-radius; every block states the nine sizes of its look"]);
+  assert.deepEqual(change(/(:root \{[^}]*?)--ss-section-gap: 24px;/u, "$1--ss-section-gap: 0;"), ["engine/css/recipes.css: the :root block declares --ss-section-gap: 0; write a px value such as 12px (0px, not 0) or a clamp(…) of them"]);
+  assert.deepEqual(change(/(:root \{[^}]*?)--ss-surface-padding: 20px;/u, "$1--ss-surface-padding: var(--pad);"), ["engine/css/recipes.css: the :root block declares --ss-surface-padding: var(--pad); write a px value such as 12px (0px, not 0) or a clamp(…) of them"]);
+});
+
+// WO-17 B2, B3: version 2 and later carry each recipe's control height and the offsets the shipped components draw.
 const B2_HEIGHTS = { default: 40, "calm-consumer": 40, "native-mobile": 44, "enterprise-workbench": 36, "developer-platform": 36, "commerce-operator": 40, "public-service": 40, "creative-professional": 40, "editorial-authority": 40, "expressive-brand": 40 };
 
-test("engine defaults version 2: every recipe's control height, the offsets read from every component file, problems that name the block or the file", () => {
+test("engine defaults: every recipe's control height, the offsets read from every component file, problems that name the block or the file", () => {
   const recipesCss = readFileSync(resolve(repoRoot, "engine/css/recipes.css"), "utf8");
   const files = componentFiles();
   assert.ok(Object.keys(files).includes("engine/components/patterns/top-bar.tsx") && Object.keys(files).every((path) => /^engine\/components\/[a-z0-9/-]+\.tsx$/u.test(path)), "repository paths with forward slashes");
   const build = (over = {}) => buildEngineDefaults({ sources: componentSources(), componentFiles: files, colours: themeColors(), recipesCss, rules: catalogRules, ...over });
-  assert.equal(committedDefaults.schemaVersion, 2);
+  assert.equal(committedDefaults.schemaVersion, 3);
   assert.deepEqual(Object.keys(committedDefaults), ["schemaVersion", "generatedBy", "measured", "components", "recipes", "controlHeight", "spacingScale"]);
   assert.deepEqual(Object.fromEntries(Object.entries(committedDefaults.recipes).map(([id, recipe]) => [id, recipe.controlHeight])), B2_HEIGHTS);
   assert.deepEqual(committedDefaults.controlHeight, { variable: "--ss-control-height", offsets: [-12, -8, -4, 0, 4, 12] });

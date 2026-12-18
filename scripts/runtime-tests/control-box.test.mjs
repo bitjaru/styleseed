@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { CONTROL_BOX_SOURCE, observeSizes } from "../../engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-sizes.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("../../", import.meta.url)));
 const COPIES = [
@@ -41,6 +42,15 @@ test("the four copies of the block are the same text, after norm and transparent
     assert.ok(head.includes("const norm ="), `${file}: \`const norm =\` must be declared before the block`);
     assert.ok(head.includes("const transparent ="), `${file}: \`const transparent =\` must be declared before the block`);
   }
+});
+
+// The sizes probe (WO-27) holds no copy: it cuts the block out of observeDesign's own text when it loads.
+test("the sizes probe runs the block of observe-design.mjs and holds no copy of it", () => {
+  const body = BLOCK.slice(0, BLOCK.indexOf(END));
+  assert.ok(body.includes("const controlBox ="));
+  assert.ok(CONTROL_BOX_SOURCE.includes(body.trim()), "the text cut out of observeDesign is the block");
+  assert.ok(String(observeSizes).includes(CONTROL_BOX_SOURCE), "the probe the browser gets carries it");
+  assert.ok(!read("engine/.claude/skills/styleseed/workflows/ss-verify/scripts/observe-sizes.mjs").includes(START), "the file itself holds no copy");
 });
 
 test("observe-design.mjs carries the block's version and no longer tallies element heights", () => {

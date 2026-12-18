@@ -55,7 +55,7 @@ const layers = [
   ["Palette recipe", `${versionInfo.palettes} semantic systems bind canvas, chrome, action, status, focus, and generated-media anchors with deterministic contrast checks.`],
   ["Reference compiler", "Turns screenshots, URLs, Figma exports, or an existing UI into a local grammar with evidence and confidence."],
   ["Studio director", "Produces native, signature, and experimental directions, records human selection, then compiles interaction scenes and image/video jobs."],
-  ["Context compiler", "ss-resolve emits only the selected 10–20KB method plus a manifest of selections, source hashes, and bundle hash."],
+  ["Context compiler", "ss-resolve emits only the selected method, about 30KB, plus a manifest of selections, source hashes, and bundle hash."],
   ["Build method", "The agent implements real content from the selected artifact bundle; legacy projects use effective-rules.md. It does not reassemble the full handbook."],
   ["Evidence gates", "Code and pixel checks find structural and rendered drift; temporal evidence proves the interaction, and acceptance is recorded only when that step actually ran."],
   ["Local learning", "ss-learn preserves an explicitly requested, caller-attested correction as a privacy-minimized candidate; it cannot scan a project or promote itself."],

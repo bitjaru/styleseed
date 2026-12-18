@@ -199,8 +199,8 @@ registry), or from `--decisions <file.json>`. A recorded decision
 becomes the baseline for the screens it covers, so a value outside it reads `violates D-…`; a value
 an approved exception covers reads `approved D-…` and is not drift. `--gate` also exits 3 on any
 decision violation. A decision on `controlRadius` or `fieldRadius` (a button's or a field's corner) is
-recorded and not checked: the verdict lists it once with its id, `drift.json` lists it under
-`decisions.notChecked`, and `--gate` neither passes nor fails on it.
+not compared in this table: the verdict lists it once with its id, `drift.json` lists it under
+`decisions.notChecked`, and `--gate` neither passes nor fails on it unless `--sizes` is given (below).
 
 With `--structure`, the structure probe runs on the same page loads and the table gains rows for
 table row height, list item height, heading sizes in the main region, section gap, primaries per
@@ -219,6 +219,20 @@ finding names its class, viewport, and box; nothing is scored. `--gate` fails on
 catalog rule has priority `blocks`, and an approved ledger exception to a default rule waives it per
 screen; the other classes report. The drift files are byte for byte what the run writes without the
 flag. Definitions, thresholds, and limits: [render faults](references/render-faults.md).
+
+With `--sizes` (and `--project-root`, the root of a project with a lock), a last probe answers one question
+per screen: does it use the sizes `.styleseed/system.css` draws? Reading the heights cannot tell, because a
+36px button written by hand can be inside the recorded family. The probe changes one size variable at a time
+in the loaded page and reads which buttons, fields, and cards change with it. A link is counted as a button
+only when its class names it one (`btn`, `button`, or `cta`), and a button drawn under 24px or over 80px is
+not counted; look at the others yourself. `SIZES.md` and `sizes.json` say, per screen and viewport, whether
+the file is loaded and how many of the counted controls follow, and list each one that does not. `--gate`
+exits 3 when the file is not what the ledger records, when a screen does not load it, when a recorded value
+is not the one on `<html>`, or when none of the buttons, or none of the fields, follows a size at a measured
+viewport (the field corner counts only when the ledger records one). One control that does not follow is
+listed and passes: a fixed size can be right. Controls that shrink to fit a column of a fixed height read as
+not following. The flag is refused in a registry project and for another adapter than `product-ui`. The
+drift files are byte for byte what the run writes without the flag.
 
 With `--inventory`, the run also counts what the screens at rest render, from the same observations, and
 writes `INVENTORY.md` and `inventory.json` beside the drift files: every control height (fields and
@@ -248,8 +262,9 @@ Read it as measurement, not judgment. A `different` accent may be an approved ex
 recorded yet. A `none`
 accent usually means the primary action only appears in a state (a save bar, a dialog), so
 re-measure with `--states`. No page text, screenshots, or URLs beyond the ones you passed are
-written. The method is described in `engine/REFERENCE-COMPILER.md`, "Measurement and evidence
-levels".
+written. The method is described in "Measurement and evidence levels" of
+https://github.com/bitjaru/styleseed/blob/main/engine/REFERENCE-COMPILER.md (when it cannot be opened, go
+on with this workflow's own rules).
 
 ## Step 6 — Transition frame jumps (measured, optional)
 

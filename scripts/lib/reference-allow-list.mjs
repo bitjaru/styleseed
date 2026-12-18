@@ -22,8 +22,10 @@
 // its generatedBy, run path, lineage ids and names, and claim labels and caveats are removed; the line
 // after the render-fault and consensus lines holds its field names and enums, including the ledger axis
 // names (evidence-pack.test.mjs). The system inventory (`drift-report.mjs --inventory`, inventory.json) is
-// walked after its screen labels are removed; the last line holds its field names and counted nouns
-// (system-inventory.test.mjs, test-drift-browser.mjs).
+// walked after its screen labels are removed; the line before the last holds its field names and counted nouns
+// (system-inventory.test.mjs, test-drift-browser.mjs). The viewports of the sizes check (`drift-report.mjs --sizes`,
+// sizes.json) are walked after the ledger ids and our own variable names are removed; the line after the
+// inventory's holds its field names (test-sizes-browser.mjs).
 export const VOCABULARY = new Set(`
 version viewport width height elements truncated shell documentHeight bodyScrolls overflowX scrollContainers
 regions kind by x y w h position items itemHeight contentWidth insetLeft
@@ -55,6 +57,7 @@ recordVersion screen access hosted self-hosted httpStatus overlayShare design fi
 anatomy fieldGaps panelGaps cells textLines panels texts trail under ring plain helper border tone border-shadow border-tone shadow-tone border-shadow-tone head square rounded valueKind single set console service radius label padRatio textWeight shape iconSize iconGap textMatchesField style borderWidth fieldGap separation panelNotSmaller bodyRowHeight cellPadX headerHeavier nav sideWidth topBarHeight lineRatio pageTitle sectionTitle grid4Share onGrid4 steps sizeCount stepCount valueCount heightCount buttonPad fieldPad labelGap panelInset panelGap cellPad
 touch use complete flag buckets tableRowHeights listItemHeights headingSizes primariesPerSection transitionDurations
 styleseed system-inventory axes counted total reported shared majority byKind controlBoxVersion boxes with a visible
+loaded differs reset look found corner cards none what notFollowing follows
 `.split(/\s+/u).filter(Boolean));
 
 const COLOUR = /(?:rgba?|hsla?|lab|lch|oklab|oklch|color)\([\d\s.,%/-]*\)|#[0-9a-f]{3,8}\b/giu;

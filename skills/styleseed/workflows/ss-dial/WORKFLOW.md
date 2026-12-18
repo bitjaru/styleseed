@@ -45,6 +45,9 @@ one axis — it's a *combination* of positions across several axes. Use **`/ss-r
 5. Persist supported values in the authoritative project/artifact configuration, then recompile.
    For legacy projects, update the corresponding lock and implementation tokens. If an axis cannot
    be represented, state that limitation instead of writing an invented enum or silently remapping it.
+   In a project without a registry, a size the bundle lists under "Sizes this project draws" changes through another
+   brand recipe in the lock or, for the control height and the button and field corners, an entry in the
+   [decisions ledger](../ss-resolve/references/decisions.md). Then resolve; never declare its variable again.
 6. During an authorized change, run the affected code and rendered gates. Report exact scope,
    before/after values, tradeoffs, and remaining failures; a score is not visual or human acceptance.
 

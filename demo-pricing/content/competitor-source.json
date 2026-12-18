@@ -4,7 +4,7 @@
     "name": "Impeccable",
     "repositoryUrl": "https://github.com/pbakaus/impeccable",
     "cliSourceUrl": "https://github.com/pbakaus/impeccable/blob/main/README.npm.md",
-    "hooksSourceUrl": "https://github.com/pbakaus/impeccable/blob/main/docs/hooks.md",
+    "hooksSourceUrl": "https://github.com/pbakaus/impeccable/blob/ddd23b1807c05f921c1f72780ef0e475f0d5d2bd/.claude/skills/impeccable/reference/hooks.md",
     "capabilitySummary": "Its current public package documents 23 commands, 60 deterministic rules, CLI checks for local files and URLs, JSON output for CI, and hooks for major coding agents."
   },
   "styleseedFocus": "StyleSeed aims to make expert design judgment repeatable by coding agents, not replace experts. Its current engine compiles bounded artifact contracts, preserves project decisions, and binds recorded evidence to source revisions. Expert-level quality and universal design-system import remain unproven."

@@ -209,7 +209,7 @@ const CORNERS = [
   { id: "D-002", kind: "decision", axis: "fieldRadius", values: [4], statement: "Inputs, selects, and textareas use a 4px corner. Basis: 4px chosen without a measured basis.", approvedBy: "reviewer-a", date: "2026-11-25", source: "chosen: 4" },
 ];
 const D003_RADII = { id: "D-003", kind: "decision", axis: "radii", values: [4, 12, 999], statement: "Corners use these radii: 4, 12, 999px.", approvedBy: "reviewer-a", date: "2026-11-25" };
-const NOT_CHECKED = "Recorded; this report does not check a button's or a field's corner";
+const NOT_CHECKED = "Recorded; the drift table does not compare a button's or a field's corner";
 const cornerScreens = () => [screen("home"), screen("settings", { radii: { 4: 30, 12: 10, 999: 2, 6: 20 } }), screen("pricing")];
 
 test("drift: corner decisions are listed once in the verdict and under notChecked; never applied, never a violation", () => {
@@ -220,7 +220,7 @@ test("drift: corner decisions are listed once in the verdict and under notChecke
   assert.equal(report.baseline.source, "majority across screens", "a corner does not reach the baseline");
   assert.deepEqual(report.axes.radii.screens[1].status, "extra", "the radii row is as without a ledger");
   assert.equal(gateFailure(report), null, "the gate neither passes nor fails on them");
-  assert.match(report.verdict, /Recorded; this report does not check a button's or a field's corner: D-001 \(control corner\), D-002 \(field corner\)\./u);
+  assert.match(report.verdict, /Recorded; the drift table does not compare a button's or a field's corner: D-001 \(control corner\), D-002 \(field corner\)\./u);
   const md = renderDriftMarkdown(report);
   assert.equal(md.split(NOT_CHECKED).length - 1, 1, "the sentence exactly once");
   assert.ok(!md.includes("undefined"), md);

@@ -13,8 +13,14 @@ Before this workflow, follow the once-per-session [update preflight](../ss-updat
 
 When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, resolve the requested artifact ID first, then read only `.styleseed/bundles/<artifact-id>.md` and `.styleseed/manifests/<artifact-id>.json`. Never fall back to the global legacy bundle for a registry project. Legacy projects may use `.styleseed/effective-rules.md` only when no registry exists.
 
-Do not merely imitate the supplied screen. Read `PRODUCT-PRINCIPLES.md`, `RULESETS.md`,
-`ADAPTERS.md`, and `REFERENCE-COMPILER.md`, then execute the compiler pipeline in full.
+Do not merely imitate the supplied screen. Read these first, then execute the compiler pipeline in full:
+
+- https://github.com/bitjaru/styleseed/blob/main/engine/REFERENCE-COMPILER.md (the pipeline)
+- https://github.com/bitjaru/styleseed/blob/main/engine/RULESETS.md ("Required grammar contract")
+- https://github.com/bitjaru/styleseed/blob/main/engine/PRODUCT-PRINCIPLES.md
+
+When one cannot be opened, go on with this workflow's own rules. The built-in grammars and adapters are in the skill:
+`node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars`, and `--show adapters`.
 
 ## Workflow
 
@@ -24,7 +30,8 @@ Do not merely imitate the supplied screen. Read `PRODUCT-PRINCIPLES.md`, `RULESE
    is installed). It writes `measurements/observations.json`, `measurements/summary.json`,
    `measurements/facts.json` (structure facts with stable ids: regions, sections, columns, gaps,
    controls, tables, motion, breakpoints), a twelve-axis draft with a "Decision (person)" column,
-   and `case.draft.json` in the format of `research/cases/README.md`. Within each page load the
+   and `case.draft.json` in the format
+   https://github.com/bitjaru/styleseed/blob/main/research/cases/README.md describes. Within each page load the
    window is scrolled to the bottom and back before measuring, so scroll-revealed content counts;
    `--no-scroll` measures the page as loaded. Pass `--robots` to check
    robots.txt first; follow "Sources and conduct" in `REFERENCE-COMPILER.md`. In a project, measure

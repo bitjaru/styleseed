@@ -96,7 +96,9 @@ Review the file: **$ARGUMENTS**
 - [ ] Uses `ms-*/me-*` instead of `ml-*/mr-*` (logical properties)
 - [ ] Motion transitions use design tokens (`duration-[var(--duration-fast)]`)
 
-### 8. Coherence (VISUAL-CRAFT.md §C0 — repeatable role relationships)
+### 8. Coherence (repeatable role relationships)
+> From §C0 of https://github.com/bitjaru/styleseed/blob/main/engine/VISUAL-CRAFT.md (when it cannot be
+> opened, go on with this workflow's own rules).
 > Check the deliberate system of roles, not identical values on every component.
 > Cite an applicable task/contract failure; aesthetic preference alone is a suggestion.
 - [ ] **Recipe-bound radius scale** — surfaces, controls, compact choices, and nested elements

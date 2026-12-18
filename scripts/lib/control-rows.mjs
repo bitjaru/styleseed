@@ -1,9 +1,9 @@
 // The shipped controls as rows of markup, and the product-looking page built from them, for the browser fixtures
 // that measure control heights: scripts/test-control-height-browser.mjs (WO-17: every height hangs off
-// --ss-control-height) and scripts/test-system-css-browser.mjs (WO-20 B2: the height .styleseed/system.css sets).
-// Both fixtures run on import, so neither can import the other; they share this module. The class strings are
-// read from the component sources (the same reads the fixtures made before), so a changed component changes the
-// rows. Fictional fixture copy. A measurement regression fixture, not a design judgment.
+// --ss-control-height), scripts/test-system-css-browser.mjs (WO-20 B2: the height .styleseed/system.css sets), and
+// scripts/test-sizes-browser.mjs (WO-27: the product page follows the sizes). The fixtures run on import, so none
+// can import another; they share this module. The class strings are read from the component sources (the same reads
+// the fixtures made before), so a changed component changes the rows. Fictional fixture copy. A measurement regression fixture, not a design judgment.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

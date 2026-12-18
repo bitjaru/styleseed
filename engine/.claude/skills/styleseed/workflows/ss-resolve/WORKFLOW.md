@@ -33,7 +33,7 @@ an error naming the mapping to add, never a generated colour. Preview read-only 
 
 A project records approved decisions and approved exceptions in optional project `decisions` (id,
 `decision` or `exception`, optional `rule`/`to`, `axis` + `values` (a measured axis, or one of two
-corner axes the ledger records and nothing checks), `scope`, statement,
+corner axes the drift table does not compare), `scope`, statement,
 `approvedBy`, date). The resolver compiles the entries that apply to an artifact into the bundle's
 **Rules in scope** section, where a decision outranks a default and never an invariant; an exception
 against an invariant fails the resolve. The drift report reads the same ledger. See the
@@ -47,9 +47,10 @@ this skill, and the engine default, labelled not measured. Its `SYSTEM.md` opens
 with: one table of what the shipped components draw with the project's look and what its ledger records, then one
 entry to take it or the reason there is none. With `--like <system>` it prints, for one of the design systems on the
 page of measured systems, what taking it would change (the default control height and the two corners), what each
-change rests on, and the entries that record it. With `--draw`, beside `--like <system>` or `--default-height <px>`,
-it also writes one page under `.styleseed/proposals/` that draws the sizes now and after. It writes no ledger and no
-name. See [system proposals](references/proposals.md).
+change rests on, and the entries that record it. `--draw` writes one page under `.styleseed/proposals/`: a small
+screen of the product in the project's colours and the words of `--words <file>`, as the project draws it, or, beside
+`--like <system>` or `--default-height <px>`, now and after. It needs a resolve and a project without a registry. The
+tool writes no ledger and no name. See [system proposals](references/proposals.md).
 
 For spacing recommendations and scoped control, see the [spatial roles guide](references/spacing.md).
 Optional project/artifact `spacing` compiles into a role table and artifact-scoped CSS in the bundle.
@@ -113,11 +114,11 @@ node <installed-ss-resolve>/scripts/resolve-context.mjs \
   --profile swiss
 ```
 
-Use `--list` to print supported IDs. `--recipe auto` maps the selected grammar to a maintained
-default; `--palette auto` maps that recipe to a contrast-verified semantic palette. Pass explicit
-values when the product needs a different morphology or color posture. The default
-output directory is `.styleseed/` in the
-project root. For a project-local reference grammar, pass `reference:<slug>` and ensure
+Use `--list` to print supported IDs, and `--show <kind>[:<id>]` to print the text of one, or of every one of a kind
+(`grammars`, `adapters`, `domains`, `pages`, `recipes`, `palettes`, `profiles`). Neither needs a project.
+`--recipe auto` maps the selected grammar to a maintained default; `--palette auto` maps that recipe to a
+contrast-verified semantic palette. Pass explicit values when the product needs a different morphology or color
+posture. The default output directory is `.styleseed/` in the project root. For a project-local reference grammar, pass `reference:<slug>` and ensure
 `.styleseed/rulesets/<slug>/RULESET.md` exists. Registry projects require the full six-file
 reference contract: `RULESET.md`, `tokens.json`, `evidence.json`, `checks.md`,
 `reference-board.html`, and `adapter.json`.
@@ -128,11 +129,12 @@ inputs. The maintained recipe still supplies product posture and semantic restri
 hex values become fallbacks rather than overriding the generated system.
 
 A project without a registry also gets `.styleseed/system.css` on every resolve, listed in the manifest and
-checked by `--check` like the other outputs. It draws the default control height the ledger records (`controlHeights`:
-the height in the project-wide entry's `default-height:<px>; ` token, unless the entry took the brand recipe's own
-default) and the control and field corners (`controlRadius`, `fieldRadius`), and holds one comment line when there is
-none. It is never removed, because the project imports it once in its global stylesheet, outside every `@layer`. A
-registry compile does not write it.
+checked by `--check` like the other outputs. It sets the sizes of the project's look (a copied `recipes.css` wins over
+them) and, over both, what the ledger records: the default control height (`controlHeights`: the height in the
+project-wide entry's `default-height:<px>; ` token, unless the entry took the brand recipe's own default) and the
+control and field corners (`controlRadius`, `fieldRadius`). The bundle lists them under "Sizes this project draws". The
+file is never removed, because the project imports it once in its global stylesheet, outside every `@layer`. A registry
+compile does not write it.
 
 Do not load `llms-full.txt` after a bundle resolves successfully. Load a larger source document
 only when the bundle names an unresolved ambiguity that requires it.

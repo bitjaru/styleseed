@@ -199,7 +199,8 @@ try {
     assert(manifest.selection.recipe === "enterprise-workbench", "resolver selected the wrong recipe");
     assert(manifest.selection.palette === "cobalt-instrument", "resolver selected the wrong palette");
     assert(manifest.engineRevision === catalog.engineRevision, "resolver manifest omitted the engine revision");
-    assert(manifest.bundle.bytes >= 5000 && manifest.bundle.bytes <= 30000, `resolver bundle is ${manifest.bundle.bytes} bytes`);
+    // 30,000 for the rules, and 3,000 for "Sizes this project draws", which only a project without a registry gets.
+    assert(manifest.bundle.bytes >= 5000 && manifest.bundle.bytes <= 33000, `resolver bundle is ${manifest.bundle.bytes} bytes`);
     assert(/^(?:sha256:)?[0-9a-f]{64}$/.test(manifest.bundle.sha256), "resolver bundle hash is invalid");
     const updateChecker = resolve(root, "engine/.claude/skills/styleseed/workflows/ss-update/scripts/check-update.mjs");
     const remoteVersionPath = resolve(smokeRoot, "remote-version.json");

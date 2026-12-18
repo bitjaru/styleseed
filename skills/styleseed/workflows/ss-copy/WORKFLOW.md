@@ -23,7 +23,8 @@ When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, reso
 Context: **$0**
 Description: $ARGUMENTS
 
-> **Read `engine/UX-WRITING.md` first** — it's the rule set this skill applies: buttons
+> **Read https://github.com/bitjaru/styleseed/blob/main/engine/UX-WRITING.md first**
+> — it's the rule set this skill applies. When it cannot be opened, go on with this workflow's own rules: buttons
 > name the action (not "Submit"), errors help instead of blame, empty states invite,
 > money copy stays calm, one term per concept. Korean/CJK projects: see §W8 for the
 > clear-calm-human "Toss feel" (존댓말 일관성, 사용자 관점 "내 계좌", 군더더기 빼기).
@@ -31,7 +32,8 @@ Description: $ARGUMENTS
 ## Instructions
 
 1. Read the design language reference:
-   - `DESIGN-LANGUAGE.md` sections on Microcopy Tone Guide and UX Writing
+   - https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md
+     (the sections on Microcopy Tone Guide and UX Writing). When it cannot be opened, go on with step 2.
 
 2. Apply the voice principles:
 

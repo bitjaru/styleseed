@@ -6,7 +6,7 @@
 
 ### 내 제품의 디자인 시스템을 추천받고,<br />AI 코딩 에이전트가 화면마다 지키게.
 
-<sub>무엇을 만드는지 에이전트에게 말하면 StyleSeed가 시작할 시스템을 제안합니다. 룩 하나, 팔레트(키 컬러가 있으면 거기서 뽑습니다), 버튼과 글자 크기입니다. 룩은 StyleSeed 기본값입니다. 추천할 때 그렇다고 밝힙니다. 크기에는 공개 디자인 시스템에서 잰 수치가 있으면 같이 보여 줍니다. 결정은 사람이 합니다. 그 결정이 에이전트가 화면마다 먼저 읽는 규칙이 됩니다. 만든 화면은 띄워서 확인합니다. <b>전문가의 디자인 판단을 코딩 에이전트가 반복해서 실행할 수 있게 만드는 시스템</b>입니다. 전문가를 대체하는 취향 모음은 아닙니다. Claude Code · Codex · Cursor용 오픈소스.</sub>
+<sub>무엇을 만드는지 에이전트에게 말하면 StyleSeed가 룩과 팔레트(키 컬러가 있으면 거기서 뽑습니다)를 제안하고, 그걸로 내 제품의 작은 화면 하나를 그린 뒤 이대로 만들지 한 번 묻습니다. 룩은 StyleSeed 기본값입니다. 추천할 때 그렇다고 밝힙니다. 버튼과 입력칸 크기도 기본값이고, 잰 디자인 시스템의 이름을 말하면 StyleSeed가 그 시스템을 읽은 값으로 바뀝니다. 결정은 사람이 합니다. 그 결정이 에이전트가 화면마다 먼저 읽는 규칙이 됩니다. 만든 화면은 띄워서 확인합니다. <b>전문가의 디자인 판단을 코딩 에이전트가 반복해서 실행할 수 있게 만드는 시스템</b>입니다. 전문가를 대체하는 취향 모음은 아닙니다. Claude Code · Codex · Cursor용 오픈소스.</sub>
 
 <br />
 <br />
@@ -272,14 +272,12 @@ Claude Code: /styleseed setup
 Codex:       $styleseed setup   # 또는 /skills에서 styleseed 선택
 ```
 
-그러면 Claude Code가 하나씩 물어봅니다:
-1. 어떤 앱? (SaaS, 이커머스, 핀테크...)
-2. 브랜드 색상? (선택 또는 헥스 코드 입력)
-3. 참고할 브랜드 스타일? (Stripe, Linear, Vercel... awesome-design-md에서 선택)
-4. 폰트?
-5. 앱 이름 + 첫 페이지?
-
-자동으로 설정하고 첫 페이지까지 생성해줍니다.
+그러면 이렇게 진행됩니다:
+1. 요청을 읽고 제품의 종류, 룩, 색을 스스로 정합니다
+2. 그 색과 크기로 내 제품의 작은 화면 하나를 그립니다
+3. 한 번만 묻습니다. 이대로 만들까요? 이상한 곳을 말하거나, 브랜드 색을 주거나, 잰 디자인 시스템 이름을 말해도 됩니다
+4. `STYLESEED.md`를 쓰고 규칙 번들을 만듭니다
+5. 첫 화면을 만들고 점수를 매기고 렌더링해서 확인합니다
 
 ### 방법 2: Claude Code한테 URL 주기
 
@@ -366,10 +364,10 @@ AI 코딩 도구는 기능적인 UI를 잘 만듭니다. 하지만 **기능적 �
 | 스킬 | 기능 |
 |------|------|
 | `/styleseed studio` | 역할별 레퍼런스 → 세 가지 방향 → 사람 선택 → 인터랙션·미디어 계획 → 실제 프로토타입 → 시간축·화면 검증까지 수행 |
-| `/styleseed resolve` | STYLESEED.md에서 문법·어댑터·브랜드 레시피 등 선택값만 10–20KB 규칙 번들과 출처 해시 manifest로 컴파일 |
+| `/styleseed resolve` | STYLESEED.md에서 문법·어댑터·브랜드 레시피 등 선택값만 약 30KB 규칙 번들과 출처 해시 manifest로 컴파일 |
 | `/styleseed build` | **화면 하나를 데모 방식 그대로** — 락 → 빌드 → 게이트(≥80) → 수정 후에만 보여줌. UI는 프리핸드 말고 이걸로 |
 | `/styleseed reference` | 이미지·URL·Figma·기존 UI를 근거·신뢰도·토큰·금지규칙이 있는 프로젝트 전용 룰셋으로 컴파일 |
-| `/styleseed setup` | 출력 문법·서피스 어댑터·9개 브랜드 레시피·도메인·아티팩트와 제한된 브랜드 값을 설정 |
+| `/styleseed setup` | 요청에서 문법·룩·색을 정하고 내 제품의 작은 화면을 그린 뒤, 이대로 만들지 한 번만 물음 |
 | `/styleseed dial` | 디자인 축 하나를 결정론적으로 올리고/내리기 (density·radius·color 등 7축) |
 | `/styleseed restyle` | 프리셋으로 룩 전체 교체 (swiss · editorial · technical · warm-dtc · minimal-mono · brutalist-lite) |
 | `/styleseed verify` | **비주얼 게이트** — 렌더 → 스크린샷을 직접 보고 픽셀 기준 채점 (폰트 미로딩, 죽은 여백, 찾기 어려운 우선순위) |
@@ -488,7 +486,7 @@ import { spring } from "@engine/motion";
 | **[stripe](skins/stripe/)** | 프로페셔널 — 인디고, 멀티 레이어 섀도우 |
 | **[linear](skins/linear/)** | 다크 우선 — 바이올렛, 개발자 지향 |
 | **[notion / raycast / arc / vercel](skins/)** | 그 외 내장 스킨 |
-| **[58+ 더보기](skins/_from-awesome-design-md/)** | awesome-design-md의 모든 브랜드 (`/styleseed setup`로 자동 변환) |
+| **[58+ 더보기](skins/_from-awesome-design-md/)** | awesome-design-md의 브랜드를 스킨(토큰)으로 직접 옮겨 쓰는 방법. `/styleseed setup`이 가져오거나 변환해 주지는 않습니다 |
 
 > 스킨은 *inspired-by* 토큰 세트입니다. 색과 타입 재료를 제공합니다. 디자인 구조
 > 자체를 바꾸는 것은 [`BRAND-RECIPES.md`](engine/BRAND-RECIPES.md)의 9개 레시피이며,

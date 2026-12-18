@@ -73,7 +73,7 @@ export function calibrationTable(faults, screens = CALIBRATION_SCREENS) {
   lines.push(`| Row | ${GROUPS.map(([g]) => g).join(" | ")} |`, `|---|${GROUPS.map(() => "---").join("|")}|`);
   const perGroup = Object.fromEntries(GROUPS.map(([g]) => [g, {}]));
   for (const s of faults.screens) for (const d of s.distribution) addInto(perGroup[groupOf.get(s.label)], d);
-  const rows = [["tight-inset", "panel"], ["tight-inset", "chip"], ["text-touch"], ["near-touch"], ["near-align"]];
+  const rows = [["tight-inset", "panel"], ["tight-inset", "chip"], ["text-touch"], ["near-touch"], ["near-align"], ["small-target"]];
   for (const path of rows) {
     const pick = (g) => path.reduce((v, k) => v?.[k], perGroup[g]) ?? {};
     const limits = Object.keys(pick("G")).length ? Object.keys(pick("G")) : Object.keys(pick("R"));

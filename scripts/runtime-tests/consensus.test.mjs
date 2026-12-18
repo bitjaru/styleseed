@@ -35,7 +35,7 @@ function manifest(screens) {
 }
 
 const zeroCounts = () => Object.fromEntries(CLASS_IDS.map((id) => [id, 0]));
-const NO_CANDIDATES = { amounts: 0, overlaps: 0, spills: 0, clips: 0, insets: 0, touches: 0, gaps: 0, aligns: 0, emoji: 0 };
+const NO_CANDIDATES = { amounts: 0, overlaps: 0, spills: 0, clips: 0, insets: 0, touches: 0, gaps: 0, aligns: 0, emoji: 0, targets: 0 };
 const DISTRIBUTION = () => ({ "tight-inset": { panel: { 2: 0, 4: 1 }, chip: { 2: 0, 4: 0 } }, "text-touch": { 1: 0, 2: 1 }, "near-touch": { 1: 0, 2: 0 }, "near-align": { 1: 1, 2: 2 } });
 // Anatomy-probe output (WO-12) as the probe keys it: every list empty unless given.
 const ANATOMY_LISTS = ["buttons", "fields", "labels", "fieldGaps", "panels", "panelGaps", "cells", "headings", "textLines", "icons"];

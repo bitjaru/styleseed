@@ -17,9 +17,12 @@
 //   touchMax 4px ................................................ (S) touching, moved from 5px to this engine's 4px half-step
 //   nearMin 1px, nearMax 3px .................................... (S) near-tangent and near-aligned band
 //   panel size 160×48 (in the probe) ............................ (S)
+//   targetMin 24px, with its 24px circle ......................... WCAG 2.2 SC 2.5.8 (AA)
 
 // text-overlap and text-spill carry no rule: calibration on our own screens found both, so they
-// report (ss-verify/references/render-faults.md, "The gate follows the catalog").
+// report (ss-verify/references/render-faults.md, "The gate follows the catalog"). small-target carries
+// no rule either: the probe cannot see every exception of WCAG 2.2 2.5.8 (an equivalent larger control
+// elsewhere, a size the presentation requires), so it reports and never fails a build.
 export const FAULT_CLASSES = Object.freeze([
   { id: 'amount-wrap', rule: 'DL-23-amounts-never-wrap', summary: 'An element whose whole text is one amount is laid out on two or more lines.' },
   { id: 'text-overlap', rule: null, summary: 'Text of one block is drawn over the text of another.' },
@@ -31,13 +34,15 @@ export const FAULT_CLASSES = Object.freeze([
   { id: 'near-align', rule: null, summary: 'Two stacked blocks start 1 to 3px apart instead of on one edge.' },
   { id: 'emoji-icon', rule: 'CRAFT-functional-icons', summary: 'An emoji stands where an icon belongs: inside a control, leading a row, or alone in a small tile.' },
   { id: 'icon-mix', rule: 'CRAFT-icon-family', summary: 'One navigation, list, table, or toolbar mixes icons of different construction (viewBox grid, stroke or fill).' },
+  { id: 'small-target', rule: null, summary: 'A control smaller than 24×24px stands so close to another that a 24px circle on its centre meets it.' },
 ].map(entry => Object.freeze(entry)));
 
-export const THRESHOLDS = Object.freeze({ overlapMinWidth: 2, overlapMinHeightShare: 0.5, spillMin: 2, insetPanel: 8, insetChip: 4, touchMax: 4, nearMin: 1, nearMax: 3 });
+export const THRESHOLDS = Object.freeze({ overlapMinWidth: 2, overlapMinHeightShare: 0.5, spillMin: 2, insetPanel: 8, insetChip: 4, touchMax: 4, nearMin: 1, nearMax: 3, targetMin: 24 });
 
 const ORDER = new Map(FAULT_CLASSES.map((c, i) => [c.id, i]));
 const INSET_LIMITS = [2, 4, 6, 8, 10, 12];
 const NEAR_LIMITS = [1, 2, 3, 4, 5, 6];
+const TARGET_LIMITS = [16, 20, 24, 32, 44];
 const SIDES = ['left', 'right', 'top', 'bottom'];
 const baseLabel = label => String(label).replace(/\?state=.*$/u, '');
 const under = (values, limits) => Object.fromEntries(limits.map(limit => [String(limit), values.filter(v => v < limit).length]));
@@ -54,6 +59,26 @@ function smallestSide(record) {
     if (!best || v < best.inset) best = { inset: v, side: s };
   }
   return best;
+}
+
+// WCAG 2.2 SC 2.5.8 spacing test for one undersized target: a circle of diameter `min` centred on its
+// box must not meet another target's box nor the same circle of another undersized target. Returns the
+// nearest neighbour it meets (by distance from the centre, then box order), or null. Touching is not
+// meeting.
+function meetsNeighbour(record, min) {
+  const [x, y, w, h] = record.box ?? [0, 0, 0, 0];
+  const cx = x + w / 2, cy = y + h / 2, r = min / 2;
+  let best = null;
+  for (const n of record.near ?? []) {
+    const [nx, ny, nw, nh] = n;
+    const toBox = Math.hypot(Math.max(nx - cx, 0, cx - (nx + nw)), Math.max(ny - cy, 0, cy - (ny + nh)));
+    const small = nw < min || nh < min;
+    const toCircle = small ? Math.hypot(nx + nw / 2 - cx, ny + nh / 2 - cy) - r : Infinity;
+    const d = Math.min(toBox, toCircle);
+    if (d >= r) continue;
+    if (!best || d < best.d || (d === best.d && compareBoxes(n, best.box) < 0)) best = { d, box: n };
+  }
+  return best ? best.box : null;
 }
 
 const compareBoxes = (a = [], b = []) => { for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) - (b[i] ?? 0); return 0; };
@@ -84,6 +109,12 @@ export function analyzeFaults(observation, { thresholds = THRESHOLDS } = {}) {
   for (const r of o.aligns ?? []) if (r.delta >= t.nearMin && r.delta <= t.nearMax) add('near-align', r, { delta: r.delta });
   for (const r of o.emoji ?? []) add('emoji-icon', r, { context: r.context, size: r.size });
   for (const g of o.icons?.groups ?? []) add('icon-mix', g, { sets: g.sets, n: g.n });
+  for (const r of o.targets ?? []) {
+    const [, , w, h] = r.box ?? [0, 0, 0, 0];
+    if (!(w < t.targetMin || h < t.targetMin)) continue;
+    const against = meetsNeighbour(r, t.targetMin);
+    if (against) add('small-target', { box: r.box, against }, { w, h });
+  }
   findings.sort(compareFindings);
   const insetsOf = kind => (o.insets ?? []).filter(r => r.kind === kind).map(smallestSide).filter(Boolean).map(s => s.inset);
   const distribution = {
@@ -91,6 +122,7 @@ export function analyzeFaults(observation, { thresholds = THRESHOLDS } = {}) {
     'text-touch': under((o.touches ?? []).filter(r => !r.authored).map(r => r.gap), NEAR_LIMITS),
     'near-touch': under((o.gaps ?? []).filter(r => !r.authored).map(r => r.gap), NEAR_LIMITS),
     'near-align': under((o.aligns ?? []).map(r => r.delta), NEAR_LIMITS),
+    'small-target': under((o.targets ?? []).map(r => Math.min(r.box?.[2] ?? 0, r.box?.[3] ?? 0)), TARGET_LIMITS),
   };
   return { findings, distribution, icons: { sets: { ...(o.icons?.sets ?? {}) }, unknown: o.icons?.unknown ?? 0 }, capped: { ...(o.capped ?? {}) } };
 }
@@ -201,6 +233,7 @@ function measureText(f) {
     case 'near-align': return `starts ${m.delta}px apart`;
     case 'emoji-icon': return `${m.context}, font ${m.size}px`;
     case 'icon-mix': return `${m.n} icons: ${Object.entries(m.sets ?? {}).map(([s, n]) => `${s} ${n}`).join(', ')}`;
+    case 'small-target': return `${m.w}×${m.h}px, its ${THRESHOLDS.targetMin}px circle meets a neighbour`;
     default: return '';
   }
 }

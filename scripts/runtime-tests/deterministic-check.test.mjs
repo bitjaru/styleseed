@@ -132,19 +132,31 @@ test("a project without a registry: one sentence says the checker does not run t
   try {
     writeFileSync(resolve(projectRoot, "STYLESEED.md"), "# StyleSeed — Design Lock\n");
     const expected = "In a project without a registry this checker and the evidence gate do not run: score against `.styleseed/effective-rules.md`, run the greps of ss-lint, and report that the number is your own reading.";
-    for (const args of [["--artifact", "app"], ["--all"]]) {
-      const result = run(projectRoot, [...args, "--format", "json"]);
-      assert.equal(result.status, 2, "it still does not pass");
+    // WO-29 7: what setup makes for everyone is no failure: a notice, no finding, exit 0, and the check it uses instead.
+    for (const args of [["--artifact", "app"], ["--all"], ["--all", "--gate"], ["--artifact", "app", "--format", "sarif"]]) {
+      const result = run(projectRoot, args.includes("--format") ? args : [...args, "--format", "json"]);
+      assert.equal(result.status, 0, `${args.join(" ")}: ${result.stderr}`);
       const report = JSON.parse(result.stdout);
-      const [finding, ...rest] = report.findings ?? report.artifacts[0].findings;
-      assert.deepEqual(rest, []);
-      assert.deepEqual([finding.id, finding.severity, finding.blocking, finding.message, finding.fix], ["SS000", "error", true, expected, "Nothing to fix: a registry is optional."]);
+      if (args.includes("sarif")) assert.deepEqual(report.runs[0].results, []);
+      else {
+        const scanned = report.artifacts?.[0] ?? report;
+        assert.deepEqual(scanned.findings, []);
+        assert.ok(scanned.notice.includes("set up with a lock (STYLESEED.md)") && scanned.notice.includes("nothing failed") && scanned.notice.includes("drift-report.mjs --project-root . --structure --sizes --gate") && scanned.notice.endsWith(expected), scanned.notice);
+      }
+      assert.match(result.stderr, /^styleseed check: This project is set up with a lock/mu);
     }
+    // Neither a registry nor a lock: still an error.
+    const empty = root("styleseed-check-nothing-");
+    try {
+      const result = run(empty, ["--artifact", "app", "--format", "json"]);
+      assert.equal(result.status, 2);
+      assert.equal(JSON.parse(result.stdout).findings[0].id, "SS000");
+    } finally { rmSync(empty, { recursive: true, force: true }); }
     const doc = (name) => readFileSync(resolve(repoRoot, "engine/.claude/skills/styleseed/workflows", name, "WORKFLOW.md"), "utf8").replace(/\s+/gu, " ");
     const same = "do not run: score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and record that the number is your own reading.";
     const build = doc("ss-build");
     assert.ok(build.slice(build.indexOf("## Step 4"), build.indexOf("## Step 5")).includes(`In a project without a registry the checker and the evidence gate ${same}`));
-    assert.ok(doc("ss-score").includes("the checker and the evidence gate do not run; the checker ends with `SS000`. Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the number is your own reading."));
+    assert.ok(doc("ss-score").includes("the checker and the evidence gate do not run; the checker prints a notice, finds nothing, and exits 0. Each screen is checked with `drift-report.mjs --structure --sizes --gate` instead (Step 5 of the [build workflow](../ss-build/WORKFLOW.md)). Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the number is your own reading."));
     // Inside a build the person gets ss-build's plain report, which leaves the number out.
     assert.ok(doc("ss-score").includes("When the score is part of a build, it stays in your record: Step 6 of the [build workflow](../ss-build/WORKFLOW.md) says what the person is told."));
     // No other sentence of these workflows asks for the checker without saying that it is a registry project's.

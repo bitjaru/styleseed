@@ -141,10 +141,14 @@ test("a project without a registry: one sentence says the checker does not run t
       else {
         const scanned = report.artifacts?.[0] ?? report;
         assert.deepEqual(scanned.findings, []);
-        assert.ok(scanned.notice.includes("set up with a lock (STYLESEED.md)") && scanned.notice.includes("nothing failed") && scanned.notice.includes("drift-report.mjs --project-root . --structure --sizes --gate") && scanned.notice.endsWith(expected), scanned.notice);
+        assert.ok(scanned.notice.includes("set up with a lock (STYLESEED.md)") && scanned.notice.includes("nothing failed") && scanned.notice.includes(`drift-report.mjs --project-root ${projectRoot} --structure --sizes --gate`) && scanned.notice.endsWith(expected), scanned.notice);
       }
       assert.match(result.stderr, /^styleseed check: This project is set up with a lock/mu);
     }
+    // The notice names the root as it was passed.
+    const relative = spawnSync(process.execPath, [checker, "scan", "--project-root", ".", "--all", "--format", "json"], { cwd: projectRoot, encoding: "utf8" });
+    assert.equal(relative.status, 0, relative.stderr);
+    assert.ok(JSON.parse(relative.stdout).artifacts[0].notice.includes("drift-report.mjs --project-root . --structure"), relative.stdout);
     // Neither a registry nor a lock: still an error.
     const empty = root("styleseed-check-nothing-");
     try {

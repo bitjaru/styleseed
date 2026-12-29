@@ -29,7 +29,7 @@ const HARD_ID = "SS000";
 const NO_REGISTRY = "In a project without a registry this checker and the evidence gate do not run: score against `.styleseed/effective-rules.md`, run the greps of ss-lint, and report that the number is your own reading.";
 // A project set up with a lock is what setup makes for everyone: not a failure. The scan needs a registry, and the notice
 // says which check such a project uses instead (WO-29 7). A directory with neither a registry nor a lock stays an error.
-const LOCK_NOTICE = `This project is set up with a lock (STYLESEED.md) and has no registry, and the scan needs one; nothing failed. Check each screen with ss-verify's drift-report.mjs --project-root . --structure --sizes --gate (add --faults for render faults). ${NO_REGISTRY}`;
+const lockNotice = (rootArg) => `This project is set up with a lock (STYLESEED.md) and has no registry, and the scan needs one; nothing failed. Check each screen with ss-verify's drift-report.mjs --project-root ${/^[\w./:\\~-]+$/u.test(rootArg) ? rootArg : JSON.stringify(rootArg)} --structure --sizes --gate (add --faults for render faults). ${NO_REGISTRY}`;
 const NO_PROJECT = "Neither a registry (.styleseed/project.json) nor a lock (STYLESEED.md) is here: pass the root of a StyleSeed project with --project-root.";
 const RULES = Object.freeze({
   SS001: { name: "hardcoded-color", help: "Use a registered semantic token or theme value." },
@@ -200,14 +200,14 @@ function validateManifest(root, artifactId, registry) {
   return manifest;
 }
 
-function scanArtifact(root, artifactId) {
+function scanArtifact(root, artifactId, rootArg = ".") {
   const findings = [];
   let registry;
   try { registry = loadProjectRegistry(root, { catalog: defaultCatalog }); } catch (error) {
     return { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), findings: [hardFinding(".styleseed/artifacts/index.json", error.message)] };
   }
   if (!registry) return existsSync(resolve(root, "STYLESEED.md"))
-    ? { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), notice: LOCK_NOTICE, findings: [] }
+    ? { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), notice: lockNotice(rootArg), findings: [] }
     : { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), findings: [hardFinding(".styleseed/project.json", NO_PROJECT)] };
   const entry = registry.artifactMap.get(artifactId);
   if (!entry) return { detectorRevision: DETECTOR_REVISION, inventoryHash: sha256(""), findings: [hardFinding(".styleseed/artifacts/index.json", `Unknown artifact: ${artifactId}`)] };
@@ -278,13 +278,13 @@ function main(argv = process.argv.slice(2)) {
   let result;
   if (options.all) {
     let registry;
-    try { registry = loadProjectRegistry(root, { catalog: defaultCatalog }); } catch (error) { result = { schemaVersion: 1, detectorRevision: DETECTOR_REVISION, artifacts: [{ artifactId: "all", ...scanArtifact(root, "all") }] }; }
+    try { registry = loadProjectRegistry(root, { catalog: defaultCatalog }); } catch (error) { result = { schemaVersion: 1, detectorRevision: DETECTOR_REVISION, artifacts: [{ artifactId: "all", ...scanArtifact(root, "all", options["project-root"] || ".") }] }; }
     if (registry) result = { schemaVersion: 1, detectorRevision: DETECTOR_REVISION, artifacts: registry.artifacts.map((entry) => ({ artifactId: entry.id, ...scanArtifact(root, entry.id) })) };
-    else if (!result) result = { schemaVersion: 1, detectorRevision: DETECTOR_REVISION, artifacts: [{ artifactId: "all", ...scanArtifact(root, "all") }] };
+    else if (!result) result = { schemaVersion: 1, detectorRevision: DETECTOR_REVISION, artifacts: [{ artifactId: "all", ...scanArtifact(root, "all", options["project-root"] || ".") }] };
   } else {
     if (!options.artifact) fail("scan requires --artifact or --all");
     const artifactId = safeId(options.artifact, "--artifact");
-    result = scanArtifact(root, artifactId);
+    result = scanArtifact(root, artifactId, options["project-root"] || ".");
   }
   const output = options.format === "sarif"
     ? sarif(options.all ? { findings: result.artifacts.flatMap((item) => item.findings) } : result)

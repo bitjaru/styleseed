@@ -8,14 +8,14 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { contrast, generatePalette, hexToOklch, oklchToHex } from "../../engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/palette-generator.mjs";
 
-// WO-30: a light key colour is painted as it is, with dark text. In light mode a hued key that reads at 4.5:1 with the
-// palette's dark ink is the primary as given; links, outlines, icons, and the focus ring take brandInk, the key's hue at
+// WO-30: a light key colour is painted as it is, with dark text. In light mode a hued key of OKLCH lightness 0.72 or more
+// that reads at 4.5:1 with the palette's dark ink is the primary as given; links, outlines, icons, and the focus ring take brandInk, the key's hue at
 // the nearest lightness that reads at 4.5:1 on the page. Every other key, and every key in dark mode, is drawn as before.
 const repoRoot = resolve(fileURLToPath(new URL("../../", import.meta.url)));
 const resolveDir = resolve(repoRoot, "engine/.claude/skills/styleseed/workflows/ss-resolve");
 const resolver = resolve(resolveDir, "scripts/resolve-context.mjs");
 const proposer = resolve(resolveDir, "scripts/propose-system.mjs");
-const LIGHT_KEYS = ["#FFD400", "#F5C400", "#FAE100", "#E8A0B4", "#F4B6C2", "#0CEFD3"];
+const LIGHT_KEYS = ["#FFD400", "#F5C400", "#FAE100", "#E8A0B4", "#F4B6C2", "#0CEFD3", "#FFD60A", "#B8FF5A"];
 const CHARACTERS = ["calm", "balanced", "vivid", "deep"];
 const HARMONIES = ["auto", "tonal", "adjacent", "contrast"];
 const TEMPERATURES = ["neutral", "warm", "cool"];
@@ -63,6 +63,13 @@ const UNCHANGED = {
   "#2563EB": "311491dc39c30c01bcc0a731e4bab22aa02836b500366692dc5c4e6e59f8b108",
   "#DC2626": "130a9ef276c5a7ef1935e29ef365a428bc955f2f9f0bacf468c2ca7530d7d703",
   "#0A0A0A": "e05b65c5446543c6b022db20f54505bdcdaaea5e92d2c9bd0627d154506f3b20",
+  // Saturated mid keys reach 4.5:1 with dark text too, but are under the lightness floor: today's path.
+  "#0A84FF": "c0f47979da38d15e089c9c2e4dc834865b540f78c10cdbf56fda9c5de5cd5461",
+  "#FF2D55": "5bac39d047173f637217ed92f272722eb6ac153818f4a4c769dca7bc2145827f",
+  "#EA580C": "525ddfa569f4568293f4fa96f960c58f18998b22c5a6ed2e8c1a06357c20b13a",
+  "#16A34A": "4dade8b0de028a65c084b8007fe32d534f45ea50d1215eb4dc34d72c219914c0",
+  "#D84A2F": "dbe0b9d14dc843902386b933b32f6945aaf34d20fb49e57331704cc0672119b2",
+  "#A98BFF": "2b8bb9bc9cbac89b01f3c4ae754f397caef75fd9d4263e57ba5db6d3fbebc5aa",
 };
 test("keys that do not read with dark text are drawn byte for byte as before, and so is the site's palette (WO-30)", () => {
   for (const [keyColor, expected] of Object.entries(UNCHANGED)) {
@@ -84,6 +91,8 @@ test("a sweep of keys, characters, harmonies, and modes: nothing throws, every p
   let kept = 0;
   let minHue = Infinity;
   let maxHue = 0;
+  let minL = Infinity;
+  let maxL = 0;
   for (let h = 0; h < 360; h += 15) for (const l of [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.88, 0.95]) for (const c of [0.03, 0.08, 0.14, 0.2, 0.3]) {
     const keyColor = oklchToHex({ l, c, h });
     for (const mode of ["light", "dark"]) for (const character of CHARACTERS) for (const harmony of HARMONIES) {
@@ -100,12 +109,16 @@ test("a sweep of keys, characters, harmonies, and modes: nothing throws, every p
       assert.notEqual(roles.accentForeground, roles.primaryForeground, `${label}: the accent is a second light fill`);
       const distance = hueDistance(hexToOklch(roles.brandInk).h, hexToOklch(keyColor).h);
       assert.ok(distance <= HUE_SPAN, `${label}: brandInk ${roles.brandInk} is ${distance.toFixed(1)} degrees off the key`);
+      const { l: keyL } = hexToOklch(keyColor);
+      assert.ok(keyL >= 0.72, `${label}: a key under the lightness floor is kept`);
+      minL = Math.min(minL, keyL);
+      maxL = Math.max(maxL, keyL);
       minHue = Math.min(minHue, distance);
       maxHue = Math.max(maxHue, distance);
     }
   }
   assert.ok(kept > 0 && kept < total);
-  console.log(`light-key sweep: ${total} palettes, ${kept} keep the key as the fill; brandInk is ${minHue.toFixed(2)} to ${maxHue.toFixed(2)} degrees from the key's hue`);
+  console.log(`light-key sweep: ${total} palettes, ${kept} keep the key as the fill; brandInk is ${minHue.toFixed(2)} to ${maxHue.toFixed(2)} degrees from the key's hue; kept keys have OKLCH L ${minL.toFixed(3)} to ${maxL.toFixed(3)}`);
 });
 
 function withLock(key, body) {

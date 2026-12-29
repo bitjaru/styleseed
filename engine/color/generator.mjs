@@ -10,6 +10,8 @@ const CHARACTER = {
 const TEMPERATURE_HUE = { neutral: null, warm: 65, cool: 245 };
 const STATUS_HUES = { success: 148, warning: 78, danger: 27 };
 const RAMP_LIGHTNESS = [0.98, 0.94, 0.88, 0.80, 0.70, 0.61, 0.53, 0.45, 0.36, 0.27, 0.18];
+// The lightness from which a key that reads with dark text is kept as the fill (WO-30).
+const KEPT_KEY_LIGHTNESS = 0.72;
 const RAMP_KEYS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 function option(value, fallback, supported, label) {
@@ -278,8 +280,10 @@ export function generatePalette(options = {}) {
     ? mode === "dark" ? clamp(key.l, 0.90, 0.96) : clamp(key.l, 0.15, 0.35)
     : mode === "dark" ? config.primaryDark : config.primaryLight;
   // A light key that already reads with dark text is the fill as given: the main button is the key, its text darkInk,
-  // and character does not change it. Every other key takes the character's lightness and chroma, as before.
-  const keyKept = mode === "light" && !achromatic && contrast(keyColor, darkInk) >= 4.5;
+  // and character does not change it. Light means OKLCH lightness of at least KEPT_KEY_LIGHTNESS: a saturated mid key
+  // (a mid blue, green, or orange) can reach 4.5:1 with dark text too, but a dark label on it reads wrong, so it keeps
+  // today's path. Every other key takes the character's lightness and chroma, as before.
+  const keyKept = mode === "light" && !achromatic && key.l >= KEPT_KEY_LIGHTNESS && contrast(keyColor, darkInk) >= 4.5;
   const primary = keyKept
     ? { color: fitOklch(key), hex: keyColor, foreground: darkInk, ratio: contrast(keyColor, darkInk), adjusted: false }
     : accessibleFill({ l: primaryLightness, c: primaryChroma, h: identityHue }, darkInk, lightPaper);
@@ -373,7 +377,7 @@ export function generatePalette(options = {}) {
       focus: keyKept
         ? "The focus ring is brandInk: the key is too light to read at 3:1 on the background, so the ring takes the dark ink of its hue."
         : "The focus ring takes the key's hue: the primary when it reads at 3:1 on the background and the surface, else the key's hue at the nearest lightness that does.",
-      ...(keyKept ? { keyKeptAsFill: "The key reads with dark text, so the primary is the key as given and its text is dark; the character does not change it. Links, outlines, icons, selected tabs, and the focus ring use brandInk, the key's hue at the nearest lightness that reads at 4.5:1 on the background and the surface." } : {}),
+      ...(keyKept ? { keyKeptAsFill: "The key is light and reads with dark text, so the primary is the key as given and its text is dark; the character does not change it. Links, outlines, icons, selected tabs, and the focus ring use brandInk, the key's hue at the nearest lightness that reads at 4.5:1 on the background and the surface." } : {}),
       primaryAdjustedForContrast: primary.adjusted,
       accentAdjustedForContrast: accent.adjusted,
       ...(achromatic ? { achromaticKey: "The key has no hue; the primary stays ink-neutral and only the companion accent carries hue." } : {}),

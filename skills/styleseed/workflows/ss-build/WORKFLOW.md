@@ -117,6 +117,18 @@ For every renderable artifact, invoke `/ss-verify`: use the adapter renderer, in
 required viewport/frame/page and relevant state, fix perceptual failures, and re-render. If no renderer
 is available, say the visual gate was skipped; never imply it passed.
 
+In a `product-ui` project with a lock (no registry), measure every new or changed screen the way setup measures the
+first one, not only the first screen:
+
+```bash
+node <installed-ss-verify>/scripts/drift-report.mjs <url of each new or changed screen> \
+  --out .styleseed/evidence/drift/<date> --project-root . --structure --sizes --gate \
+  --browser <path to the project's playwright/index.mjs>
+```
+
+A failure of this gate is a pixel failure: fix it and measure again. When the project has no Playwright, report the
+screen as not checked, as `/ss-verify` says.
+
 ## Step 6 — Present with proof
 
 Report in plain words and in this order:

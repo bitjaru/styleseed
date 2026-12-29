@@ -167,7 +167,11 @@ passes, or at a permission/tool blocker. Do not reset the limit by switching ski
 Always report the latest image if available, effective rule set, changes, gate status, and
 unresolved failures. A failed result may be shown for review, but never labeled accepted.
 
-## Step 5 — Drift across screens (measured, optional)
+## Step 5 — Drift across screens (measured)
+
+In a `product-ui` project with a lock (no registry), this step is not optional: every new or changed screen is measured
+with `--structure --sizes --gate` (the command in Step 5 of the [build workflow](../ss-build/WORKFLOW.md)). Elsewhere
+it is optional.
 
 A screen can pass its own gate and still disagree with the rest of the product: a second teal,
 a 12px gap on an 8px grid, one more type size, a 10px radius among 4px ones. After adding a

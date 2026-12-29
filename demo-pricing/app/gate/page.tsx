@@ -152,7 +152,7 @@ export default function Gate() {
           <div className="mt-5 grid gap-10 lg:grid-cols-[1fr_300px] lg:items-end">
             <div>
               <h1 className="max-w-3xl text-[clamp(38px,7vw,72px)] font-bold leading-[0.98] tracking-[-0.045em]">
-                With the gate, both agents scored{" "}
+                With the gate, both agents scored higher:{" "}
                 <span className="text-violet-700">+5.3.</span>
               </h1>
               <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-neutral-600 sm:text-[19px]">
@@ -190,13 +190,13 @@ export default function Gate() {
             The actual result
           </p>
           <h2 className="mt-2 text-[clamp(28px,4vw,42px)] font-bold tracking-[-0.035em]">
-            Rules are guidance. The gate is the mechanism.
+            The gate scored higher. The cause is not isolated.
           </h2>
           <p className="mt-4 text-[16px] leading-relaxed text-neutral-600">
-            A markdown rule set helped Codex, but hurt Claude Code in this run.
-            Quality became consistent only when the agent had to render, receive a
-            category score, fix named failures, and submit the best verified
-            iteration.
+            With rules alone, the differences were too small and uneven to call.
+            Scores rose when the agent rendered the page, got a category score,
+            fixed named failures, and submitted its best pass. Part of that rise
+            comes from choosing the best of several attempts.
           </p>
         </div>
 

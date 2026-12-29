@@ -39,8 +39,10 @@ When the artifact selects a `reference:` grammar and `.styleseed/briefs/<artifac
 read the brief after the bundle. If its verdict section is empty, ask the user that one question
 (what is wrong with the current screen?) before building. The bundle wins any conflict with the brief.
 
-If a supplied visual reference is not represented by the selected grammar, use `/ss-reference`
-within the selected project boundary. Never reduce an unfamiliar reference to a palette swap or
+If a supplied visual reference (screens, a URL, a design export) is not represented by the selected grammar, use
+`/ss-reference` within the selected project boundary. A service named without one ("like Notion") is not a supplied
+reference: unless it is one of the measured systems, say in one sentence that StyleSeed has not measured it and what
+you take from the words instead, as setup's step 4 says. Never reduce an unfamiliar reference to a palette swap or
 replace approved project choices without human approval. Do not load `llms-full.txt` after
 resolution succeeds.
 
@@ -136,10 +138,12 @@ Report in plain words and in this order:
 - what the person chose;
 - what is StyleSeed's default, not measured;
 - what you chose yourself: always the text sizes and the row heights, and any colour or exact shade they did not give;
-- how to open the finished screen and, when it keeps any data, where the data is kept;
+- how to see the result, in words the person can follow: the address you opened for them, or that you opened it in
+  their browser; never a terminal command, a file name, "bundle", or "manifest"; when it keeps any data, where the data
+  is kept;
 - what was checked and at which screen widths, what still fails, and what was not checked;
-- the files: the project's configuration or `STYLESEED.md`, the bundle and the manifest, the entries recorded, and what
-  you changed.
+- only in a section for a developer, when the report has one: the files, that is the project's configuration or
+  `STYLESEED.md`, the bundle and the manifest, the entries recorded, and what you changed.
 
 The score and the rule set are your own record: leave them out, and add the rule set and why it fits only for a person
 who works with design vocabulary.

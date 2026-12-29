@@ -88,7 +88,9 @@ For `product-ui`, get a real screenshot in priority order:
 1. Start the dev server in the background (`npm run dev` / `pnpm dev` / framework command); wait
    for the ready line and capture the port.
 2. Screenshot the route with headless Chromium via Playwright. If the project has `playwright`
-   in `node_modules`, use it; else use a globally cached Chromium. Minimal script:
+   in `node_modules`, use it. If it has none, do not install anything, globally or in the project: report the screen
+   as not checked and say how the check can be turned on (Playwright among the project's dev dependencies). Minimal
+   script:
    ```js
    import { chromium } from "playwright";           // or an absolute path into node_modules
    const b = await chromium.launch();

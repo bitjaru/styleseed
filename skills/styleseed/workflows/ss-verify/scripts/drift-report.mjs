@@ -74,7 +74,8 @@ export function parseArgs(argv) {
   const list = value => String(value ?? '').split(',').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--out') args.out = argv[++i];
+    if (a === '--help' || a === '-h') return { help: true };
+    else if (a === '--out') args.out = argv[++i];
     else if (a === '--browser') args.browser = argv[++i];
     else if (a === '--project-root') args.projectRoot = argv[++i];
     else if (a === '--decisions') args.decisions = argv[++i];
@@ -336,6 +337,7 @@ export async function report(args, log = console.log, { loadBrowserImpl = loadBr
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = parseArgs(process.argv.slice(2));
+    if (args.help) { console.log(USAGE); process.exit(0); }
     const result = await report(args);
     const failure = args.gate ? gateFailure(result) : null;
     if (failure) { console.error(failure); process.exit(3); }

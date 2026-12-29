@@ -2056,6 +2056,8 @@ test("whole documents, exact: cloudscape on enterprise-workbench; govuk on calm-
     "",
     "The corner of fields is not set today: no look sets it; a field you write takes the corner of list rows, and a copied StyleSeed Input takes its skin's corner.",
     "",
+    "Thin: the corner of buttons rests on one screen of GitHub Primer. Tell the person in plain words, for example \"The buttons of GitHub Primer were measured on one screen only.\"",
+    "",
     "## What stays",
     "",
     "- Cards, panels, and list rows keep the corners of the brand recipe `calm-consumer`; gaps and text sizes stay.",
@@ -3014,7 +3016,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
   assert.ok(!choosing.includes("catalog.json"), "setup does not send the agent into the catalog");
   has("### 2. Draw it", [
     "node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --draw --words .styleseed/words.json",
-    "Use `--surface pointer` when the product is used with a mouse first, and add `--like <id>` when the request already names one of the measured systems of step 4.",
+    "Use `--surface pointer` when the product is used with a mouse first, also when a phone is used sometimes: nothing switches sizes at a phone width, so below the project's phone breakpoint write controls as `max(44px, var(--ss-control-height))` yourself.", "Add `--like <id>` when the request already names one of the measured systems of step 4;",
     "describe the choice in two or three plain sentences and ask the same question.",
   ]);
   has("### 3. Ask one question", [
@@ -3024,7 +3026,7 @@ test("setup asks once: the flow first, one message with the picture, the name on
     "the button sizes are StyleSeed's reading of `<system>`", "the fields' height only when it was measured there), and the rest is what the sentence for your look says.",
     "`This is my recommendation from StyleSeed's built-in looks. It is not measured.`",
     "The question: shall I build it like this?",
-    "say what looks wrong, give their brand colour, or name one of the measured systems.",
+    "say what looks wrong, give their brand colour, or name a service whose look they like.",
     "Do not name sizes or numbers, and use none of these words: axis, ledger, corpus, lineage, bucket, claim, kit, pooled, token, grammar, recipe, lock, radius.",
   ]);
   has("### 4. Take the answer", [
@@ -3040,28 +3042,30 @@ test("setup asks once: the flow first, one message with the picture, the name on
     "**Do not go through control height, text sizes, corners, row height, and spacing one by one.**",
     "The resolver also writes `.styleseed/system.css`, the sizes of the look (`product-ui` only) and, over them, the recorded ones, and `.styleseed/palette.css`, the colour roles of the palette it generated, which have no value without it.",
     "Import each once in the project's global stylesheet, with the other `@import` lines, as plain CSS: not inside `@layer` and not through `@import … layer(…)`.",
-    "--structure --sizes --gate --browser <path to the project's playwright/index.mjs>", "When the project has no Playwright, do not install it and do not ask about it; report the screen as not checked there.",
+    "--structure --sizes --gate --browser <path to the project's playwright/index.mjs>", "When the project has no Playwright, do not install it, globally or in the project: report the screen as not checked and say how the check can be turned on (Playwright among the project's dev dependencies).",
   ]);
   has("### 6. Report", ["Report as Step 6 of the [build workflow](../ss-build/WORKFLOW.md) says. An update notice comes last, in one sentence."]);
   // One report, in ss-build: plain words, no score, and what a person needs to use the screen.
   const report = flat(section(doc("ss-build/WORKFLOW.md"), "## Step 6 — Present with proof"));
   for (const words of [
     "Report in plain words and in this order: - what the person chose; - what is StyleSeed's default, not measured; - what you chose yourself: always the text sizes and the row heights, and any colour or exact shade they did not give;",
-    "- how to open the finished screen and, when it keeps any data, where the data is kept;", "what still fails, and what was not checked;",
+    "- how to see the result, in words the person can follow: the address you opened for them, or that you opened it in their browser; never a terminal command, a file name, \"bundle\", or \"manifest\"; when it keeps any data, where the data is kept;", "- only in a section for a developer, when the report has one: the files,", "what still fails, and what was not checked;",
     "The score and the rule set are your own record: leave them out,",
   ]) assert.ok(report.includes(words), words);
   for (const words of ["`Motion`: one of `spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`; the resolver refuses another.", "There is no `Radius` or `Density` line: the look carries the corners and the density"]) assert.ok(flat(setup).includes(words), words);
   has("## Rules", ["Another only where a step asks it: what is being made, which system was meant, which picture to keep, and the name a measured system's sizes are recorded under."]);
   assert.ok(flat(doc("ss-update/references/update-preflight.md")).includes("While setup waits for the person's answer about the drawing, do not add any of this to the question: keep it for the final report, in one plain sentence."));
   for (const name of ["ss-build", "ss-page"]) assert.match(flat(doc(`${name}/WORKFLOW.md`)), /`\.styleseed\/palette\.css`, the colour roles of a palette it generated, which have no value without it[.:] [Ii]mport each once in the project's global stylesheet/u, name);
-  assert.ok(setup.split("\n").length <= 266, "the setup workflow does not grow (WO-29 lists what each lock line takes)");
+  assert.ok(setup.split("\n").length <= 273, "the setup workflow does not grow (WO-29 lists what each lock line takes and says what an unmeasured name gets)");
 
   assert.ok(flat(setup).includes("Decided sizes go to the decisions ledger, not to lock lines."));
   assert.equal(flat(setup).split("Import each once in the project's global stylesheet").length, 2, "the import is said once");
 
   // The message the person gets: its four parts in order, none of the words it may not use, and no size.
   const message = section(setup, "### 3. Ask one question").match(/```text\n([\s\S]*?)```/u)[1];
-  const order = ["You are making", ".styleseed/proposals/look.html", "It is not measured.", "Shall I build it like this?", `Design systems we measured: ${RECIPE_BASIS_URL}`].map((part) => message.indexOf(part));
+  // WO-29 6.1: the one question names no design system and links no page of measurements; a service the person likes is asked for in plain words.
+  assert.ok(!/design system|https?:/iu.test(message), message);
+  const order = ["You are making", ".styleseed/proposals/look.html", "It is not measured.", "Shall I build it like this?", "tell me the name of a service whose look you like."].map((part) => message.indexOf(part));
   assert.ok(order.every((at, index) => at >= 0 && (index === 0 || at > order[index - 1])), `${order}`);
   assert.ok(!PLAIN.test(message) && !BANNED.test(message) && !/\d/u.test(message), message);
   // A name is asked for in one place, under the condition; nothing outside the last section goes axis by axis.
@@ -3078,8 +3082,11 @@ test("setup asks once: the flow first, one message with the picture, the name on
 
   // The count word and the `id (name)` pairs come from the file (P8).
   const answer = flat(section(setup, "### 4. Take the answer"));
-  const count = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][measured.systems.length];
-  assert.ok(answer.includes(`If two could match, ask which. If none matches, name the ${count} and let them pick; do not pick for them.`), count);
+  // WO-29 6.2: a name that is none of them is said to be unmeasured, in one sentence, and is no reference to compile.
+  assert.ok(answer.includes("If two could match, ask which. If it is none of them (\"like Notion\", for example), say in one sentence that StyleSeed has not measured it and what you take from the words instead (calm colours, for example); run `/ss-reference` only when they give screens or a URL."), "an unmeasured name");
+  assert.ok(answer.includes("do not pick for them."));
+  assert.ok(flat(section(setup, "## When not to use")).includes("A name alone (\"like Notion\") is not such a reference: step 4."), "setup's first lines agree");
+  assert.ok(flat(doc("ss-build/WORKFLOW.md")).includes("A service named without one (\"like Notion\") is not a supplied reference: unless it is one of the measured systems, say in one sentence that StyleSeed has not measured it"), "and so does build");
   const pairs = measured.systems.map((system) => `${system.id} (${system.name})`);
   assert.ok(answer.includes(`Match it to one of these: ${pairs.join(", ")}.`), pairs.join(", "));
   // The looks by shape and by height come from the looks (How to choose).
@@ -3303,4 +3310,33 @@ test("the texts of the drawings and of touch: proposals.md says what --draw writ
   assert.ok(resolveWorkflow.includes("`--draw` writes one page under `.styleseed/proposals/`: a small screen of the product in the project's colours and the words of `--words <file>`, as the project draws it, or, beside `--like <system>` or `--default-height <px>`, now and after."));
   assert.match(cli(repoRoot, ["--help"]).stdout, /\[same inputs\] --default-height <px> \[--draw \[--words <file\.json>\]\]\n/u, "the usage");
   assert.ok(readFileSync(proposer, "utf8").includes("//   node propose-system.mjs --project-root <dir> --surface … [same inputs] --default-height <px> [--draw [--words <file>]]\n"), "the header comment");
+});
+
+// WO-29 6.3: a value a pick brings that rests on fewer than three screens is called thin, with a plain sentence for the
+// person. GitHub Primer's button height and corner each rest on one screen; GOV.UK's on eight.
+test("a pick says when a value it brings rests on fewer than three screens, and gives the person's sentence (WO-29 6.3)", () => {
+  const thin = (id, options = {}) => renderPickMarkdown(pickOf(id, options)).split("\n").filter((line) => line.startsWith("Thin: "));
+  assert.deepEqual(thin("primer", { recipe: "calm-consumer", surface: "pointer" }), ["Thin: the height of buttons rests on one screen of GitHub Primer and the corner of buttons rests on one screen of GitHub Primer. Tell the person in plain words, for example \"The buttons of GitHub Primer were measured on one screen only.\""]);
+  assert.deepEqual(thin("govuk", { recipe: "calm-consumer", surface: "pointer" }), []);
+  for (const id of measured.systems.map((system) => system.id)) {
+    const pick = pickOf(id, { recipe: "calm-consumer", surface: "pointer" });
+    const brought = pick.rows.filter((row) => row.outcome !== "kept" && typeof row.reading.value === "number" && row.reading.eligible < 3);
+    assert.equal(thin(id, { recipe: "calm-consumer", surface: "pointer" }).length, brought.length ? 1 : 0, id);
+  }
+});
+
+test("drift-report --help prints its usage and exits 0 (WO-29 6.7)", () => {
+  const cli = resolve(repoRoot, "engine/.claude/skills/styleseed/workflows/ss-verify/scripts/drift-report.mjs");
+  for (const flag of ["--help", "-h"]) {
+    const run = spawnSync(process.execPath, [cli, flag], { encoding: "utf8" });
+    assert.deepEqual([run.status, run.stderr], [0, ""], flag);
+    assert.match(run.stdout, /^usage: drift-report\.mjs <url>… --out <dir>/u);
+  }
+});
+
+test("setup and verify say one thing about a project without Playwright: not checked, how to turn it on, nothing installed (WO-29 6.5)", () => {
+  const verify = doc("ss-verify/WORKFLOW.md").replace(/\s+/gu, " ");
+  const setup = doc("ss-setup/WORKFLOW.md").replace(/\s+/gu, " ");
+  assert.ok(!/globally cached|install it globally/iu.test(verify), "verify sends no one to a global browser");
+  for (const text of [verify, setup]) assert.ok(text.includes("report the screen as not checked and say how the check can be turned on (Playwright among the project's dev dependencies)"));
 });

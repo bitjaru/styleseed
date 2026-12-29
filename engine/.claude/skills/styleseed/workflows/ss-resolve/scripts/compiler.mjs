@@ -103,6 +103,7 @@ function buildLegacyLockSection(legacyLock) {
     ["recipeSelection", "Brand recipe"],
     ["paletteSelection", "Palette recipe"],
     ["keyColor", "Key color"],
+    ["keyColorDrawn", "Key color drawn"],
     ["paletteCharacter", "Palette character"],
     ["paletteMode", "Palette mode"],
     ["paletteHarmony", "Palette harmony"],
@@ -300,21 +301,35 @@ export function compileContext({
   const profileContent = selection.profile === "none" ? "" : requireCatalogContent(catalog, "profiles", selection.profile, "profile");
 
   if (paletteGeneration) {
+    // The key colour's roles come first. The base palette keeps only its posture lines (name, what it is best for, the
+    // looks it suits): its colours, its usage line, and its media lines name the base palette's own hue for action, so
+    // they are dropped, and no line may tell the agent to use that hue (WO-29 1.2).
+    const baseLines = paletteContent.split("\n");
+    const heading = baseLines.find((line) => line.startsWith("### ")) ?? `### ${palette}`;
+    const posture = baseLines.filter((line) => /^- (?:Name|Best for|Recipe bias):/u.test(line));
+    const { roles } = paletteGeneration;
+    const moved = Object.entries(paletteGeneration.decisions.statusSeparatedFromKey ?? {});
     paletteContent = [
-      paletteContent,
+      heading,
       "",
       "## Generated semantic palette override",
       "",
-      `- Key color: ${paletteGeneration.input.keyColor}`,
+      `- Key color: ${paletteGeneration.input.keyColor}, drawn as primary=${roles.primary}`,
+      `- Action, selection, and focus: primary=${roles.primary} · accent=${roles.accent} · focus=${roles.focus}. All three come from the key colour${paletteGeneration.input.harmony === "auto" ? "; the accent stays in its hue family" : `; the accent is the ${paletteGeneration.input.harmony} second colour asked for`}. Use primary for the main action, accent for selection and secondary emphasis, and focus for every focus ring.`,
+      `- Status keeps its meaning: success=${roles.success} · warning=${roles.warning} · danger=${roles.danger}.${moved.length ? ` ${moved.map(([role]) => role).join(" and ")} moved away from the key's hue so a status never reads as the action colour.` : ""}`,
       `- Mode: ${paletteGeneration.input.mode}`,
       `- Character: ${paletteGeneration.input.character}`,
       `- Harmony: ${paletteGeneration.input.harmony}`,
       `- Surface temperature: ${paletteGeneration.input.temperature}`,
-      `- Semantic roles: ${Object.entries(paletteGeneration.roles).map(([role, value]) => `${role}=${value}`).join(" · ")}`,
+      `- Semantic roles: ${Object.entries(roles).map(([role, value]) => `${role}=${value}`).join(" · ")}`,
       `- Contrast gates: ${paletteGeneration.contrast.map((item) => `${item.foreground}/${item.background}=${item.ratio}:1`).join(" · ")}`,
       "- Allocation follows the task and approved color roles; there is no universal surface-area percentage for canvas, structure, or accent emphasis.",
-      "- This override replaces the recipe hex values while preserving its product posture and semantic restrictions.",
       "- Components consume semantic roles. Raw ramp values remain reference tokens.",
+      "",
+      `## Base palette ${palette}: posture only`,
+      "",
+      ...posture,
+      `- Replaced by the roles above: this palette's own colours, its colour-usage line, and its generated-media colours. Take no action, selection, or focus colour from ${palette}.`,
     ].join("\n");
   } else if (tokenCanon) {
     // The recipe keeps its posture and semantic restrictions; its hex values are withheld so the

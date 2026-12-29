@@ -203,13 +203,13 @@ mapped, never generated. Spacing roles are recommended and kept per artifact wit
 - Brand recipe: calm-consumer
 - Palette recipe: quiet-mineral
 - Key color: #3182F6
+- Key color drawn: #265BA9
 - Palette character: calm
 - Palette mode: light
 - Palette harmony: auto
 - Surface temperature: neutral
 - Aesthetic profile: none
 - Skin: custom
-- Primary action: #3182F6
 - Font: Pretendard
 - Radius: soft
 - Elevation: light=tonal grouping + restrained shadow · dark=tonal ramp + hairline
@@ -220,7 +220,10 @@ mapped, never generated. Spacing roles are recommended and kept per artifact wit
 - Locked: YYYY-MM-DD
 ```
 
-`--key-color` goes to `Key color` and `Primary action`; an `auto` stays `auto`. `Motion` is one of
+`--key-color` goes to `Key color`, the colour the person gave (or the one you chose for them), and `roles.primary` of
+`.styleseed/palette.json` goes to `Key color drawn`, the colour drawn from it; the resolver reads only `Key color` and
+says when `Key color drawn` no longer matches. An older lock's `Primary action` line is read as `Key color` when that line
+is missing. An `auto` stays `auto`. `Motion` is one of
 `spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`. For a compiled grammar use its actual path and
 confidence. The resolver refuses an unknown value for a flag and for `Motion`; it does not check the other lines, such as
 `Font`, `Radius`, and `Density`. Decided sizes go to the decisions ledger, not to lock lines.

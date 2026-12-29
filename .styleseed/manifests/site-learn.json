@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "site-learn",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:781e7feb49dc36902fc45165e05d4d59592a14ce2cb4b19a1b2fb98ceffb2938",
+  "engineRevision": "sha256:cbf3a7025d0ed11b89789f7136ca080341eef3d819aca04b62a302fa3ede16b9",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -21,7 +21,7 @@
       "keyColor": "#0F766E",
       "mode": "light",
       "character": "balanced",
-      "harmony": "auto",
+      "harmony": "contrast",
       "temperature": "neutral"
     },
     "tokenCanon": null,
@@ -31,8 +31,8 @@
     {
       "id": "project",
       "path": ".styleseed/project.json",
-      "sha256": "sha256:591e16ea41869e0ea997ce22abb38dd3de989329ed190e775b40c8f367734627",
-      "bytes": 734
+      "sha256": "sha256:55036537e8217cb16673a55ffd0b67d1154768222a53b27b5af217124303dc60",
+      "bytes": 738
     },
     {
       "id": "artifact",
@@ -87,8 +87,8 @@
     {
       "id": "palette",
       "path": "catalog:palettes/editorial-ink",
-      "sha256": "sha256:99051f575b8e83ee24e5fdbb1c0cd486eebbe87a09ae9a29cc45538faa416728",
-      "bytes": 2197
+      "sha256": "sha256:ebf1f38646c076e261eb6457bf7f0d51594c4ebd5dea4d2dc5b83bc4d18154b2",
+      "bytes": 1942
     },
     {
       "id": "rules",
@@ -103,7 +103,7 @@
       "bytes": 4870
     }
   ],
-  "methodHash": "sha256:345c44e1d917640eb8e6d9d00ca7b4e1957764fab1ceb923f499c82fb7c3ae47",
+  "methodHash": "sha256:b57a92a1d7fe211dd02334975ad99c445083b13cf3b77eba701940662654e123",
   "validationHash": "sha256:5e84b491f159579a662990376c5877e339d3030a7b96c4dc8638545ed6ed0f55",
   "validationSlices": {
     "target": "sha256:73345f5db927a2a0d349f7a90d4b66bfa36695783068c2b13271c6ba67bfd0a5",
@@ -116,26 +116,26 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/site-learn.md",
-    "sha256": "sha256:d3bd1b9eddfe004dc3dc0370d417485c0f79007f50275c509de5ebd69fceb0c3",
-    "bytes": 28449
+    "sha256": "sha256:762705b8971666e629a07d7d1eb4b58739c5df3119a84f6e13dc8847a66b8347",
+    "bytes": 28198
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/site-learn.md",
-      "sha256": "sha256:d3bd1b9eddfe004dc3dc0370d417485c0f79007f50275c509de5ebd69fceb0c3",
-      "bytes": 28449
+      "sha256": "sha256:762705b8971666e629a07d7d1eb4b58739c5df3119a84f6e13dc8847a66b8347",
+      "bytes": 28198
     },
     {
       "kind": "palette-json",
       "path": ".styleseed/palettes/site-learn.json",
-      "sha256": "sha256:055b5ff38b591886db0fb74ce0ec47baf017df147090e2f6cd446a5500fa612e",
-      "bytes": 6054
+      "sha256": "sha256:b7fafdebcb2bb96b9b65000dfd580a46e2af20473ef748b263fc8c172a975085",
+      "bytes": 6365
     },
     {
       "kind": "palette-css",
       "path": ".styleseed/palettes/site-learn.css",
-      "sha256": "sha256:0e068e77a9a959ec9587988c0bf0ec1d75b851838ff073819181f0d1ea8b5138",
+      "sha256": "sha256:b6419e2a6eca219ff925e17f43ec3bf220be1668b85e2424d020300aad57172a",
       "bytes": 1157
     }
   ]

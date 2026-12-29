@@ -90,8 +90,9 @@ test("a lock's Palette recipe is the palette, also one the recipe does not get a
       const { selection } = manifestOf(root);
       assert.deepEqual([selection.recipe, selection.palette, selection.paletteSelection], ["calm-consumer", "signal-coral", "signal-coral"], `Brand recipe: ${recipe ?? "(no line)"}`);
       const bundle = bundleOf(root);
-      assert.ok(bundle.includes(catalog.palettes["signal-coral"]), "the bundle carries signal-coral's palette section");
-      assert.ok(!bundle.includes(catalog.palettes["quiet-mineral"]), "and not calm-consumer's automatic palette");
+      // The key colour replaces the palette's colours (WO-29 1.2): its section keeps the palette's name and posture.
+      assert.ok(bundle.includes("### signal-coral\n") && bundle.includes("## Base palette signal-coral: posture only"), "the bundle carries signal-coral's palette section");
+      assert.ok(!bundle.includes("### quiet-mineral"), "and not calm-consumer's automatic palette");
     });
   }
 });

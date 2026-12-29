@@ -151,8 +151,13 @@ function rolePair(roles, foreground, background, minimum) {
   return { foreground, background, ratio: Number(ratio.toFixed(2)), minimum, pass: ratio >= minimum };
 }
 
-function chooseAccentHue(keyHue, harmony, character) {
-  const offsets = {
+// `auto` keeps the accent in the key's own hue family (at most KEY_FAMILY_SPAN degrees away), so every role that marks
+// action, selection, or focus reads as the key colour. `tonal`, `adjacent`, and `contrast` are a second colour the
+// person asked for. A key without a hue has no family to keep: its `auto` accent is the companion hue it always was.
+const KEY_FAMILY_SPAN = 24;
+function chooseAccentHue(keyHue, harmony, character, statusHues = STATUS_HUES, achromatic = false) {
+  const family = harmony === "auto" && !achromatic;
+  const offsets = family ? [0, 12, -12, KEY_FAMILY_SPAN, -KEY_FAMILY_SPAN] : {
     tonal: [0, 24, -24],
     adjacent: [42, -42, 68, -68],
     contrast: [145, -145, 180, 118, -118],
@@ -160,14 +165,51 @@ function chooseAccentHue(keyHue, harmony, character) {
   }[harmony];
   const candidates = offsets.map((offset, index) => {
     const hue = wrapHue(keyHue + offset);
-    const semanticDistance = Math.min(...Object.values(STATUS_HUES).map((statusHue) => hueDistance(hue, statusHue)));
+    const semanticDistance = Math.min(...Object.values(statusHues).map((statusHue) => hueDistance(hue, statusHue)));
     const keyDistance = hueDistance(hue, keyHue);
-    const separationTarget = harmony === "tonal" ? 12 : harmony === "adjacent" ? 46 : 130;
+    const separationTarget = family || harmony === "tonal" ? 12 : harmony === "adjacent" ? 46 : 130;
     const score = semanticDistance * 0.75 - Math.abs(keyDistance - separationTarget) * 0.3 - index * 0.5;
     return { hue, offset, score, semanticDistance };
   });
   candidates.sort((a, b) => b.score - a.score);
   return candidates[0];
+}
+
+// Status roles keep their meanings. A status hue closer than STATUS_KEY_GAP degrees to the key (success beside a green
+// key, warning beside a yellow one, danger beside a red one) would read as the key's action colour, so that status moves
+// to STATUS_KEY_GAP + 6 degrees from the key, on its own side of it (the other side when that lands near another status).
+// The moves are recorded under `decisions.statusSeparatedFromKey`.
+const STATUS_KEY_GAP = 30;
+function separateStatusHues(keyHue, achromatic) {
+  const hues = { ...STATUS_HUES };
+  const moved = {};
+  if (achromatic) return { hues, moved };
+  for (const [role, hue] of Object.entries(STATUS_HUES)) {
+    if (hueDistance(hue, keyHue) >= STATUS_KEY_GAP) continue;
+    const signed = ((hue - keyHue + 540) % 360) - 180;
+    const sides = signed >= 0 ? [1, -1] : [-1, 1];
+    const others = Object.entries(hues).filter(([other]) => other !== role).map(([, value]) => value);
+    const candidates = sides.map((side) => wrapHue(keyHue + side * (STATUS_KEY_GAP + 6)));
+    const clear = candidates.find((candidate) => others.every((other) => hueDistance(candidate, other) >= 20)) ?? candidates[0];
+    hues[role] = clear;
+    moved[role] = { from: hue, to: Number(clear.toFixed(2)) };
+  }
+  return { hues, moved };
+}
+
+// The focus ring is the key's: the primary when it reads at 3:1 on the background and the surface, else the key's hue
+// at the nearest lightness that does.
+function keyFocus(primary, hue, chroma, background, surface, mode) {
+  const reads = (hex) => Math.min(contrast(hex, background), contrast(hex, surface)) >= 3;
+  if (reads(primary.hex)) return primary.hex;
+  const steps = [];
+  for (let offset = 1; offset <= 97; offset += 1) steps.push(primary.color.l + (mode === "dark" ? offset : -offset) / 100, primary.color.l + (mode === "dark" ? -offset : offset) / 100);
+  for (const l of steps) {
+    if (l < 0.03 || l > 0.97) continue;
+    const hex = oklchToHex({ l, c: chroma, h: hue });
+    if (reads(hex)) return hex;
+  }
+  throw new Error("Unable to derive a focus colour from the key");
 }
 
 function surfaceColor(lightness, hue, chroma) {
@@ -216,7 +258,8 @@ export function generatePalette(options = {}) {
     ? mode === "dark" ? clamp(key.l, 0.90, 0.96) : clamp(key.l, 0.15, 0.35)
     : mode === "dark" ? config.primaryDark : config.primaryLight;
   const primary = accessibleFill({ l: primaryLightness, c: primaryChroma, h: identityHue }, darkInk, lightPaper);
-  const accentChoice = chooseAccentHue(keyHue, harmony, character);
+  const statusHues = separateStatusHues(keyHue, achromatic);
+  const accentChoice = chooseAccentHue(keyHue, harmony, character, statusHues.hues, achromatic);
   const accentChroma = clamp(Math.max(primary.color.c * config.accent, 0.085), 0.075, character === "vivid" ? 0.22 : 0.17);
   const accent = accessibleFill({ l: mode === "dark" ? 0.79 : 0.48, c: accentChroma, h: accentChoice.hue }, darkInk, lightPaper);
 
@@ -233,15 +276,12 @@ export function generatePalette(options = {}) {
     : readableForeground(background, darkInk, lightPaper, 4.5).hex;
   const chromeForeground = readableForeground(chrome, darkInk, lightPaper, 4.5).hex;
 
-  const status = Object.fromEntries(Object.entries(STATUS_HUES).map(([role, hue]) => {
+  const status = Object.fromEntries(Object.entries(statusHues.hues).map(([role, hue]) => {
     const chroma = role === "warning" ? 0.12 : 0.14;
     return [role, accessibleFill({ l: mode === "dark" ? 0.78 : 0.44, c: chroma, h: hue }, darkInk, lightPaper)];
   }));
 
-  const focusCandidates = [accent.hex, primary.hex, surfaceColor(mode === "dark" ? 0.82 : 0.48, 250, 0.16)];
-  const focus = focusCandidates
-    .map((hex) => ({ hex, score: Math.min(contrast(hex, background), contrast(hex, surface)) }))
-    .sort((a, b) => b.score - a.score)[0].hex;
+  const focus = keyFocus(primary, primary.color.h, primary.color.c, background, surface, mode);
 
   const roles = {
     background,
@@ -289,6 +329,8 @@ export function generatePalette(options = {}) {
     decisions: {
       character: `${config.label} character controls lightness/chroma before hue harmony.`,
       accent: { hue: Number(accentChoice.hue.toFixed(2)), offset: accentChoice.offset, method: harmony, avoidsStatusCollisionBy: Number(accentChoice.semanticDistance.toFixed(2)) },
+      ...(Object.keys(statusHues.moved).length ? { statusSeparatedFromKey: statusHues.moved } : {}),
+      focus: "The focus ring takes the key's hue: the primary when it reads at 3:1 on the background and the surface, else the key's hue at the nearest lightness that does.",
       primaryAdjustedForContrast: primary.adjusted,
       accentAdjustedForContrast: accent.adjusted,
       ...(achromatic ? { achromaticKey: "The key has no hue; the primary stays ink-neutral and only the companion accent carries hue." } : {}),
@@ -306,7 +348,10 @@ export function generatePalette(options = {}) {
     reasoning: [
       "Character is chosen before harmony: lightness and chroma drive perceived calm or intensity more reliably than hue geometry alone.",
       "The key hue is preserved while chroma is reduced to the sRGB gamut boundary instead of clipping RGB channels.",
-      `The ${harmony} accent candidate is scored for separation from the key and reserved success, warning, and danger hues.`,
+      harmony === "auto" && !achromatic
+        ? "With auto harmony the accent stays in the key's hue family, so action, selection, and focus all read as the key colour; a named harmony asks for a second colour."
+        : `The ${harmony} accent candidate is scored for separation from the key and reserved success, warning, and danger hues.`,
+      "A status hue that would sit beside the key's hue is moved away from it, so a status never reads as the action colour.",
       "Reference colors are mapped through semantic roles; components should never consume raw ramp values directly.",
       "Every text, action, status, and focus pair is checked after generation; failing fills are moved in lightness while preserving hue identity.",
     ],

@@ -117,8 +117,12 @@ function parseLegacyLock(path) {
     "Grammar fallback": "fallback",
     "Brand recipe": "recipeSelection",
     "Palette recipe": "paletteSelection",
+    // `Key color` is the colour the person gave and `Key color drawn` the one the palette draws from it (setup writes
+    // both). Only the given one is read as the key. `Primary action`, the one line older locks wrote, is read as the key
+    // when there is no `Key color`.
     "Key color": "keyColor",
-    "Primary action": "keyColor",
+    "Key color drawn": "keyColorDrawn",
+    "Primary action": "primaryAction",
     "Palette character": "paletteCharacter",
     "Palette mode": "paletteMode",
     "Palette harmony": "paletteHarmony",
@@ -143,6 +147,8 @@ function parseLegacyLock(path) {
     normalized[key] = value;
   }
   if (duplicates.length) throw new Error(`Duplicate legacy lock fields are not allowed: ${[...new Set(duplicates)].join(", ")}`);
+  if (normalized.primaryAction !== undefined && normalized.keyColor === undefined) normalized.keyColor = normalized.primaryAction;
+  delete normalized.primaryAction;
   const motionLine = text.split(/\r?\n/u).find((line) => /^\s*-\s+Motion:/u.test(line));
   if (motionLine) {
     const motionValue = motionLine.replace(/^\s*-\s+Motion:\s*/u, "").trim();
@@ -409,6 +415,9 @@ if (!registry) {
     process.exit(0);
   }
   writeOutputs(projectRoot, compiled);
+  const drawnLine = lock.normalized.keyColorDrawn;
+  const drawnNow = compiled.paletteJson ? JSON.parse(compiled.paletteJson).roles?.primary : null;
+  if (drawnLine && drawnNow && drawnLine.toUpperCase() !== drawnNow.toUpperCase()) console.error(`${args["from-lock"] ?? "STYLESEED.md"}: "Key color drawn: ${drawnLine}" is not the colour drawn, ${drawnNow}; write ${drawnNow} in that line.`);
   console.log(`StyleSeed ${catalog.engineVersion}: ${compiled.manifest.selection.grammar} × ${compiled.manifest.selection.adapter} × ${compiled.manifest.selection.domain} × ${compiled.manifest.selection.page} × ${compiled.manifest.selection.recipe} × ${compiled.manifest.selection.palette} × ${compiled.manifest.selection.profile}`);
   console.log(`wrote ${resolve(projectRoot, compiled.manifest.bundle.path)} (${Buffer.byteLength(compiled.bundle)} bytes, ${compiled.manifest.bundle.sha256})`);
   console.log(`wrote ${resolve(projectRoot, compiled.manifestPath)}`);

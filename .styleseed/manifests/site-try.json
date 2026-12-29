@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "site-try",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:781e7feb49dc36902fc45165e05d4d59592a14ce2cb4b19a1b2fb98ceffb2938",
+  "engineRevision": "sha256:cbf3a7025d0ed11b89789f7136ca080341eef3d819aca04b62a302fa3ede16b9",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -21,7 +21,7 @@
       "keyColor": "#0F766E",
       "mode": "light",
       "character": "balanced",
-      "harmony": "auto",
+      "harmony": "contrast",
       "temperature": "neutral"
     },
     "tokenCanon": null,
@@ -31,8 +31,8 @@
     {
       "id": "project",
       "path": ".styleseed/project.json",
-      "sha256": "sha256:591e16ea41869e0ea997ce22abb38dd3de989329ed190e775b40c8f367734627",
-      "bytes": 734
+      "sha256": "sha256:55036537e8217cb16673a55ffd0b67d1154768222a53b27b5af217124303dc60",
+      "bytes": 738
     },
     {
       "id": "artifact",
@@ -87,8 +87,8 @@
     {
       "id": "palette",
       "path": "catalog:palettes/cobalt-instrument",
-      "sha256": "sha256:014f2d3013e1d1970400b2ba8ff67bbb325899b356673f6be7e3610811d18c2a",
-      "bytes": 2257
+      "sha256": "sha256:bcc887ce0d00f3dca8bddea0b13b8d5d830c291050d78c1b13ce9f08a1e3abc8",
+      "bytes": 1970
     },
     {
       "id": "rules",
@@ -103,7 +103,7 @@
       "bytes": 4870
     }
   ],
-  "methodHash": "sha256:89e81d888e86cbda95c35e1c94106be4b1a9a0a00e98a0f56c2b944bda180864",
+  "methodHash": "sha256:27d3057016ca8ade85dc6351cbbf77f8815a0e94aa5dba8dec313083f63af1b6",
   "validationHash": "sha256:37512c0fb793fd4e7d3ad8063c7f9be6ec9406804cb423f679dcea2c72a99504",
   "validationSlices": {
     "target": "sha256:d4a20d64ff24d4a1bacca7f947684d98e964cedf2d962c43c03b0e4bf9b6eeee",
@@ -116,26 +116,26 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/site-try.md",
-    "sha256": "sha256:3e099d4b7c9430852ebc3a2342b78d54b8d15ba58e5fd9ba64c838c1665f1848",
-    "bytes": 27966
+    "sha256": "sha256:9a2fd173a0b41c0524e8afd904663743cd859fea094472f40abb518c310ed66e",
+    "bytes": 27683
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/site-try.md",
-      "sha256": "sha256:3e099d4b7c9430852ebc3a2342b78d54b8d15ba58e5fd9ba64c838c1665f1848",
-      "bytes": 27966
+      "sha256": "sha256:9a2fd173a0b41c0524e8afd904663743cd859fea094472f40abb518c310ed66e",
+      "bytes": 27683
     },
     {
       "kind": "palette-json",
       "path": ".styleseed/palettes/site-try.json",
-      "sha256": "sha256:055b5ff38b591886db0fb74ce0ec47baf017df147090e2f6cd446a5500fa612e",
-      "bytes": 6054
+      "sha256": "sha256:b7fafdebcb2bb96b9b65000dfd580a46e2af20473ef748b263fc8c172a975085",
+      "bytes": 6365
     },
     {
       "kind": "palette-css",
       "path": ".styleseed/palettes/site-try.css",
-      "sha256": "sha256:0e068e77a9a959ec9587988c0bf0ec1d75b851838ff073819181f0d1ea8b5138",
+      "sha256": "sha256:b6419e2a6eca219ff925e17f43ec3bf220be1668b85e2424d020300aad57172a",
       "bytes": 1157
     }
   ]

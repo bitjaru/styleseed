@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "site-home",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:781e7feb49dc36902fc45165e05d4d59592a14ce2cb4b19a1b2fb98ceffb2938",
+  "engineRevision": "sha256:cbf3a7025d0ed11b89789f7136ca080341eef3d819aca04b62a302fa3ede16b9",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -21,7 +21,7 @@
       "keyColor": "#0F766E",
       "mode": "light",
       "character": "balanced",
-      "harmony": "auto",
+      "harmony": "contrast",
       "temperature": "neutral"
     },
     "tokenCanon": null,
@@ -31,8 +31,8 @@
     {
       "id": "project",
       "path": ".styleseed/project.json",
-      "sha256": "sha256:591e16ea41869e0ea997ce22abb38dd3de989329ed190e775b40c8f367734627",
-      "bytes": 734
+      "sha256": "sha256:55036537e8217cb16673a55ffd0b67d1154768222a53b27b5af217124303dc60",
+      "bytes": 738
     },
     {
       "id": "artifact",
@@ -87,8 +87,8 @@
     {
       "id": "palette",
       "path": "catalog:palettes/signal-coral",
-      "sha256": "sha256:2494ae377081c9d3d4be8b7ef514fa6f440296dd8c5cee58fd1665e20dafe008",
-      "bytes": 2224
+      "sha256": "sha256:6bd85b0134b5dc497827f463a05e05b8d8b74d304b55683c4b572a4a8f8b7160",
+      "bytes": 1938
     },
     {
       "id": "rules",
@@ -103,7 +103,7 @@
       "bytes": 4870
     }
   ],
-  "methodHash": "sha256:ca08e2c09267a00bc9676ea65751571af105d3a30ae6447827ed24922de7bb30",
+  "methodHash": "sha256:3e89e6870b566db5db6a1ab599bb44812f47db807e9852d7ea1b344295af7c5c",
   "validationHash": "sha256:fa482ed1a57004d09ea0a5f2c399811da994a3c7b0e61dbedbcea33f05eaf098",
   "validationSlices": {
     "target": "sha256:fd89b3b7c61fa08e9a1055ecd5c5678651b23752e9a5d07d80a2fb7f5ac1ae14",
@@ -117,26 +117,26 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/site-home.md",
-    "sha256": "sha256:da78368196550cb9d87f8ffaddc479807c40504922ff1074c9600d756c8d3281",
-    "bytes": 29524
+    "sha256": "sha256:74cfc96cee5e35968d1da4cafc580dca6f017e700eb16dff388acadbecadc139",
+    "bytes": 29242
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/site-home.md",
-      "sha256": "sha256:da78368196550cb9d87f8ffaddc479807c40504922ff1074c9600d756c8d3281",
-      "bytes": 29524
+      "sha256": "sha256:74cfc96cee5e35968d1da4cafc580dca6f017e700eb16dff388acadbecadc139",
+      "bytes": 29242
     },
     {
       "kind": "palette-json",
       "path": ".styleseed/palettes/site-home.json",
-      "sha256": "sha256:055b5ff38b591886db0fb74ce0ec47baf017df147090e2f6cd446a5500fa612e",
-      "bytes": 6054
+      "sha256": "sha256:b7fafdebcb2bb96b9b65000dfd580a46e2af20473ef748b263fc8c172a975085",
+      "bytes": 6365
     },
     {
       "kind": "palette-css",
       "path": ".styleseed/palettes/site-home.css",
-      "sha256": "sha256:0e068e77a9a959ec9587988c0bf0ec1d75b851838ff073819181f0d1ea8b5138",
+      "sha256": "sha256:b6419e2a6eca219ff925e17f43ec3bf220be1668b85e2424d020300aad57172a",
       "bytes": 1157
     }
   ]

@@ -20,7 +20,7 @@
   },
   "context": {
     "engineVersion": "5.0.0",
-    "engineRevision": "sha256:781e7feb49dc36902fc45165e05d4d59592a14ce2cb4b19a1b2fb98ceffb2938",
+    "engineRevision": "sha256:cbf3a7025d0ed11b89789f7136ca080341eef3d819aca04b62a302fa3ede16b9",
     "resolverSkill": "https://raw.githubusercontent.com/bitjaru/styleseed/main/engine/.claude/skills/styleseed/workflows/ss-resolve/WORKFLOW.md",
     "catalogUrl": "https://styleseed-demo.vercel.app/.well-known/styleseed/context-catalog.json",
     "grammarIds": [
@@ -107,7 +107,7 @@
       "source": "engine/color/generator.mjs",
       "sourceUrl": "https://raw.githubusercontent.com/bitjaru/styleseed/main/engine/color/generator.mjs",
       "cliUrl": "https://raw.githubusercontent.com/bitjaru/styleseed/main/engine/color/generate-palette.mjs",
-      "digest": "sha256:887919144e33c45f712cb14a5ffdbefdda1eb5876d9a3487d8addc87851e459b"
+      "digest": "sha256:472661889f846b395d6f742b23f1ccfacf3dd1351fadf22dfd841862c1d0f8ca"
     },
     "profileIds": [
       "swiss",
@@ -1270,7 +1270,7 @@
     "source": "engine/color/generator.mjs",
     "sourceUrl": "https://raw.githubusercontent.com/bitjaru/styleseed/main/engine/color/generator.mjs",
     "cliUrl": "https://raw.githubusercontent.com/bitjaru/styleseed/main/engine/color/generate-palette.mjs",
-    "digest": "sha256:887919144e33c45f712cb14a5ffdbefdda1eb5876d9a3487d8addc87851e459b"
+    "digest": "sha256:472661889f846b395d6f742b23f1ccfacf3dd1351fadf22dfd841862c1d0f8ca"
   },
   "skins": [
     {

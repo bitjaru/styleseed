@@ -1214,13 +1214,13 @@ const LOCK_TEMPLATE = `\`\`\`markdown
 - Brand recipe: calm-consumer
 - Palette recipe: quiet-mineral
 - Key color: #3182F6
+- Key color drawn: #265BA9
 - Palette character: calm
 - Palette mode: light
 - Palette harmony: auto
 - Surface temperature: neutral
 - Aesthetic profile: none
 - Skin: custom
-- Primary action: #3182F6
 - Font: Pretendard
 - Radius: soft
 - Elevation: light=tonal grouping + restrained shadow · dark=tonal ramp + hairline

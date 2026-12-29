@@ -51,6 +51,8 @@ Rules:
 - Use `animate-pulse` (1.5s cycle)
 - Match skeleton shapes to real content dimensions
 - Never use spinners inside cards
+- A reply that arrives after a newer choice is dropped, not drawn: pick size M, then L; if M's stock
+  answer lands last, L's stays on screen. Tag each request and keep only the latest one's result
 
 ### State 2: Empty (Zero Data)
 ```tsx
@@ -67,6 +69,8 @@ Rules:
 - Title: 14px, `text-text-secondary`
 - Always suggest a next action
 - Zero values show as "0" (don't hide or dash)
+- Empty means the load worked and found nothing. A refused permission or a failed load gets its own
+  message and next step (ask for access, try again), never the empty list
 
 ### State 3: Error (Load Failed)
 ```tsx
@@ -81,6 +85,8 @@ Rules:
 - Full page failure: full-screen EmptyState with retry
 - Error message: plain language, blame the system
 - Always provide retry button
+- A bulk action that partly fails keeps what succeeded, gives each failure its own reason, and
+  offers a retry that covers only the failures
 
 ### State 4: Success (Action Feedback)
 ```tsx
@@ -95,6 +101,8 @@ Rules:
 - Action toast (with undo): 5s display
 - Toast position: above BottomNav
 - One toast at a time (new replaces old)
+- A bulk selection says its scope in numbers ("20 on this page selected"); taking in every result
+  ("Select all 126 results") is a separate, named action
 
 4. Implementation pattern:
 ```tsx

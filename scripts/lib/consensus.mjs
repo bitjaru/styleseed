@@ -30,7 +30,7 @@ const ROBOTS = ["allowed", "disallowed", "not-checked"];
 const CONTEXTS = ["console", "service"];
 const EXPECT_KEYS = ["elements", "tables", "fields", "buttons"];
 // Probe list per fault class, for the eligibility counts of the negative control (icon-mix has none).
-const CANDIDATE_LIST = Object.freeze({ "amount-wrap": "amounts", "text-overlap": "overlaps", "text-spill": "spills", "text-clip": "clips", "tight-inset": "insets", "text-touch": "touches", "near-touch": "gaps", "near-align": "aligns", "emoji-icon": "emoji" });
+const CANDIDATE_LIST = Object.freeze({ "amount-wrap": "amounts", "text-overlap": "overlaps", "text-spill": "spills", "text-clip": "clips", "tight-inset": "insets", "text-touch": "touches", "near-touch": "gaps", "near-align": "aligns", "emoji-icon": "emoji", "small-target": "targets" });
 
 const sum = (list) => list.reduce((a, b) => a + Number(b || 0), 0);
 

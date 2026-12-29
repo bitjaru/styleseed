@@ -39,7 +39,7 @@ const SAFE_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/u;
 const DATE = /^\d{4}-\d{2}-\d{2}$/u;
 const MAX_ELEMENTS = 5000;
 const FINDINGS_PER_CLASS = 50;
-const CANDIDATE_LISTS = ["amounts", "overlaps", "spills", "clips", "insets", "touches", "gaps", "aligns", "emoji"];
+const CANDIDATE_LISTS = ["amounts", "overlaps", "spills", "clips", "insets", "touches", "gaps", "aligns", "emoji", "targets"];
 const GENERATED = ["consensus.json", "CONSENSUS.md", "negative-control.json", "NEGATIVE-CONTROL.md"];
 // What a record keeps of the anatomy probe's output (scripts/lib/consensus-anatomy.mjs).
 const ANATOMY_KEYS = ["buttons", "fields", "labels", "fieldGaps", "panels", "panelGaps", "cells", "headings", "textLines", "icons", "capped", "truncated"];

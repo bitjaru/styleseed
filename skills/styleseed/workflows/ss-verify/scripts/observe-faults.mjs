@@ -19,6 +19,16 @@
 // are not classified (`img` icons of at most 32px are only counted as `unknown`); text inside form
 // fields is not a text node and is not measured.
 //
+// Targets (small-target) are the shown, reachable elements that match INTERACTIVE, outermost only (one
+// nested in another is part of it), with pointer events, not disabled, larger than 2×2 (a visually hidden
+// control is 1×1), and not cut to nothing by the boxes that clip them. Skipped on purpose: a link in
+// running text (an `a` whose block holds text outside every control on the same line, which WCAG 2.2
+// 2.5.8 exempts), and a checkbox, radio, range, or colour input, or a select, drawn natively (`appearance`
+// not `none`), taken as left at the browser's own size; the probe cannot tell whether the author resized
+// one. Each record is a counted target with a side under 44px and the boxes of up to 8 other targets
+// (skipped ones included: they are still targets) that come within 32px of its centre, nearest first.
+// A target is its border box: a label that widens a control's hit area is not seen.
+//
 // "Shown" includes a rendering check (see `rendered`): an element the browser does not render is not
 // shown even when its display, visibility, and opacity look normal and its boxes can be read, as with
 // the content of a closed <details> (its summary stays shown) or content-visibility: hidden. It uses
@@ -556,12 +566,61 @@ export function observeFaults({ maxElements = 5000 } = {}) {
     if (list.length >= 2 && Object.keys(groupSets).length >= 2) groups.push({ box: bx(docRect(group)), sets: Object.fromEntries(Object.entries(groupSets).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))), n: list.length });
   }
 
+  // small-target: interactive elements with a side under 44px and the other targets near their centre.
+  // A link in running text is not a target here: an `a` whose block holds a text fragment outside every
+  // interactive element on one of the link's lines (vertical overlap at least half the smaller height).
+  const NATIVE = new Set(['checkbox', 'radio', 'range', 'color']);
+  const nativeSize = el => {
+    if (box(el).cs.appearance === 'none' || box(el).cs.webkitAppearance === 'none') return false;
+    if (el.tagName === 'SELECT') return true;
+    return el.tagName === 'INPUT' && NATIVE.has(String(el.getAttribute('type') || '').toLowerCase());
+  };
+  const plainText = memo(block => fragsWithin(block).filter(f => !f.el.closest(INTERACTIVE)));
+  const inRunningText = el => {
+    if (el.tagName !== 'A') return false;
+    const own = fragsWithin(el);
+    if (!own.length) return false;
+    const others = plainText(blockOf(el));
+    return own.some(f => others.some(g => Math.min(f.b, g.b) - Math.max(f.t, g.t) >= 0.5 * Math.min(f.b - f.t, g.b - g.t)));
+  };
+  const outerClip = el => { const cs = box(el).cs; return cs.position === 'fixed' ? ALL : cs.position === 'absolute' ? clipOf(el.offsetParent || document.body) : clipOf(el.parentElement); };
+  const targetEls = [];
+  for (const el of shownEls) {
+    if (!el.matches(INTERACTIVE)) continue;
+    const { rect, cs } = box(el);
+    if (cs.pointerEvents === 'none' || el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true') continue;
+    if (rect.width <= 2 && rect.height <= 2) continue;
+    const r = docRect(el), c = outerClip(el);
+    if (!(Math.min(r.r, c.r) - Math.max(r.l, c.l) > 0.5 && Math.min(r.b, c.b) - Math.max(r.t, c.t) > 0.5)) continue;
+    targetEls.push({ el, r });
+  }
+  const targetSet = new Set(targetEls.map(t => t.el));
+  const outermost = targetEls.filter(({ el }) => { for (let p = el.parentElement; p; p = p.parentElement) if (targetSet.has(p)) return false; return true; });
+  const counted = outermost.filter(t => !nativeSize(t.el) && !inRunningText(t.el));
+  const targets = [];
+  const NEAR_TARGET = 32, MAX_NEIGHBOURS = 8, SMALL_SIDE = 44;
+  const reach = (cx, cy, r) => Math.hypot(Math.max(r.l - cx, 0, cx - r.r), Math.max(r.t - cy, 0, cy - r.b));
+  for (const t of counted) {
+    const w = t.r.r - t.r.l, h = t.r.b - t.r.t;
+    if (Math.min(w, h) >= SMALL_SIDE) continue;
+    const cx = (t.r.l + t.r.r) / 2, cy = (t.r.t + t.r.b) / 2;
+    const near = [];
+    for (const u of outermost) {
+      if (u === t) continue;
+      const d = reach(cx, cy, u.r);
+      if (d < NEAR_TARGET) near.push({ d, r: u.r });
+    }
+    near.sort((a, b) => a.d - b.d || a.r.t - b.r.t || a.r.l - b.r.l);
+    targets.push({ box: bx(t.r), near: near.slice(0, MAX_NEIGHBOURS).map(n => bx(n.r)) });
+  }
+
   if (fragsDropped) capped.textRuns = fragsDropped;
   const out = {
     version: 1, viewport: { width: vw, height: vh }, elements: els.length, truncated, textRuns: frags.length,
     amounts: cap('amounts', amounts), overlaps: cap('overlaps', overlaps), spills: cap('spills', spills), clips: cap('clips', clips),
     insets: cap('insets', insets), touches: cap('touches', touches), gaps: cap('gaps', gaps), aligns: cap('aligns', aligns), emoji: cap('emoji', emoji),
     icons: { sets: Object.fromEntries(Object.entries(sets).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))), groups: cap('groups', groups), unknown },
+    targets: cap('targets', targets),
     capped,
   };
   if (droppedElements) capped.elements = droppedElements;

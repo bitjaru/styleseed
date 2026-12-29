@@ -98,7 +98,7 @@ if (!flags.has("--core")) {
     run("Verify reference structure probe", node, ["scripts/test-reference-structure-browser.mjs"]);
     run("Verify reference probe fixes (scroll reveal, several mains, display text, unreadable stylesheet)", node, ["scripts/test-reference-fixes-browser.mjs"]);
     run("Verify drift report across screens", node, ["scripts/test-drift-browser.mjs"]);
-    run("Verify render faults (ten classes, gate by catalog priority, drift bytes unchanged)", node, ["scripts/test-render-faults-browser.mjs"]);
+    run("Verify render faults (eleven classes, gate by catalog priority, drift bytes unchanged)", node, ["scripts/test-render-faults-browser.mjs"]);
     run("Verify transition frame jumps (pairs, and the nine components of #123)", node, ["scripts/test-transition-jumps-browser.mjs"]);
     run("Verify consensus study (loop parity, control probe, guards)", node, ["scripts/test-consensus-browser.mjs"]);
     run("Verify the visible control box (fixtures, three-probe parity, drift gate)", node, ["scripts/test-control-box-browser.mjs"]);

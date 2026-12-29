@@ -14,7 +14,7 @@ import { observation, stubChromium } from "../lib/reference-synthetic.mjs";
 const probe = (width = 1440, over = {}) => ({
   version: 1, viewport: { width, height: width >= 768 ? 900 : 844 }, elements: 40, truncated: false, textRuns: 12,
   amounts: [], overlaps: [], spills: [], clips: [], insets: [], touches: [], gaps: [], aligns: [], emoji: [],
-  icons: { sets: {}, groups: [], unknown: 0 }, capped: {}, ...over,
+  icons: { sets: {}, groups: [], unknown: 0 }, targets: [], capped: {}, ...over,
 });
 const B = [10, 20, 30, 40];
 const A = [50, 20, 30, 40];
@@ -57,6 +57,56 @@ test("every class at its edges: the fault value and the nearest value that is no
   // emoji-icon and icon-mix: every record
   assert.equal(faultOf("emoji", { context: "control", size: 16 }), true);
   assert.deepEqual(classes(probe(1440, { icons: { sets: { "24|stroke": 3, "20|fill": 1 }, groups: [{ box: B, sets: { "24|stroke": 1, "20|fill": 1 }, n: 2 }], unknown: 0 } })), ["icon-mix"]);
+});
+
+// small-target (WCAG 2.2 SC 2.5.8): a target under 24px on either side whose 24px circle, centred on
+// its box, meets another target's box or another undersized target's circle.
+const target = (box, near = []) => ({ box, near });
+const smallTargets = (...records) => analyzeFaults(probe(1440, { targets: records })).findings.filter((f) => f.class === "small-target");
+
+test("small-target: an undersized target whose 24px circle meets a neighbour box is a finding with its measure", () => {
+  // A 20×18 icon button with a 32px button 1px to its right: the centre is 11px from that box.
+  const found = smallTargets(target([100, 100, 20, 18], [[121, 93, 32, 32]]));
+  assert.equal(found.length, 1);
+  assert.deepEqual(found[0].box, [100, 100, 20, 18]);
+  assert.deepEqual(found[0].against, [121, 93, 32, 32]);
+  assert.deepEqual(found[0].measure, { w: 20, h: 18 });
+  assert.equal(found[0].viewport, 1440);
+  const md = renderFaultsMarkdown(faultsReport([{ label: "toolbar", url: "u", state: null, observations: [{ faults: probe(1440, { targets: [target([100, 100, 20, 18], [[121, 93, 32, 32]])] }) }] }], { rules: [] }), {});
+  assert.ok(md.includes("- small-target @1440 [100, 100, 20, 18] against [121, 93, 32, 32]: 20×18px, its 24px circle meets a neighbour (fault, reported)"), md);
+  assert.ok(md.includes("| small-target | none | reports | 1 |"), md);
+});
+
+test("small-target: a spaced small icon passes; 24px on both sides is not undersized", () => {
+  // 16×16 at [100,100], centre (108,108). A neighbour box 12px from the centre only touches the circle.
+  assert.deepEqual(smallTargets(target([100, 100, 16, 16], [[120, 96, 40, 40]])), [], "12px from the centre: touching is not meeting");
+  assert.equal(smallTargets(target([100, 100, 16, 16], [[119.9, 96, 40, 40]])).length, 1, "11.9px from the centre meets");
+  assert.deepEqual(smallTargets(target([100, 100, 16, 16])), [], "no neighbour at all");
+  assert.deepEqual(smallTargets(target([100, 100, 24, 24], [[124, 100, 24, 24]])), [], "24×24 is not undersized, however close");
+  assert.equal(smallTargets(target([100, 100, 23, 40], [[123, 100, 40, 40]])).length, 1, "23px wide is undersized");
+  assert.equal(smallTargets(target([100, 100, 40, 23], [[100, 123, 40, 40]])).length, 1, "23px tall is undersized");
+});
+
+test("small-target: two undersized targets fail when their centres are under 24px apart and pass at 24", () => {
+  // 16×16 icons; the neighbour box itself stays more than 12px from the centre, so only the circles decide.
+  assert.deepEqual(smallTargets(target([100, 100, 16, 16], [[124, 100, 16, 16]])), [], "centres 24 apart: the circles touch");
+  assert.equal(smallTargets(target([100, 100, 16, 16], [[123, 100, 16, 16]])).length, 1, "centres 23 apart: the circles meet");
+  assert.deepEqual(smallTargets(target([100, 100, 16, 16], [[123, 100, 40, 16]])).length, 0, "a 40px-wide neighbour has no circle; its box is 15px from the centre");
+  const nearest = smallTargets(target([100, 100, 16, 16], [[126, 100, 16, 16], [120, 100, 16, 16]]));
+  assert.deepEqual(nearest.map((f) => f.against), [[120, 100, 16, 16]], "against names the nearest neighbour met");
+});
+
+test("small-target: rule null, reports and never gates; the distribution counts targets under 16 to 44", () => {
+  const entry = FAULT_CLASSES.find((c) => c.id === "small-target");
+  assert.equal(entry.rule, null);
+  assert.equal(THRESHOLDS.targetMin, 24);
+  const screen = [{ label: "toolbar", url: "u", state: null, observations: [{ faults: probe(1440, { targets: [target([0, 0, 16, 16], [[18, 0, 16, 16]]), target([18, 0, 16, 16], [[0, 0, 16, 16]]), target([0, 60, 32, 32])] }) }] }];
+  const blockingEverything = [{ id: "CRAFT-icon-family", kind: "default", priority: "blocks" }, { id: "DL-23-amounts-never-wrap", kind: "default", priority: "blocks" }];
+  const report = faultsReport(screen, { rules: blockingEverything });
+  assert.equal(report.screens[0].counts["small-target"], 2);
+  assert.equal(report.screens[0].findings.every((f) => f.rule === null && f.gates === false), true);
+  assert.equal(faultsGateFailure(report), null);
+  assert.deepEqual(analyzeFaults(screen[0].observations[0].faults).distribution["small-target"], { 16: 0, 20: 2, 24: 2, 32: 2, 44: 3 });
 });
 
 test("authored spacing is never a finding for text-touch or near-touch", () => {
@@ -199,7 +249,7 @@ test("the allow-list passes probe output and per-screen report data, and fails a
     spills: [{ box: B, against: A, side: "right", by: 4.5 }], clips: [{ box: B, axis: "y", by: 12 }],
     insets: [{ box: B, against: A, kind: "chip", left: 2, right: 3, top: null, bottom: null }], touches: [{ box: B, against: A, gap: 1, authored: false }],
     gaps: [{ box: B, against: A, axis: "x", gap: 2, authored: true }], aligns: [{ box: B, against: A, delta: 2 }], emoji: [{ box: B, context: "lead", size: 20 }],
-    icons: { sets: { "24|stroke": 4, "none|fill": 1, "20|both": 1 }, groups: [{ box: B, sets: { "24|stroke": 1, "none|fill": 1 }, n: 2 }], unknown: 2 }, capped: { textRuns: 12, aligns: 3, elements: 40 }, truncated: true,
+    icons: { sets: { "24|stroke": 4, "none|fill": 1, "20|both": 1 }, groups: [{ box: B, sets: { "24|stroke": 1, "none|fill": 1 }, n: 2 }], unknown: 2 }, targets: [{ box: [10, 20, 16, 16], near: [[28, 20, 16, 16]] }], capped: { textRuns: 12, aligns: 3, elements: 40, targets: 1 }, truncated: true,
   });
   assert.deepEqual(disallowedStrings(full), []);
   const report = faultsReport([{ label: "home", url: "https://a.test/", state: null, observations: [{ faults: full }, { faults: probe(390) }] }], { rules: rules({ "CRAFT-icon-family": "strong" }), decisions: [entry("D-001", { rule: "CRAFT-functional-icons" })] });

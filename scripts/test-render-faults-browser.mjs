@@ -12,7 +12,9 @@
 // the right edge of a root that clips overflow on x) yield nothing either. Wrapped amounts count two
 // lines under tight leading (48px/1, 36px/40px) and a number with its small unit one; a rotated
 // amount, an ellipsized chip, and a badge in an absolutely positioned wrapper give no finding of
-// their class. No fixture text may leave the page, every string must pass the allow-list,
+// their class. For small-target, links in running text, native checkboxes and radios, and a visually
+// hidden input are not targets; a dense row of 32px buttons, 16px icons spaced 12px apart, and an icon
+// inside a clickable row give no finding. No fixture text may leave the page, every string must pass the allow-list,
 // and two runs must give the same fault-report bytes. This is a measurement regression fixture, not a
 // design judgment.
 import assert from 'node:assert/strict';
@@ -83,6 +85,13 @@ const PROBE_CASES = [
   { id: 'one-line-36-40', html: smallPage('.v{font-size:36px;line-height:40px;white-space:nowrap}.u{font-size:18px}', '<p class="v">48.2<span class="u">K</span></p>'), check: o => assert.deepEqual(o.amounts.map(a => a.lines), [1]) },
   { id: 'rotated-amount', html: smallPage('.v{display:inline-block;transform:rotate(-90deg);margin:60px;font-size:20px;white-space:nowrap}', '<div class="v"><span>120</span> <span>km/h</span></div>'), check: o => assert.deepEqual(o.amounts, []) },
   { id: 'ellipsized-chip', html: smallPage('.chip{display:inline-block;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 12px;background:#e4eaf5;border-radius:4px;font-size:14px;line-height:24px}', '<span class="chip">Waiting for review by the finance team</span>'), check: o => assert.deepEqual(analyzeFaults(o).findings.filter(f => f.class === 'tight-inset'), []) },
+  // small-target: what is skipped and what passes. Fixed boxes, so font-independent.
+  { id: 'inline-links-skipped', html: smallPage('a{color:#1f5fa8}', '<p>Read the <a href="#a">terms</a> and the <a href="#b">privacy notice</a> before you <a href="#c">sign</a>.</p>'), check: o => assert.deepEqual(o.targets, []) },
+  { id: 'native-checkboxes-skipped', html: smallPage('.row{display:flex;gap:2px}', '<div class="row"><input type="checkbox" aria-label="One"><input type="checkbox" aria-label="Two"><input type="radio" name="r" aria-label="Three"></div>'), check: o => assert.deepEqual(o.targets, []) },
+  { id: 'hidden-input-skipped', html: smallPage('.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.sw{display:inline-block;width:44px;height:28px;border-radius:14px;background:#c9d0cd}', '<label><input class="sr" type="checkbox"><span class="sw"></span> Weekly digest</label>'), check: o => assert.deepEqual(o.targets, []) },
+  { id: 'dense-32px-buttons', html: smallPage('.bar{display:flex;gap:4px}.b{width:32px;height:32px;padding:0;border:1px solid #c9d0cd;border-radius:6px;background:#ffffff}', '<div class="bar"><button class="b" type="button" aria-label="Bold"></button><button class="b" type="button" aria-label="Italic"></button><button class="b" type="button" aria-label="Link"></button><button class="b" type="button" aria-label="List"></button></div>'), check: o => { assert.equal(o.targets.length, 4, 'a 32px button is a candidate under 44px'); assert.deepEqual(analyzeFaults(o).findings.filter(f => f.class === 'small-target'), []); } },
+  { id: 'icon-in-clickable-row', html: smallPage('.row{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 12px;color:inherit;text-decoration:none}.x{display:inline-block;width:16px;height:16px;background:#c9d0cd}', '<a class="row" href="#r"><span>Invoice 2041</span><span class="x" role="button" aria-label="Remove"></span></a>'), check: o => assert.deepEqual(analyzeFaults(o).findings.filter(f => f.class === 'small-target'), []) },
+  { id: 'spaced-small-icons', html: smallPage('.bar{display:flex;gap:12px}.b{width:16px;height:16px;padding:0;border:0;background:#c9d0cd}', '<div class="bar"><button class="b" type="button" aria-label="Previous"></button><button class="b" type="button" aria-label="Next"></button></div>'), check: o => { assert.equal(o.targets.length, 2); assert.deepEqual(analyzeFaults(o).findings.filter(f => f.class === 'small-target'), []); } },
   { id: 'badge-in-absolute-wrapper', html: smallPage('.w{position:relative;display:inline-block}.a{position:absolute;top:0;left:100%}.bd{display:block;min-width:18px;height:18px;padding:0 5px;background:#c0392b;color:#ffffff;border-radius:9px;font-size:11px;line-height:18px}', '<div class="w"><span>Inbox</span><div class="a"><span class="bd">12</span></div></div>'), check: o => assert.deepEqual(o.touches, []) },
 ];
 

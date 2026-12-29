@@ -40,9 +40,16 @@ Target: **$ARGUMENTS**
   - Flag undersized touch hit areas, not approved pointer-first desktop controls merely for being 36–40px tall
   - Pointer-first controls follow the resolved contract; preserve keyboard access and applicable accessibility floors
   - Icon buttons need an explicit hit area appropriate to the input mode
+- **Pointer floor (every input mode)**: a target is at least 24×24px, or a smaller one is spaced so a
+  24px circle on its centre meets no other target (WCAG 2.2 SC 2.5.8 at
+  https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html ). On a rendered screen,
+  `drift-report.mjs --faults` lists these as `small-target`; it reports and does not fail the gate
 - **Keyboard navigation**: All interactive elements must be keyboard-accessible
   - Tab order should be logical
   - `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`
+  - Closing a modal puts focus back on the control that opened it, or on the next place to work when
+    that control is gone. A modal keeps Tab inside it while open; a plain disclosure menu or popover
+    does not trap focus (WAI-ARIA APG dialog pattern at https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ )
 - **Motion**: Animations must respect `prefers-reduced-motion`
   ```css
   @media (prefers-reduced-motion: reduce) {

@@ -109,11 +109,12 @@ function buildLegacyLockSection(legacyLock) {
     ["paletteHarmony", "Palette harmony"],
     ["surfaceTemperature", "Surface temperature"],
     ["profile", "Aesthetic profile"],
+    ["fontFamilies", "Font"],
   ];
   for (const [key, label] of mapping) {
     const value = legacyLock?.normalized?.[key];
     if (value === null || value === undefined || value === "") continue;
-    lines.push(`- ${label}: ${value}`);
+    lines.push(`- ${label}: ${Array.isArray(value) ? value.join(", ") : value}`);
   }
   if (!lines.length) return "";
   return `## Project design lock\n\n${lines.join("\n")}`;

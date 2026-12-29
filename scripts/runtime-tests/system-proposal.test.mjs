@@ -1221,10 +1221,8 @@ const LOCK_TEMPLATE = `\`\`\`markdown
 - Surface temperature: neutral
 - Aesthetic profile: none
 - Skin: custom
-- Font: Pretendard
-- Radius: soft
+- Font: Pretendard, Apple SD Gothic Neo, sans-serif
 - Elevation: light=tonal grouping + restrained shadow · dark=tonal ramp + hairline
-- Density: comfortable
 - Motion: Spring restrained
 - Imagery/data role: personal state first; charts only for a decision
 - Signature move: one calm contextual briefing above the account summary
@@ -3052,11 +3050,11 @@ test("setup asks once: the flow first, one message with the picture, the name on
     "- how to open the finished screen and, when it keeps any data, where the data is kept;", "what still fails, and what was not checked;",
     "The score and the rule set are your own record: leave them out,",
   ]) assert.ok(report.includes(words), words);
-  for (const words of ["`Motion` is one of `spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`.", "it does not check the other lines, such as `Font`, `Radius`, and `Density`."]) assert.ok(flat(setup).includes(words), words);
+  for (const words of ["`Motion`: one of `spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`; the resolver refuses another.", "There is no `Radius` or `Density` line: the look carries the corners and the density"]) assert.ok(flat(setup).includes(words), words);
   has("## Rules", ["Another only where a step asks it: what is being made, which system was meant, which picture to keep, and the name a measured system's sizes are recorded under."]);
   assert.ok(flat(doc("ss-update/references/update-preflight.md")).includes("While setup waits for the person's answer about the drawing, do not add any of this to the question: keep it for the final report, in one plain sentence."));
   for (const name of ["ss-build", "ss-page"]) assert.match(flat(doc(`${name}/WORKFLOW.md`)), /`\.styleseed\/palette\.css`, the colour roles of a palette it generated, which have no value without it[.:] [Ii]mport each once in the project's global stylesheet/u, name);
-  assert.ok(setup.split("\n").length <= 263, "the setup workflow does not grow");
+  assert.ok(setup.split("\n").length <= 266, "the setup workflow does not grow (WO-29 lists what each lock line takes)");
 
   assert.ok(flat(setup).includes("Decided sizes go to the decisions ledger, not to lock lines."));
   assert.equal(flat(setup).split("Import each once in the project's global stylesheet").length, 2, "the import is said once");

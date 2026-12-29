@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:c0dd60631f319d1201799b4800ee6b0e0d1b71726c061156bbd9a2570150630c",
+  "engineRevision": "sha256:78ee429934f3e446b9962b3f320d7afad62baadff701a89286dc7fe0cec444f5",
   "distributionSource": {
     "schemaVersion": 1,
     "channel": "edge",
@@ -10,7 +10,7 @@
   },
   "distributions": {
     "core": {
-      "revision": "sha256:c0dd60631f319d1201799b4800ee6b0e0d1b71726c061156bbd9a2570150630c",
+      "revision": "sha256:78ee429934f3e446b9962b3f320d7afad62baadff701a89286dc7fe0cec444f5",
       "files": [
         {
           "path": "LICENSE",
@@ -209,8 +209,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-          "sha256": "714d14ee73215c1505d6dd9a0fb5d8e243246752e7f88bbc82dd60764b57ef37",
-          "bytes": 28035
+          "sha256": "8b4808385f75d71b5181f654c8e48d61510ec2f037b510629cdeb00f4c4ac11f",
+          "bytes": 28107
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -259,8 +259,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-          "sha256": "94b54ccef391c72a14c1b3ca93fa06ae87cf00bd0da7b1dfd6fd2ee60a32d182",
-          "bytes": 23013
+          "sha256": "2138fb633e8f4d754d649db5f0d4f58008b2bf5428f1c0c4d746a8fa4f60a28b",
+          "bytes": 23917
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
@@ -384,8 +384,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-          "sha256": "a7a808af3ed0d0b88babc67d3476751f387241b157c0e180e3d68f883f080ce8",
-          "bytes": 16178
+          "sha256": "50355c3a4e3af697c940ccc57bf223c96ce815e075fd91c137b5a147cec8ea88",
+          "bytes": 16713
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
@@ -675,7 +675,7 @@
       ]
     },
     "skills": {
-      "revision": "sha256:89cbbba5bb3c8d81dec31660fbc776ab26d021ef20f904750a3bac575cec4be4",
+      "revision": "sha256:d5c8a3dd84e4c964356b5402e974d32a7da6af07d957f8d6e50abf173dda18c2",
       "files": [
         {
           "path": "engine/.claude/skills/styleseed/SKILL.md",
@@ -864,8 +864,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-          "sha256": "714d14ee73215c1505d6dd9a0fb5d8e243246752e7f88bbc82dd60764b57ef37",
-          "bytes": 28035
+          "sha256": "8b4808385f75d71b5181f654c8e48d61510ec2f037b510629cdeb00f4c4ac11f",
+          "bytes": 28107
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -914,8 +914,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-          "sha256": "94b54ccef391c72a14c1b3ca93fa06ae87cf00bd0da7b1dfd6fd2ee60a32d182",
-          "bytes": 23013
+          "sha256": "2138fb633e8f4d754d649db5f0d4f58008b2bf5428f1c0c4d746a8fa4f60a28b",
+          "bytes": 23917
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
@@ -1039,8 +1039,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-          "sha256": "a7a808af3ed0d0b88babc67d3476751f387241b157c0e180e3d68f883f080ce8",
-          "bytes": 16178
+          "sha256": "50355c3a4e3af697c940ccc57bf223c96ce815e075fd91c137b5a147cec8ea88",
+          "bytes": 16713
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",
@@ -1378,8 +1378,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/compiler.mjs",
-      "sha256": "714d14ee73215c1505d6dd9a0fb5d8e243246752e7f88bbc82dd60764b57ef37",
-      "bytes": 28035
+      "sha256": "8b4808385f75d71b5181f654c8e48d61510ec2f037b510629cdeb00f4c4ac11f",
+      "bytes": 28107
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/distribution-integrity.mjs",
@@ -1428,8 +1428,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/resolve-context.mjs",
-      "sha256": "94b54ccef391c72a14c1b3ca93fa06ae87cf00bd0da7b1dfd6fd2ee60a32d182",
-      "bytes": 23013
+      "sha256": "2138fb633e8f4d754d649db5f0d4f58008b2bf5428f1c0c4d746a8fa4f60a28b",
+      "bytes": 23917
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
@@ -1553,8 +1553,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md",
-      "sha256": "a7a808af3ed0d0b88babc67d3476751f387241b157c0e180e3d68f883f080ce8",
-      "bytes": 16178
+      "sha256": "50355c3a4e3af697c940ccc57bf223c96ce815e075fd91c137b5a147cec8ea88",
+      "bytes": 16713
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-studio/WORKFLOW.md",

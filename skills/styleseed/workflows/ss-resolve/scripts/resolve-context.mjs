@@ -149,6 +149,16 @@ function parseLegacyLock(path) {
   if (duplicates.length) throw new Error(`Duplicate legacy lock fields are not allowed: ${[...new Set(duplicates)].join(", ")}`);
   if (normalized.primaryAction !== undefined && normalized.keyColor === undefined) normalized.keyColor = normalized.primaryAction;
   delete normalized.primaryAction;
+  // `Font` is the project's font families, in order, as CSS names them: the bundle's lock section carries them (WO-29 4).
+  const fontLine = text.split(/\r?\n/u).find((line) => /^\s*-\s+Font:/u.test(line));
+  if (fontLine) {
+    const fontValue = fontLine.replace(/^\s*-\s+Font:\s*/u, "").trim();
+    const families = fontValue.split(",").map((font) => font.trim().replace(/^(["'])(.*)\1$/u, "$2"));
+    if (!families.length || families.length > 8 || families.some((font) => !font || font.length > 80 || !/^[\p{L}\p{N} .'-]+$/u.test(font))) {
+      throw new Error(`Unsupported legacy Font value: ${fontValue}. Write the font families the project loads, in order and separated by commas, each of letters, digits, spaces, dots, apostrophes, and hyphens, for example "Font: Pretendard, Apple SD Gothic Neo, sans-serif".`);
+    }
+    normalized.fontFamilies = families;
+  }
   const motionLine = text.split(/\r?\n/u).find((line) => /^\s*-\s+Motion:/u.test(line));
   if (motionLine) {
     const motionValue = motionLine.replace(/^\s*-\s+Motion:\s*/u, "").trim();
@@ -200,7 +210,7 @@ function legacyArgsToNormalized(args, lock, lockPath) {
       paletteMode: args["palette-mode"] ?? lock.normalized.paletteMode ?? "light",
       paletteHarmony: args["palette-harmony"] ?? lock.normalized.paletteHarmony ?? "auto",
       surfaceTemperature: args["surface-temperature"] ?? lock.normalized.surfaceTemperature ?? "neutral",
-      fontFamilies: ["Inter"],
+      fontFamilies: lock.normalized.fontFamilies ?? ["Inter"],
       radius: "soft",
       elevation: "restrained-shadow",
       density: "comfortable",

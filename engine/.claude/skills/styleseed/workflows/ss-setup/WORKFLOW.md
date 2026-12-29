@@ -173,8 +173,8 @@ node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer
   `calm|balanced|vivid|deep`, light or dark, `neutral|warm|cool` surfaces, and the `auto|tonal|adjacent|contrast`
   accent; the resolver derives the roles and checks their contrast. Do not use generic indigo.
 - **Aesthetic profile**: `none` is a good default. A profile cannot replace the grammar.
-- **Font, density, radius, elevation, motion, imagery**: postures inside the grammar's ranges. Keep the project's own
-  font and spacing tokens.
+- **Font, elevation, motion, imagery**: postures inside the grammar's ranges. Keep the project's own font and spacing
+  tokens. Corners and density come with the look.
 
 The bundled components target React and Tailwind v4. On another stack configure the lock and apply the method without
 pretending they are portable.
@@ -210,23 +210,26 @@ mapped, never generated. Spacing roles are recommended and kept per artifact wit
 - Surface temperature: neutral
 - Aesthetic profile: none
 - Skin: custom
-- Font: Pretendard
-- Radius: soft
+- Font: Pretendard, Apple SD Gothic Neo, sans-serif
 - Elevation: light=tonal grouping + restrained shadow · dark=tonal ramp + hairline
-- Density: comfortable
 - Motion: Spring restrained
 - Imagery/data role: personal state first; charts only for a decision
 - Signature move: one calm contextual briefing above the account summary
 - Locked: YYYY-MM-DD
 ```
 
-`--key-color` goes to `Key color`, the colour the person gave (or the one you chose for them), and `roles.primary` of
-`.styleseed/palette.json` goes to `Key color drawn`, the colour drawn from it; the resolver reads only `Key color` and
-says when `Key color drawn` no longer matches. An older lock's `Primary action` line is read as `Key color` when that line
-is missing. An `auto` stays `auto`. `Motion` is one of
-`spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`. For a compiled grammar use its actual path and
-confidence. The resolver refuses an unknown value for a flag and for `Motion`; it does not check the other lines, such as
-`Font`, `Radius`, and `Density`. Decided sizes go to the decisions ledger, not to lock lines.
+What each line takes. The selection lines: the ids `resolve-context.mjs --list` prints, as the flags; `auto` stays
+`auto`. `Key color`: the `--key-color` given (or chosen for them); `Key color drawn`: `roles.primary` of
+`.styleseed/palette.json`. The resolver reads only `Key color` (an older lock's `Primary action` when it is missing) and
+says when `Key color drawn` no longer matches. `Palette character`: `calm|balanced|vivid|deep`; `Palette mode`:
+`light|dark`; `Palette harmony`: `auto` (the accent stays in the key colour's family) or a second colour the person asked
+for, `tonal|adjacent|contrast`; `Surface temperature`: `neutral|warm|cool`. `Font`: the families the project loads, in
+order, comma-separated, as CSS names them; the bundle carries them. `Motion`: one of `spring|silk|snap|float|pulse`,
+then one of `restrained|standard|lively`; the resolver refuses another. `Surface`, `Grammar path`, `Reference
+confidence`, `Skin`, `Elevation`, `Imagery/data role`, `Signature move`, `Locked`: notes the resolver does not read (a compiled
+grammar's actual path and confidence).
+There is no `Radius` or `Density` line: the look carries the corners and the density, and the resolver never read them.
+Decided sizes go to the decisions ledger, not to lock lines.
 
 ## When the person wants to decide the sizes themselves
 

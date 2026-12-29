@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "site-gate",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:b325e42ad4838f8e3d25c87b62f96d876731735bc3bd8f4a7bcc32ae5439c75c",
+  "engineRevision": "sha256:ae520b7766902991779e29fc099886d32cba3923435271a5907ae7ad73ced7e8",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -116,14 +116,14 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/site-gate.md",
-    "sha256": "sha256:16ce539a3134fe309f726f81490d87603b82ab212c8e175ac9892536d2500863",
+    "sha256": "sha256:abc15f0ab2d5e6a8495c3b0928fe38e27a62c1f42dc86ab6a77200254ca59710",
     "bytes": 28202
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/site-gate.md",
-      "sha256": "sha256:16ce539a3134fe309f726f81490d87603b82ab212c8e175ac9892536d2500863",
+      "sha256": "sha256:abc15f0ab2d5e6a8495c3b0928fe38e27a62c1f42dc86ab6a77200254ca59710",
       "bytes": 28202
     },
     {

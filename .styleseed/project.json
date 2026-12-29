@@ -14,7 +14,7 @@
     "keyColor": "#0F766E",
     "paletteCharacter": "balanced",
     "paletteMode": "light",
-    "paletteHarmony": "auto",
+    "paletteHarmony": "contrast",
     "surfaceTemperature": "neutral",
     "fontFamilies": [
       "Inter"

@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Build, improve, or inspect UI with StyleSeed. Preserves project design choices and routes setup, layout, tokens, review, rendered verification, and updates through one entry point.",
       "url": "https://raw.githubusercontent.com/bitjaru/styleseed/main/engine/.claude/skills/styleseed/SKILL.md",
-      "digest": "sha256:84b77a89d2652ef39f9a2e464d33197c199740ea9ef8a899a0bb89d71e2dfe09"
+      "digest": "sha256:4b05c88bf4f1f8a9ebbf936363174a4038faacd9ded7ae010932d36088453eb3"
     }
   ]
 }

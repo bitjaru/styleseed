@@ -49,7 +49,7 @@ node <installed-ss-tokens>/scripts/generate-palette.mjs \
 ```
 
 The generator is bundled inside this skill for skills-only installations and is deterministically
-mirrored from the canonical `engine/color` source during repository generation.
+mirrored from the StyleSeed repository's colour engine during repository generation.
 
 Supported controls are `light|dark` mode, `calm|balanced|vivid|deep` character,
 `auto|tonal|adjacent|contrast` harmony, and `neutral|warm|cool` surface temperature.

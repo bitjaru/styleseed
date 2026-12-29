@@ -23,7 +23,8 @@ an authorized build/test task. An artifact with no functional contract is unveri
 functionality, even when its other gates pass.
 
 **In a project without a registry** (set up with `STYLESEED.md` alone) the checker and the evidence gate do not run; the
-checker ends with `SS000`. Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the
+checker prints a notice, finds nothing, and exits 0. Each screen is checked with `drift-report.mjs --structure --sizes
+--gate` instead (Step 5 of the [build workflow](../ss-build/WORKFLOW.md)). Score against `.styleseed/effective-rules.md`, run the greps of `/ss-lint`, and report that the
 number is your own reading. When the score is part of a build, it stays in your record: Step 6 of the
 [build workflow](../ss-build/WORKFLOW.md) says what the person is told.
 
@@ -41,8 +42,8 @@ project containment before scanning. Contract/path/hash/coverage failures are ha
 detectors take the priority of their catalog rule: `SS001`–`SS004` are warnings; `SS005` and `SS006`
 block. Stable detector IDs are `SS001` hardcoded colors, `SS002` arbitrary pixel values, `SS003`
 `transition-all`, `SS004` motion without reduced-motion handling, `SS005` focus suppression, and
-`SS006` high-confidence unlabeled icon controls. Each detector belongs to a rule in
-`engine/rules/catalog.json`, so every finding carries `rule`, `priority` (`blocks` · `strong` ·
+`SS006` high-confidence unlabeled icon controls. Each detector belongs to a rule of
+StyleSeed's rule catalog (shipped compiled in `ss-resolve/references/catalog.json`), so every finding carries `rule`, `priority` (`blocks` · `strong` ·
 `advisory`), and `blocking`. A `blocks` priority (the §18 invariants behind `SS005` and `SS006`,
 and every contract error) is a fail state independent of any score: the evidence gate refuses the
 run, SARIF reports it at `error` level, and `--gate` exits 3. A deterministic JSON report contains
@@ -108,7 +109,7 @@ with this workflow's own rules, the deductions below).
 | **Layout & rhythm** | 12 | §13, §14, §15, §61 + VISUAL-CRAFT §C1 |
 | **Cards & elevation** | 10 | §7, §8, §12, §1 + VISUAL-CRAFT §C3 |
 | **States & a11y** | 18 | §11, §70, §71, §72 + VISUAL-CRAFT §C3 |
-| **Motion & interaction** | 6 | §24, §59 + `engine/motion` |
+| **Motion & interaction** | 6 | §24, §59 + the seeds of `/ss-motion` |
 | **Coherence** | 12 | VISUAL-CRAFT §C0 (repeatable role relationships) |
 | **Distinctiveness** | 10 | Golden Rules 14–16 + VISUAL-CRAFT §CC-9b (not generic/default/template) |
 

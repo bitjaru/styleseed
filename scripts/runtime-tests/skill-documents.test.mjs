@@ -123,3 +123,38 @@ test("setup, restyle, and reference print the catalog's texts instead of naming 
   assert.ok(spawnSync(process.execPath, [resolver, "--help"], { encoding: "utf8" }).stdout.includes(`  --show <kind>[:<id>]  (${KINDS.join("|")})\n`));
   assert.ok(readFileSync(resolve(repoRoot, "engine/RULESETS.md"), "utf8").includes("\n## Required grammar contract\n"), "the section ss-reference sends to");
 });
+
+// WO-29 Part 5: no shipped text sends the agent to a repository path the install does not hold, whatever its kind: a
+// component (`.tsx`, `components/ui/`, `engine/components`), the motion library (`engine/motion`), the rule catalog
+// (`engine/rules/catalog.json`), or a repository script. Such a path is written as its address (which the pattern
+// does not match, the path following a `/`), or the text says that it is a file of the StyleSeed repository. Paths in
+// the person's project (`src/…`, `@/components/…`, `.styleseed/…`) follow a `/`, `@`, or `.` and are not matched.
+const REPO_PATH = /(?<![\w./@<>:-])(engine\/[\w./<>*-]*[\w*>/]|components\/(?:ui|patterns|contracts)(?:\/[\w./<>-]*)?|scripts\/(?:test-|build-|calibrate-|check-|lib\/)[\w./-]+|[\w-]+\.tsx)/gu;
+const SAYS_REPOSITORY = /StyleSeed repository|Repository maintainers/u;
+// Paths a text may name without its address, with the reason.
+const NAMES_FOR_MAINTAINERS = new Map([
+  ["workflows/ss-verify/references/render-faults.md", new Map([["engine/rules/catalog.json", "where a maintainer changes a rule's priority"], ["scripts/calibrate-render-faults.mjs", "the maintainers' calibration run"]])],
+]);
+function repositoryPaths(text) {
+  const lines = text.split("\n");
+  return lines.flatMap((line, index) => [...line.matchAll(REPO_PATH)]
+    .filter(() => !SAYS_REPOSITORY.test(lines.slice(Math.max(0, index - 1), index + 2).join(" ")))
+    .map((match) => `${index + 1}: ${match[1]}`));
+}
+
+test("no shipped text or compiled bundle names a repository path the install does not hold, unless as its address (WO-29 5)", () => {
+  // The pattern finds what the audit found (a regression guard for the pattern itself).
+  assert.deepEqual(repositoryPaths("- `components/patterns/` for available building blocks\nedit `engine/components/ui/motion.tsx` directly\nSource: engine/DESIGN-LANGUAGE.md#18"), ["1: components/patterns/", "2: engine/components/ui/motion.tsx", "3: engine/DESIGN-LANGUAGE.md"]);
+  assert.deepEqual(repositoryPaths(`${REPOSITORY}engine/motion/library.ts and \`src/components/ui/button.tsx\`, \`@/components/patterns/top-bar\``), []);
+  const found = documents.flatMap((path) => repositoryPaths(read(path)).filter((hit) => !NAMES_FOR_MAINTAINERS.get(path)?.has(hit.split(": ")[1])).map((hit) => `${path}:${hit}`));
+  assert.deepEqual(found, []);
+  // The bundles a project without a registry gets, for every adapter.
+  const root = mkdtempSync(join(tmpdir(), "ss-paths-"));
+  try {
+    for (const adapter of Object.keys(catalog.adapters)) {
+      const resolved = spawnSync(process.execPath, [resolver, "--grammar", "operations-console", "--adapter", adapter, "--domain", "booking", "--page", "dashboard", "--key-color", "#1E4D3B", "--stdout"], { cwd: root, encoding: "utf8" });
+      assert.equal(resolved.status, 0, resolved.stderr);
+      assert.deepEqual(repositoryPaths(resolved.stdout), [], adapter);
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

@@ -12,7 +12,7 @@
 // bytes, and no page text enters the inventory. This is a measurement regression fixture, not a design
 // judgment.
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -182,4 +182,23 @@ section{height:600px;background:#fafdfd;border:1px solid #b4bdbb;border-radius:4
   const revealDump = JSON.stringify(scrolled.report) + scrolled.md;
   assert.ok(!revealDump.includes('구역') && !revealDump.includes('설명'), 'the reveal report must not export page text');
   console.log(`drift scroll fixture passed: heading sizes at load ${JSON.stringify(atLoadSizes)}, after the scroll pass ${JSON.stringify(scrolledSizes)}`);
+
+  // WO-29 Part 2: a project set up with a lock has no registry; its colours are the roles of .styleseed/palette.json.
+  // One screen whose buttons paint blue is flagged even when it is the only screen, and a screen in the project's own
+  // colours is not.
+  const lockRoot = join(dir, 'lock-project');
+  mkdirSync(join(lockRoot, '.styleseed'), { recursive: true });
+  writeFileSync(join(lockRoot, 'STYLESEED.md'), '# StyleSeed — Design Lock\n- Surface adapter: product-ui\n- Output grammar: operations-console\n');
+  writeFileSync(join(lockRoot, '.styleseed', 'palette.json'), JSON.stringify({ roles: { primary: '#0F766E', foreground: '#090C0B', background: '#EFF5F4' } }));
+  for (const [name, accent, expected] of [['billing', '#2563eb', ['billing']], ['home', '#0f766e', []]]) {
+    writeFileSync(join(lockRoot, `${name}.html`), page(name, accent, 4));
+    const lockOut = join(lockRoot, `out-${name}`);
+    const lockRun = spawnSync(process.execPath, [cli, pathToFileURL(join(lockRoot, `${name}.html`)).href, '--out', lockOut, '--project-root', lockRoot, '--gate', '--browser', browser], { encoding: 'utf8' });
+    const lockReport = JSON.parse(readFileSync(join(lockOut, 'drift.json'), 'utf8'));
+    assert.match(lockReport.baselineSource, /^project palette roles from \.styleseed\/palette\.json for colours/u, lockReport.baselineSource);
+    assert.equal(lockReport.baseline.values.accent, '#0f766e', JSON.stringify(lockReport.baseline));
+    assert.deepEqual(lockReport.screensWithDrift, expected, `${name}: ${lockReport.verdict}`);
+    assert.equal(lockRun.status, expected.length ? 3 : 0, lockRun.stderr || lockRun.stdout);
+  }
+  console.log('drift lock-project fixture passed: the one screen with a foreign primary colour is flagged against .styleseed/palette.json');
 } finally { rmSync(dir, { recursive: true, force: true }); }

@@ -17,8 +17,8 @@ what a design system is.
 ## When not to use
 
 - Project already has a valid `STYLESEED.md` → use `/ss-update`.
-- User supplied references that are not represented by a built-in grammar → run `/ss-reference` before setup, then
-  select the compiled grammar.
+- User supplied screens, a URL, or a design export of a look no built-in grammar represents → run `/ss-reference`
+  before setup, then select the compiled grammar. A name alone ("like Notion") is not such a reference: step 4.
 - One component inside an established system → `/ss-component`.
 
 ## The flow
@@ -61,8 +61,10 @@ to 60 characters, and `now`, `then`, and `other` name the pictures when there ar
 node <installed-ss-resolve>/scripts/propose-system.mjs --project-root . --surface touch --draw --words .styleseed/words.json
 ```
 
-Use `--surface pointer` when the product is used with a mouse first, and add `--like <id>` when the request already
-names one of the measured systems of step 4. The command writes one page under `.styleseed/proposals/` and prints a
+Use `--surface pointer` when the product is used with a mouse first, also when a phone is used sometimes: nothing
+switches sizes at a phone width, so below the project's phone breakpoint write controls as
+`max(44px, var(--ss-control-height))` yourself. Add `--like <id>` when the request already names one of the measured
+systems of step 4; a service it names that is none of them is handled as step 4 says. The command writes one page under `.styleseed/proposals/` and prints a
 document for you; the sizes are in the document, and none is in the drawing.
 
 A deck, a report, a carousel, or a single graphic has no drawing: describe the choice in two or three plain sentences
@@ -79,9 +81,11 @@ One message, in the person's language, in this order. An update notice waits for
 3. Where it comes from. With `--recipe auto`: `This is StyleSeed's default for <kind of product>. It is not measured.`
    With a look you named: `This is my recommendation from StyleSeed's built-in looks. It is not measured.` With
    `--like`: the button sizes are StyleSeed's reading of `<system>` (the fields' corner too, when the document changes
-   it; the fields' height only when it was measured there), and the rest is what the sentence for your look says.
+   it; the fields' height only when it was measured there), and the rest is what the sentence for your look says. When
+   the document says a reading rests on fewer than three screens, say that in plain words ("GitHub's buttons were
+   measured on one screen only").
 4. The question: shall I build it like this? With two pictures, ask about the second.
-5. What else they may answer: say what looks wrong, give their brand colour, or name one of the measured systems.
+5. What else they may answer: say what looks wrong, give their brand colour, or name a service whose look they like.
 
 ```text
 You are making a booking screen for a bicycle repair shop, for its customers, used by touch on a phone.
@@ -89,8 +93,7 @@ I drew a small part of it. Open this file in a browser: /full/path/.styleseed/pr
 It shows the repair and the day in a white card, a field for what is wrong, and two buttons, in your blue.
 This is StyleSeed's default for a booking service. It is not measured.
 Shall I build it like this?
-You can also say what looks wrong, give me your brand colour, or name a design system you like.
-Design systems we measured: https://styleseed-demo.vercel.app/systems
+You can also say what looks wrong, give me your brand colour, or tell me the name of a service whose look you like.
 ```
 
 Do not name sizes or numbers, and use none of these words: axis, ledger, corpus, lineage, bucket, claim, kit, pooled,
@@ -103,13 +106,16 @@ Once a picture is settled, whatever the answer was, write `STYLESEED.md` ("The d
 
 - **Yes.** When the document's "To take it" has entries, ask once for the name ("Which name should these choices be
   recorded under?"), append the entries as the document places them, with that name and today's date, and resolve
-  again. Otherwise record nothing and ask for no name; the one exception, a touch product that copied
-  `engine/components`, is in the document. Without a name, say once that the sizes of a measured system need one to be
-  kept; still none, build the look and say so. Never fill in a name yourself.
+  again. Otherwise record nothing and ask for no name; the one exception, a touch product whose own controls read the
+  height variable alone, is in the document. Without a name, say once that the sizes of a measured system need one to
+  be kept; still none, build the look and say so. Never fill in a name yourself.
 - **A system's name.** Match it to one of these: cloudscape (AWS Cloudscape), patternfly (Red Hat PatternFly), antpro
   (Ant Design Pro), shadcn (shadcn/ui), primer (GitHub Primer), mui (MUI templates), govuk (GOV.UK Frontend). If two
-  could match, ask which. If none matches, name the seven and let them pick; do not pick for them. Draw with
-  `--like <id>`, show the two pictures, and ask the same question. When nothing would change, say so.
+  could match, ask which. If it is none of them ("like Notion", for example), say in one sentence that StyleSeed has
+  not measured it and what you take from the words instead (calm colours, for example); run `/ss-reference` only when
+  they give screens or a URL. When they want a measured one, a second message may give the page: `Design systems we
+  measured: https://styleseed-demo.vercel.app/systems`; do not pick for them. Draw with `--like <id>`, show the two
+  pictures, and ask the same question. When nothing would change, say so.
 - **"You choose", or no preference.** Build the look as drawn and say so. Do not choose a system for them.
 - **A correction in words.** A colour: resolve with the new `--key-color` and draw again. Rounder, squarer, denser,
   calmer: resolve with another look and draw, or offer a measured system that differs that way. Never turn the words
@@ -141,7 +147,8 @@ node <installed-ss-verify>/scripts/drift-report.mjs <url> --out .styleseed/evide
   --structure --sizes --gate --browser <path to the project's playwright/index.mjs>
 ```
 
-When the project has no Playwright, do not install it and do not ask about it; report the screen as not checked there.
+When the project has no Playwright, do not install it, globally or in the project: report the screen as not checked and
+say how the check can be turned on (Playwright among the project's dev dependencies).
 
 ### 6. Report
 
@@ -173,11 +180,11 @@ node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer
   `calm|balanced|vivid|deep`, light or dark, `neutral|warm|cool` surfaces, and the `auto|tonal|adjacent|contrast`
   accent; the resolver derives the roles and checks their contrast. Do not use generic indigo.
 - **Aesthetic profile**: `none` is a good default. A profile cannot replace the grammar.
-- **Font, density, radius, elevation, motion, imagery**: postures inside the grammar's ranges. Keep the project's own
-  font and spacing tokens.
+- **Font, elevation, motion, imagery**: postures inside the grammar's ranges. Keep the project's own font and spacing
+  tokens. Corners and density come with the look.
 
-The bundled components target React and Tailwind v4. On another stack configure the lock and apply the method without
-pretending they are portable.
+StyleSeed ships no components: you write the project's own, on its stack, and each reads its sizes from the variables
+the bundle lists under "Sizes this project draws".
 
 **A project with a registry** (`.styleseed/project.json`) has no drawing and no pick: its sizes are in its artifacts.
 When the team already has a design system, pick no palette and no key colour: record its token file as the canon
@@ -203,27 +210,33 @@ mapped, never generated. Spacing roles are recommended and kept per artifact wit
 - Brand recipe: calm-consumer
 - Palette recipe: quiet-mineral
 - Key color: #3182F6
+- Key color drawn: #265BA9
 - Palette character: calm
 - Palette mode: light
 - Palette harmony: auto
 - Surface temperature: neutral
 - Aesthetic profile: none
 - Skin: custom
-- Primary action: #3182F6
-- Font: Pretendard
-- Radius: soft
+- Font: Pretendard, Apple SD Gothic Neo, sans-serif
 - Elevation: light=tonal grouping + restrained shadow · dark=tonal ramp + hairline
-- Density: comfortable
 - Motion: Spring restrained
 - Imagery/data role: personal state first; charts only for a decision
 - Signature move: one calm contextual briefing above the account summary
 - Locked: YYYY-MM-DD
 ```
 
-`--key-color` goes to `Key color` and `Primary action`; an `auto` stays `auto`. `Motion` is one of
-`spring|silk|snap|float|pulse`, then one of `restrained|standard|lively`. For a compiled grammar use its actual path and
-confidence. The resolver refuses an unknown value for a flag and for `Motion`; it does not check the other lines, such as
-`Font`, `Radius`, and `Density`. Decided sizes go to the decisions ledger, not to lock lines.
+What each line takes. The selection lines: the ids `resolve-context.mjs --list` prints, as the flags; `auto` stays
+`auto`. `Key color`: the `--key-color` given (or chosen for them); `Key color drawn`: `roles.primary` of
+`.styleseed/palette.json`. The resolver reads only `Key color` (an older lock's `Primary action` when it is missing) and
+says when `Key color drawn` no longer matches. `Palette character`: `calm|balanced|vivid|deep`; `Palette mode`:
+`light|dark`; `Palette harmony`: `auto` (the accent stays in the key colour's family) or a second colour the person asked
+for, `tonal|adjacent|contrast`; `Surface temperature`: `neutral|warm|cool`. `Font`: the families the project loads, in
+order, comma-separated, as CSS names them; the bundle carries them. `Motion`: one of `spring|silk|snap|float|pulse`,
+then one of `restrained|standard|lively`; the resolver refuses another. `Surface`, `Grammar path`, `Reference
+confidence`, `Skin`, `Elevation`, `Imagery/data role`, `Signature move`, `Locked`: notes the resolver does not read (a compiled
+grammar's actual path and confidence).
+There is no `Radius` or `Density` line: the look carries the corners and the density, and the resolver never read them.
+Decided sizes go to the decisions ledger, not to lock lines.
 
 ## When the person wants to decide the sizes themselves
 

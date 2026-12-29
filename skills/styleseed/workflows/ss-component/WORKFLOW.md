@@ -43,9 +43,11 @@ Read `.styleseed/effective-rules.md` and `.styleseed/manifest.json` only after s
 
 ## Component contracts
 
-Before using or changing an engine component, read its contract when one exists: `components/contracts/<id>.md`
-in a project that copied `engine/components`, or `engine/components/contracts/<id>.md` in the StyleSeed repo.
-It names the variants with designers' names, the states, do / don't, and known gaps such as controls under
+StyleSeed ships no component files: you write the project's components, and each reads its sizes from the variables
+the bundle lists under "Sizes this project draws". When the project keeps a contract for a component, read it before
+using or changing the component. StyleSeed's own contracts are at
+https://github.com/bitjaru/styleseed/tree/main/engine/components/contracts (not in the install); when it cannot be opened,
+go on with this workflow's own rules. A contract names the variants with designers' names, the states, do / don't, and known gaps such as controls under
 the 44px touch minimum. Use the variants it lists instead of recolouring through `className`; a needed
 variant is a change to the component and its contract together.
 
@@ -66,7 +68,7 @@ Description: $ARGUMENTS
      `implementation.tokenFiles`. For legacy projects, discover the existing component and
      stylesheet entry points from the project source.
    - Follow the active stylesheet imports to the token definitions and recipe helpers used by
-     this artifact. `css/theme.css` and `css/recipes.css` are examples, not required locations.
+     this artifact. `css/theme.css` is an example, not a required location.
    - Read an existing nearby primitive (such as the project's button) and its real imports,
      props, variants, and states. Reuse an existing component when it already fits the request.
    - Preserve the project's approved tokens and component API. If required context is missing

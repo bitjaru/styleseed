@@ -31,6 +31,11 @@ function scopeLabel(rule) {
   return parts.length ? parts.join(" · ") : "any selection";
 }
 
+// A rule's source is a document of the StyleSeed repository, which the install does not hold. The section says once where
+// those documents are, and each line names the document alone, so the bundle stays the size it was.
+const REPOSITORY = "https://github.com/bitjaru/styleseed/tree/main/engine";
+const sourceText = (source) => (typeof source === "string" && source.startsWith("engine/") ? source.slice("engine/".length) : source);
+
 function renderRule(rule, exceptionIds = []) {
   const bits = [`- **${rule.id}** (${rule.priority} · ${rule.evidence?.level ?? "unknown"}`];
   if (rule.kind !== "invariant") bits.push(` · ${scopeLabel(rule)}`);
@@ -38,7 +43,7 @@ function renderRule(rule, exceptionIds = []) {
   if (rule.exceptions?.length) bits.push(` Exceptions: ${rule.exceptions.join("; ")}.`);
   const checks = [...(rule.check?.detectors ?? []), ...(rule.check?.tool ? [rule.check.tool] : [])];
   if (checks.length) bits.push(` Checks: ${checks.join(", ")}.`);
-  bits.push(` Source: ${rule.source}`);
+  bits.push(` Source: ${sourceText(rule.source)}`);
   if (exceptionIds.length) bits.push(` Project ${exceptionIds.length === 1 ? "exception" : "exceptions"}: ${exceptionIds.join(", ")}.`);
   return bits.join("");
 }
@@ -74,7 +79,7 @@ export function renderRulesSection(rules, selection = {}, { decisions = [], arti
   return [
     "# Rules in scope",
     "",
-    `Compiled from \`engine/rules/catalog.json\` for ${where || "this selection"}. Invariants bind everywhere; defaults apply to this selection and yield to a recorded project decision. Each line carries its id for checks and reviews; \`blocks\` is a fail state independent of any score.`,
+    `Compiled from StyleSeed's rule catalog for ${where || "this selection"}. Invariants bind everywhere; defaults apply to this selection and yield to a recorded project decision. Each line carries its id for checks and reviews; \`blocks\` is a fail state independent of any score. A source names a document of the StyleSeed repository, at ${REPOSITORY}, not in the install.`,
     "",
     ...(applicable.length ? [
       "## Project decisions",

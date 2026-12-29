@@ -88,7 +88,9 @@ For `product-ui`, get a real screenshot in priority order:
 1. Start the dev server in the background (`npm run dev` / `pnpm dev` / framework command); wait
    for the ready line and capture the port.
 2. Screenshot the route with headless Chromium via Playwright. If the project has `playwright`
-   in `node_modules`, use it; else use a globally cached Chromium. Minimal script:
+   in `node_modules`, use it. If it has none, do not install anything, globally or in the project: report the screen
+   as not checked and say how the check can be turned on (Playwright among the project's dev dependencies). Minimal
+   script:
    ```js
    import { chromium } from "playwright";           // or an absolute path into node_modules
    const b = await chromium.launch();
@@ -167,7 +169,11 @@ passes, or at a permission/tool blocker. Do not reset the limit by switching ski
 Always report the latest image if available, effective rule set, changes, gate status, and
 unresolved failures. A failed result may be shown for review, but never labeled accepted.
 
-## Step 5 — Drift across screens (measured, optional)
+## Step 5 — Drift across screens (measured)
+
+In a `product-ui` project with a lock (no registry), this step is not optional: every new or changed screen is measured
+with `--structure --sizes --gate` (the command in Step 5 of the [build workflow](../ss-build/WORKFLOW.md)). Elsewhere
+it is optional.
 
 A screen can pass its own gate and still disagree with the rest of the product: a second teal,
 a 12px gap on an 8px grid, one more type size, a 10px radius among 4px ones. After adding a
@@ -182,9 +188,11 @@ node <installed-ss-verify>/scripts/drift-report.mjs \
 
 It runs the read-only probe from `ss-reference` on every URL (http(s) or `file:`), and on
 `?state=<name>` variants when `--states` is given, then compares accent, ink, canvas, spacing base
-and scale, type sizes, radii, fonts, and control heights per screen with a baseline: the registry
-palette roles when `--project-root` points at a StyleSeed project, otherwise the majority across
-the screens. `DRIFT.md` holds the table and a one-line verdict; `drift.json` holds the same data.
+and scale, type sizes, radii, fonts, and control heights per screen with a baseline. With `--project-root`
+the colours come from the project's palette: the registry palette roles (`.styleseed/palettes/<id>.json`), or in a
+project with a lock the roles of `.styleseed/palette.json`, so one screen alone is still compared with the project's
+colours. The rest, and every axis without `--project-root`, is the majority across the screens; `baselineSource`
+in `drift.json` names the file. `DRIFT.md` holds the table and a one-line verdict; `drift.json` holds the same data.
 
 Control heights are those of visible control boxes (a wrapped field at its box, action buttons with a
 box and a one-line label); if the project recorded a `controlHeights` decision from an earlier report,

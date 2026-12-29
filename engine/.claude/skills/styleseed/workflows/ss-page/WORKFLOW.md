@@ -37,12 +37,10 @@ Description: $ARGUMENTS
      is created.
    - For missing/stale outputs in this authorized build, resolve from the corresponding
      project-owned configuration and re-check without changing approved decisions.
-   - `components/patterns/page-shell.tsx` for page layout
-   - `components/patterns/top-bar.tsx` for header pattern
-   - `components/patterns/bottom-nav.tsx` for navigation
+   - the project's own page shell, top bar, and navigation, when it has them
 
-2. Page structure template. Its imports exist only in a project that copied `engine/components`; elsewhere, write
-   the parts the page needs, reading the variables the bundle lists under "Sizes this project draws":
+2. Page structure template. Its imports stand for the project's own pattern components (StyleSeed ships none); write
+   the parts the page lacks, reading the variables the bundle lists under "Sizes this project draws":
 ```tsx
 import { PageShell, PageContent } from "@/components/patterns/page-shell"
 import { TopBar, TopBarAction } from "@/components/patterns/top-bar"

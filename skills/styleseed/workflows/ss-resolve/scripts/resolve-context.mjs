@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { canonicalJson, normalizeArtifact, normalizeDecisions, normalizeProject, parseStrictJson, safeProjectPath } from "./runtime-contract.mjs";
 import { compileContext, compareEntries, defaultCatalog, materializeManifestOutputs } from "./compiler.mjs";
 import { loadProjectRegistry } from "./project-registry.mjs";
+import { parseFontFamilies } from "./legacy-lock-analysis.mjs";
 import { SYSTEM_CSS_PATH, systemCssDrawsLine } from "./system-css.mjs";
 
 const skillDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -103,7 +104,7 @@ function showTexts(selector) {
 }
 
 function parseLegacyLock(path) {
-  if (!path || !existsSync(path)) return { path: "legacy:STYLESEED.md", normalized: {}, duplicates: [], unknown: [], text: "" };
+  if (!path || !existsSync(path)) return { path: "legacy:STYLESEED.md", normalized: {}, duplicates: [], unknown: [], text: "", warnings: [] };
   const text = readFileSync(path, "utf8");
   const normalized = {};
   const seen = new Map();
@@ -117,8 +118,12 @@ function parseLegacyLock(path) {
     "Grammar fallback": "fallback",
     "Brand recipe": "recipeSelection",
     "Palette recipe": "paletteSelection",
+    // `Key color` is the colour the person gave and `Key color drawn` the one the palette draws from it (setup writes
+    // both). Only the given one is read as the key. `Primary action`, the one line older locks wrote, is read as the key
+    // when there is no `Key color`.
     "Key color": "keyColor",
-    "Primary action": "keyColor",
+    "Key color drawn": "keyColorDrawn",
+    "Primary action": "primaryAction",
     "Palette character": "paletteCharacter",
     "Palette mode": "paletteMode",
     "Palette harmony": "paletteHarmony",
@@ -143,6 +148,17 @@ function parseLegacyLock(path) {
     normalized[key] = value;
   }
   if (duplicates.length) throw new Error(`Duplicate legacy lock fields are not allowed: ${[...new Set(duplicates)].join(", ")}`);
+  if (normalized.primaryAction !== undefined && normalized.keyColor === undefined) normalized.keyColor = normalized.primaryAction;
+  delete normalized.primaryAction;
+  // `Font` is the project's font families, in order, as CSS names them: the bundle's lock section carries them (WO-29 4).
+  // A Font line that is not such a list never stops a lock that resolved before: a warning, and the default stays.
+  const warnings = [];
+  const fontLine = text.split(/\r?\n/u).find((line) => /^\s*-\s+Font:/u.test(line));
+  if (fontLine) {
+    const families = parseFontFamilies(fontLine.replace(/^\s*-\s+Font:\s*/u, ""));
+    if (families) normalized.fontFamilies = families;
+    else warnings.push(`the line "${fontLine.trim()}" is not a list of font families, so the bundle names none from it; write the families the project loads, separated by commas, for example "- Font: Pretendard, Apple SD Gothic Neo, sans-serif".`);
+  }
   const motionLine = text.split(/\r?\n/u).find((line) => /^\s*-\s+Motion:/u.test(line));
   if (motionLine) {
     const motionValue = motionLine.replace(/^\s*-\s+Motion:\s*/u, "").trim();
@@ -150,7 +166,7 @@ function parseLegacyLock(path) {
       throw new Error(`Unsupported legacy Motion value: ${motionValue}. Write one of spring, silk, snap, float, pulse and one of restrained, standard, lively, for example "Motion: Spring restrained".`);
     }
   }
-  return { path: "legacy:STYLESEED.md", normalized, duplicates, unknown, text };
+  return { path: "legacy:STYLESEED.md", normalized, duplicates, unknown, text, warnings };
 }
 
 // `auto` in any letter case is the automatic look; any other value is an id, matched as written.
@@ -194,7 +210,7 @@ function legacyArgsToNormalized(args, lock, lockPath) {
       paletteMode: args["palette-mode"] ?? lock.normalized.paletteMode ?? "light",
       paletteHarmony: args["palette-harmony"] ?? lock.normalized.paletteHarmony ?? "auto",
       surfaceTemperature: args["surface-temperature"] ?? lock.normalized.surfaceTemperature ?? "neutral",
-      fontFamilies: ["Inter"],
+      fontFamilies: lock.normalized.fontFamilies ?? ["Inter"],
       radius: "soft",
       elevation: "restrained-shadow",
       density: "comfortable",
@@ -380,6 +396,7 @@ const LEGACY_LEDGER = ".styleseed/decisions.json";
 if (!registry) {
   const lockPath = safeProjectPath(projectRoot, args["from-lock"] ?? "STYLESEED.md");
   const lock = parseLegacyLock(lockPath);
+  for (const warning of lock.warnings) console.error(`${args["from-lock"] ?? "STYLESEED.md"}: ${warning}`);
   const normalized = legacyArgsToNormalized(args, lock, args["from-lock"] ?? "STYLESEED.md");
   const ledgerFile = safeProjectPath(projectRoot, LEGACY_LEDGER);
   if (existsSync(ledgerFile)) {
@@ -409,6 +426,9 @@ if (!registry) {
     process.exit(0);
   }
   writeOutputs(projectRoot, compiled);
+  const drawnLine = lock.normalized.keyColorDrawn;
+  const drawnNow = compiled.paletteJson ? JSON.parse(compiled.paletteJson).roles?.primary : null;
+  if (drawnLine && drawnNow && drawnLine.toUpperCase() !== drawnNow.toUpperCase()) console.error(`${args["from-lock"] ?? "STYLESEED.md"}: "Key color drawn: ${drawnLine}" is not the colour drawn, ${drawnNow}; write ${drawnNow} in that line.`);
   console.log(`StyleSeed ${catalog.engineVersion}: ${compiled.manifest.selection.grammar} × ${compiled.manifest.selection.adapter} × ${compiled.manifest.selection.domain} × ${compiled.manifest.selection.page} × ${compiled.manifest.selection.recipe} × ${compiled.manifest.selection.palette} × ${compiled.manifest.selection.profile}`);
   console.log(`wrote ${resolve(projectRoot, compiled.manifest.bundle.path)} (${Buffer.byteLength(compiled.bundle)} bytes, ${compiled.manifest.bundle.sha256})`);
   console.log(`wrote ${resolve(projectRoot, compiled.manifestPath)}`);

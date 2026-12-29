@@ -4,7 +4,7 @@ StyleSeed exists to keep one product's decisions across screens and sessions. A 
 says what to prefer when nobody has decided; once someone with the authority to decide has decided,
 the project records it so the next screen, the next session, and the next agent start from that
 decision instead of the default. The ledger is that record. It lives in the project, not in the
-catalog: `engine/rules/catalog.json` never holds a project's decisions.
+catalog: StyleSeed's rule catalog never holds a project's decisions.
 
 ## Configure
 
@@ -220,7 +220,8 @@ and `--gate` fails until someone either fixes `settings` or records why it is di
 
 **Control heights are those of visible boxes.** The drift report reads a field at the box a person
 sees and counts only action buttons that have a box and a one-line label
-(`engine/REFERENCE-COMPILER.md`, "Measurement and evidence levels"). A `controlHeights` decision
+("Measurement and evidence levels" in
+https://github.com/bitjaru/styleseed/blob/main/engine/REFERENCE-COMPILER.md). A `controlHeights` decision
 recorded from an earlier report may list an inner height (22 for a field whose box is 32px), a
 toggle's size, or a text area's height, and the gate then names the real height as a violation. Run
 the report once without `--gate`, read the control-heights row, and let the decision's owner correct

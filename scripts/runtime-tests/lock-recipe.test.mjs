@@ -90,8 +90,9 @@ test("a lock's Palette recipe is the palette, also one the recipe does not get a
       const { selection } = manifestOf(root);
       assert.deepEqual([selection.recipe, selection.palette, selection.paletteSelection], ["calm-consumer", "signal-coral", "signal-coral"], `Brand recipe: ${recipe ?? "(no line)"}`);
       const bundle = bundleOf(root);
-      assert.ok(bundle.includes(catalog.palettes["signal-coral"]), "the bundle carries signal-coral's palette section");
-      assert.ok(!bundle.includes(catalog.palettes["quiet-mineral"]), "and not calm-consumer's automatic palette");
+      // The key colour replaces the palette's colours (WO-29 1.2): its section keeps the palette's name and posture.
+      assert.ok(bundle.includes("## Base palette signal-coral: posture only"), "the bundle carries signal-coral's palette section");
+      assert.ok(!bundle.includes("### quiet-mineral"), "and not calm-consumer's automatic palette");
     });
   }
 });
@@ -223,4 +224,53 @@ test("the proposer reads the lock's recipe after a resolve: its engine default f
     const option = heights.options.find((entry) => entry.basis === "engine-default");
     assert.deepEqual([option.values, option.source], [[24, 28, 32, 36, 40, 48], "engine-default:recipe.enterprise-workbench (not measured)"]);
   });
+});
+
+// WO-29 Part 4: a lock line takes effect, or setup does not write it. The resolver read no `Font`, `Radius`, or
+// `Density` line of a lock; `Font` now reaches the bundle's lock section, and setup's template has no `Radius` or
+// `Density` line (the look carries them).
+test("a lock's Font line reaches the bundle; a Font the resolver cannot name warns and changes nothing (WO-29 4)", () => {
+  const withFont = (font) => lockText().replace("- Aesthetic profile: none", `- Aesthetic profile: none\n- Font: ${font}`);
+  withLock(withFont("Pretendard, \"Apple SD Gothic Neo\", sans-serif"), (root) => {
+    const result = resolveIn(root);
+    assert.equal(result.status, 0, result.stderr);
+    const lock = bundleOf(root).split("## Project design lock")[1].split("\n---\n")[0];
+    assert.match(lock, /\n- Font: Pretendard, Apple SD Gothic Neo, sans-serif\n/u);
+  });
+  // A lock that resolved before this line was read still resolves, to the same bundle as without the line, and says why.
+  let without;
+  withLock(lockText(), (root) => {
+    assert.equal(resolveIn(root).status, 0);
+    without = bundleOf(root);
+    assert.ok(!without.includes("- Font:"), "no Font line, none in the bundle");
+  });
+  for (const font of ["system Korean sans (Apple SD Gothic Neo, Noto Sans KR fallback)", "Pretendard Variable (next/font)"]) {
+    withLock(withFont(font), (root) => {
+      const result = resolveIn(root);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stderr.trim(), `STYLESEED.md: the line "- Font: ${font}" is not a list of font families, so the bundle names none from it; write the families the project loads, separated by commas, for example "- Font: Pretendard, Apple SD Gothic Neo, sans-serif".`);
+      assert.equal(bundleOf(root), without, font);
+    });
+  }
+  // A trailing comment is dropped, as on every other line.
+  withLock(withFont("Inter # body"), (root) => {
+    const result = resolveIn(root);
+    assert.deepEqual([result.status, result.stderr], [0, ""]);
+    assert.match(bundleOf(root), /\n- Font: Inter\n/u);
+  });
+});
+
+test("setup's lock template writes no line the resolver ignores for sizes, and lists what each line takes (WO-29 4)", () => {
+  const setup = readFileSync(resolve(repoRoot, "engine/.claude/skills/styleseed/workflows/ss-setup/WORKFLOW.md"), "utf8");
+  const lockPart = setup.slice(setup.indexOf("## The design lock"), setup.indexOf("## When the person wants to decide"));
+  const template = lockPart.slice(lockPart.indexOf("```markdown"), lockPart.indexOf("```\n", lockPart.indexOf("```markdown") + 3));
+  for (const label of ["Radius", "Density", "Primary action"]) assert.ok(!template.includes(`- ${label}:`), `the template writes ${label}`);
+  const labels = [...template.matchAll(/^- ([^:]+):/gmu)].map((match) => match[1]);
+  const listed = lockPart.slice(lockPart.indexOf("What each line takes")).replace(/\s+/gu, " ");
+  const selection = ["App domain", "Surface adapter", "Page type", "Output grammar", "Grammar fallback", "Brand recipe", "Palette recipe", "Aesthetic profile"];
+  assert.ok(listed.includes("The selection lines: the ids `resolve-context.mjs --list` prints"), "where the selection lines' ids are");
+  for (const label of labels.filter((name) => !selection.includes(name))) assert.ok(listed.includes(`\`${label}\``), `what ${label} takes is not listed`);
+  // A lock that still has the two old lines resolves exactly as one without them.
+  const bundles = [lockText(), lockText().replace("- Aesthetic profile: none", "- Aesthetic profile: none\n- Radius: sharp\n- Density: compact")].map((lock) => withLock(lock, (root) => { assert.equal(resolveIn(root).status, 0); return [bundleOf(root), readFileSync(resolve(root, ".styleseed/system.css"), "utf8")]; }));
+  assert.deepEqual(bundles[1], bundles[0]);
 });

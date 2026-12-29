@@ -103,16 +103,18 @@ function buildLegacyLockSection(legacyLock) {
     ["recipeSelection", "Brand recipe"],
     ["paletteSelection", "Palette recipe"],
     ["keyColor", "Key color"],
+    ["keyColorDrawn", "Key color drawn"],
     ["paletteCharacter", "Palette character"],
     ["paletteMode", "Palette mode"],
     ["paletteHarmony", "Palette harmony"],
     ["surfaceTemperature", "Surface temperature"],
     ["profile", "Aesthetic profile"],
+    ["fontFamilies", "Font"],
   ];
   for (const [key, label] of mapping) {
     const value = legacyLock?.normalized?.[key];
     if (value === null || value === undefined || value === "") continue;
-    lines.push(`- ${label}: ${value}`);
+    lines.push(`- ${label}: ${Array.isArray(value) ? value.join(", ") : value}`);
   }
   if (!lines.length) return "";
   return `## Project design lock\n\n${lines.join("\n")}`;
@@ -300,21 +302,39 @@ export function compileContext({
   const profileContent = selection.profile === "none" ? "" : requireCatalogContent(catalog, "profiles", selection.profile, "profile");
 
   if (paletteGeneration) {
+    // The key colour's roles come first. The base palette keeps only its posture lines (name, what it is best for, the
+    // looks it suits): its colours, its usage line, and its media lines name the base palette's own hue for action, so
+    // they are dropped, and no line may tell the agent to use that hue (WO-29 1.2).
+    const baseLines = paletteContent.split("\n");
+    const posture = baseLines.filter((line) => /^- (?:Name|Best for|Recipe bias):/u.test(line));
+    const { roles } = paletteGeneration;
+    const moved = Object.entries(paletteGeneration.decisions.statusSeparatedFromKey ?? {});
+    const kept = Object.entries(paletteGeneration.decisions.statusKeptBesideKey ?? {});
+    // An achromatic key has no hue family: its auto accent is the companion hue it always was (generator `inKeyFamily`).
+    const inFamily = paletteGeneration.decisions.accent?.inKeyFamily ?? paletteGeneration.input.harmony === "auto";
+    const accentSays = paletteGeneration.input.harmony !== "auto"
+      ? `Primary and focus come from the key colour; the accent is the ${paletteGeneration.input.harmony} second colour asked for`
+      : inFamily ? "All three come from the key colour; the accent stays in its hue family"
+        : "The key colour has no hue: primary and focus are its ink, and the accent is a companion hue that carries selection";
     paletteContent = [
-      paletteContent,
-      "",
       "## Generated semantic palette override",
       "",
-      `- Key color: ${paletteGeneration.input.keyColor}`,
+      `- Key color: ${paletteGeneration.input.keyColor}, drawn as primary=${roles.primary}`,
+      `- Action, selection, and focus: primary=${roles.primary} · accent=${roles.accent} · focus=${roles.focus}. ${accentSays}. Use primary for the main action, accent for selection and secondary emphasis, and focus for every focus ring, drawn with an offset (outline-offset or ring-offset) so it stands apart from a filled primary button.`,
+      `- Status keeps its meaning: success=${roles.success} · warning=${roles.warning} · danger=${roles.danger}.${moved.length ? ` ${moved.map(([role]) => role).join(" and ")} moved away from the key's hue so a status never reads as the action colour.` : ""}${kept.length ? ` ${kept.map(([role]) => role).join(" and ")} sits beside the key's hue and keeps its own, so give it its label and icon wherever it shows.` : ""}`,
       `- Mode: ${paletteGeneration.input.mode}`,
       `- Character: ${paletteGeneration.input.character}`,
       `- Harmony: ${paletteGeneration.input.harmony}`,
       `- Surface temperature: ${paletteGeneration.input.temperature}`,
-      `- Semantic roles: ${Object.entries(paletteGeneration.roles).map(([role, value]) => `${role}=${value}`).join(" · ")}`,
+      `- Semantic roles: ${Object.entries(roles).map(([role, value]) => `${role}=${value}`).join(" · ")}`,
       `- Contrast gates: ${paletteGeneration.contrast.map((item) => `${item.foreground}/${item.background}=${item.ratio}:1`).join(" · ")}`,
       "- Allocation follows the task and approved color roles; there is no universal surface-area percentage for canvas, structure, or accent emphasis.",
-      "- This override replaces the recipe hex values while preserving its product posture and semantic restrictions.",
       "- Components consume semantic roles. Raw ramp values remain reference tokens.",
+      "",
+      `## Base palette ${palette}: posture only`,
+      "",
+      ...posture,
+      `- Replaced by the roles above: this palette's own colours, its colour-usage line, and its generated-media colours. Take no action, selection, or focus colour from ${palette}.`,
     ].join("\n");
   } else if (tokenCanon) {
     // The recipe keeps its posture and semantic restrictions; its hex values are withheld so the

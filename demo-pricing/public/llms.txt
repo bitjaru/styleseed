@@ -24,7 +24,7 @@ review still matters.
    For a decided direction, invoke `/styleseed resolve` or `$styleseed resolve` directly.
    Use `ss-reference` for unmodeled references.
 4. With an artifact registry, resolve the selected artifact and read its bundle and manifest.
-   Only legacy projects without a registry use `STYLESEED.md` and `.styleseed/effective-rules.md`.
+   A project set up with a lock (what setup makes; no registry) uses `STYLESEED.md` and `.styleseed/effective-rules.md`.
 5. Build with `ss-build`, score to at least 80, then render and inspect with `ss-verify`.
    Installation is not proof these checks ran. A score does not replace human acceptance.
 

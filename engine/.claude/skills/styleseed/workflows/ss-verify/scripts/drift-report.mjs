@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Measure several screens of one project and report where they disagree with each other, with
-// the project's registry palette, or with the project's recorded decisions.
+// the project's palette (the registry's, or .styleseed/palette.json of a project with a lock), or with its recorded decisions.
 //
 //   node drift-report.mjs <url>… --out <dir> [--browser <playwright module>] [--project-root <dir>]
 //                         [--palette <id>] [--decisions <file.json>] [--states error,empty]
@@ -74,7 +74,8 @@ export function parseArgs(argv) {
   const list = value => String(value ?? '').split(',').map(s => s.trim()).filter(Boolean);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--out') args.out = argv[++i];
+    if (a === '--help' || a === '-h') return { help: true };
+    else if (a === '--out') args.out = argv[++i];
     else if (a === '--browser') args.browser = argv[++i];
     else if (a === '--project-root') args.projectRoot = argv[++i];
     else if (a === '--decisions') args.decisions = argv[++i];
@@ -182,6 +183,19 @@ export function registryBaseline(projectRoot, paletteId = null) {
   return { roles, file: join('.styleseed', 'palettes', pick) };
 }
 
+// Colour baseline of a project set up with a lock (no registry): the roles of `.styleseed/palette.json`, the palette the
+// resolver generated for it. A registry project never reads this file.
+export function lockBaseline(projectRoot) {
+  const root = resolve(projectRoot);
+  if (['project.json', 'artifacts/index.json'].some(name => existsSync(join(root, '.styleseed', name)))) return null;
+  const path = join(root, '.styleseed', 'palette.json');
+  if (!existsSync(path)) return null;
+  let roles;
+  try { roles = parseStrictJson(readFileSync(path, 'utf8')).roles; } catch (e) { throw new Error(`.styleseed/palette.json: ${e.message}; resolve again to write it`); }
+  if (!roles || typeof roles !== 'object') throw new Error('.styleseed/palette.json has no roles; resolve again to write it');
+  return { roles, file: '.styleseed/palette.json', kind: 'project palette' };
+}
+
 // The project's decisions ledger: `.styleseed/project.json` `decisions` when --project-root holds a
 // registry (a registry that fails to load is an error, never a silent fallback), then the entries of
 // --decisions <file.json> appended. The combined ledger is validated as one, so a file entry may be
@@ -260,12 +274,12 @@ export async function report(args, log = console.log, { loadBrowserImpl = loadBr
   const extraProbes = [...(args.faults ? [{ key: 'faults', probe: observeFaults }] : []), ...(args.sizes ? [{ key: 'sizes', probe: observeSizes }] : [])];
   const measured = await observeUrls(plan.map(p => p.url), { chromium, timeout: args.timeout, maxElements: args.maxElements, structure, scroll, ...(extraProbes.length ? { extraProbes } : {}) });
   const screens = plan.map((p, i) => ({ ...p, summary: measured[i].summary }));
-  const registry = args.projectRoot ? registryBaseline(resolve(args.projectRoot), args.palette) : null;
+  const registry = args.projectRoot ? registryBaseline(resolve(args.projectRoot), args.palette) ?? lockBaseline(args.projectRoot) : null;
   const result = compareScreens(screens, { baseline: registry ? baselineFromRoles(registry.roles) : null, decisions, structure });
   const decided = result.baseline.source.match(/; recorded project decisions for .*$/u)?.[0] ?? '';
   const meta = {
     observedAt: new Date().toISOString().slice(0, 10), browser: String(from).replace(/^.*node_modules\//u, ''), states: args.states, ...(scroll ? { scroll: true } : {}),
-    baselineSource: `${registry ? `registry roles from ${registry.file} for colours, majority across screens for the rest` : 'majority across screens'}${decided}`,
+    baselineSource: `${registry ? `${registry.kind ?? 'registry'} roles from ${registry.file} for colours, majority across screens for the rest` : 'majority across screens'}${decided}`,
   };
   mkdirSync(args.out, { recursive: true });
   writeFileSync(join(args.out, 'drift.json'), `${JSON.stringify({ tool: 'styleseed drift-report', version: '1', ...meta, ...result }, null, 2)}\n`);
@@ -323,6 +337,7 @@ export async function report(args, log = console.log, { loadBrowserImpl = loadBr
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = parseArgs(process.argv.slice(2));
+    if (args.help) { console.log(USAGE); process.exit(0); }
     const result = await report(args);
     const failure = args.gate ? gateFailure(result) : null;
     if (failure) { console.error(failure); process.exit(3); }

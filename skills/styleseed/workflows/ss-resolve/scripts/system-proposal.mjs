@@ -1188,6 +1188,8 @@ const PICK_ROWS = Object.freeze([
   Object.freeze({ what: "controlCorner", claim: "button.radius", key: "controlRadius", axis: "controlRadius" }),
   Object.freeze({ what: "fieldCorner", claim: "field.radius", key: "fieldRadius", axis: "fieldRadius" }),
 ]);
+// Fewer screens than this under a reading a pick brings, and the document says it is thin.
+const THIN_SCREENS = 3;
 const cornerReading = (value) => (value === PILL ? "pills" : value === 0 ? "square corners" : `${value}px corners`);
 // The value of a pick's row with the system: its reading where an entry would record it, else what is drawn now.
 const withSystem = (row) => (row.outcome === "entry" ? row.reading.value : row.now.value);
@@ -1322,6 +1324,13 @@ export function renderPickMarkdown(pick, { ledgerAt = ".styleseed/decisions.json
   const [tall] = pick.rows;
   if (["entry", "same"].includes(tall.outcome) && tall.beside.value !== tall.reading.value) out.push(`${tall.beside.value === null ? "The height of fields was not measured there" : tall.beside.value === "mixed" ? "The height of fields has no single value there" : `Fields are about ${tall.beside.value}px there`}: here a field takes the buttons' height.`, "");
   if (pick.rows.find((row) => row.what === "fieldCorner").now.value === null) out.push(`The corner of fields is not set today: ${FIELD_NOT_SET}.`, "");
+  // A reading a pick brings that rests on fewer than THIN_SCREENS screens: the person is told (WO-29 6.3).
+  const thin = pick.rows.filter((row) => ["entry", "same", "optional"].includes(row.outcome) && typeof row.reading.value === "number" && row.reading.eligible < THIN_SCREENS);
+  if (thin.length) {
+    const part = { height: "the height of buttons", controlCorner: "the corner of buttons", fieldCorner: "the corner of fields" };
+    const screens = (n) => (n === 1 ? "one screen" : `${n} screens`);
+    out.push(`Thin: ${series(thin.map((row) => `${part[row.what]} rests on ${screens(row.reading.eligible)} of ${name}`))}. Tell the person in plain words, for example "The buttons of ${name} were measured on ${screens(Math.min(...thin.map((row) => row.reading.eligible)))} only."`, "");
+  }
 
   const [table, menu] = pick.notApplied.map((item) => item.reading);
   const notApplied = table.value !== null && menu.value !== null
@@ -1545,7 +1554,7 @@ function touchLines(height, command, drawn) {
   return [
     "## On touch",
     "",
-    `${height}px is under the floor of rule \`${TOUCH_FLOOR.rule}\` ("${TOUCH_FLOOR.clause}").${drawn ? ` The drawing shows the controls at ${TOUCH_FLOOR.px}px.` : ""} Write controls as \`max(${TOUCH_FLOOR.px}px, var(--ss-control-height))\`, as the bundle says. Nothing is recorded for it and no name is asked. One exception: a project that copied \`engine/components\` records the entry \`${command} --default-height ${TOUCH_FLOOR.px}\` prints, because those components read the variable alone.`,
+    `${height}px is under the floor of rule \`${TOUCH_FLOOR.rule}\` ("${TOUCH_FLOOR.clause}").${drawn ? ` The drawing shows the controls at ${TOUCH_FLOOR.px}px.` : ""} Write controls as \`max(${TOUCH_FLOOR.px}px, var(--ss-control-height))\`, as the bundle says. Nothing is recorded for it and no name is asked. One exception: a project whose own controls read the variable alone records the entry \`${command} --default-height ${TOUCH_FLOOR.px}\` prints, because they would draw it under the floor.`,
   ];
 }
 

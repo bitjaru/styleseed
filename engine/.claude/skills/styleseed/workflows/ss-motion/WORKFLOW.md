@@ -22,11 +22,14 @@ When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, reso
   Cinematic tier, of https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md and, when it cannot
   be opened, go on with this workflow's own rules); just build them with a scroll library, not this skill. On app/data surfaces they
   stay banned.
-- For tweaking the existing FadeIn/FadeUp/Stagger wrappers — edit `engine/components/ui/motion.tsx` directly
+- For tweaking the project's own motion wrappers (a FadeIn or a Stagger it already has) — edit them directly
 
 ## Vibe → Seed mapping
 
-Translate the user's prompt to one of the five seeds before applying. Use this lookup table from `engine/motion/index.ts`:
+StyleSeed's motion library is at https://github.com/bitjaru/styleseed/tree/main/engine/motion (not in the install); when it cannot be opened,
+go on with this workflow's own rules and tables, and write the seed's values into the project's own motion file.
+
+Translate the user's prompt to one of the five seeds before applying. Use this lookup table:
 
 | Words the user might say | Seed |
 |---|---|
@@ -45,7 +48,7 @@ If the user says only a *brand* name, use that brand's default seed from `BRAND_
 
 If the user describes **what the thing is** ("a like button", "a modal", "the loading
 state", "items in a feed") rather than a feeling, recommend from the use-case map
-(`MOTION_BY_USECASE` in `engine/motion/library.ts`, exported from `@engine/motion`):
+(`MOTION_BY_USECASE` of the motion library):
 
 | Use case | Reach for | Why |
 |---|---|---|
@@ -70,14 +73,14 @@ state", "items in a feed") rather than a feeling, recommend from the use-case ma
 
 ## Named motion keywords (distinctive moves)
 
-Seeds set a *personality* (how a fade/scale feels). The **motion library** in
-`engine/motion/library.ts` adds *distinctive moves* — a flip, a curtain wipe, a
+Seeds set a *personality* (how a fade/scale feels). The **motion library**,
+https://github.com/bitjaru/styleseed/blob/main/engine/motion/library.ts (not in the install), adds *distinctive moves* — a flip, a curtain wipe, a
 morph — each behind a unique keyword. Prefer a keyword when the user wants a
 specific, recognizable motion rather than a generic feel.
 
-`engine/motion/library.ts` (exported as `MOTION_LIBRARY` / `MOTION_BY_KEY` from
-`@engine/motion`) is the **single source of truth** — every keyword carries its
-own runnable `snippet`. Pull the snippet from there; never hand-write the params.
+That file (`MOTION_LIBRARY` / `MOTION_BY_KEY`) is the **single source of truth** — every keyword carries its own
+runnable `snippet`. Pull the snippet from there; never hand-write the params. When it cannot be opened, say so and
+fall back to a seed + context.
 
 | Keyword | Move | Say it when the user wants… |
 |---|---|---|
@@ -98,7 +101,7 @@ own runnable `snippet`. Pull the snippet from there; never hand-write the params
 
 **Applying a keyword:**
 
-1. Read the recipe in `engine/motion/library.ts` whose `key` matches. Its snippet is a
+1. Read the recipe in the motion library whose `key` matches. Its snippet is a
    starting implementation, not a complete accessibility or state-handling contract.
 2. Preserve approved timing where applicable; adapt the component API, reduced-motion behavior,
    interruption, and state handling to the real target. Do not copy unsupported imports.
@@ -131,7 +134,8 @@ Apply seed: **$0** · Context: **$1** · Target: **$ARGUMENTS**
 
 2. **Confirm the import paths**. The component file must be able to import:
    - `motion` (and `AnimatePresence` for `exit`) from `"framer-motion"`
-   - the chosen seed from `"@engine/motion"` — in a project that doesn't use the `@engine/*` alias, use a relative path to `engine/motion`
+   - the chosen seed from the project's own motion file; when it has none, write the seed's values from the motion
+     library into one
 
 3. **Replace the target tag with a `<motion.X>` and spread the seed's recipe**:
 
@@ -182,7 +186,7 @@ Apply seed: **$0** · Context: **$1** · Target: **$ARGUMENTS**
 ## Forbidden
 
 - Do not invent new seed names. There are exactly five.
-- Do not edit `engine/motion/seeds/*.ts` from this skill — those are calibrated by hand. Add a new seed only via a separate, explicit ask.
+- Do not change a seed's values from this skill — the seeds are calibrated by hand. Add a new seed only via a separate, explicit ask.
 - Do not introduce a third-party animation lib (gsap, anime.js). StyleSeed targets framer-motion exclusively.
 - Do not add scroll-linked, parallax, or infinite animations *via this skill* — it does
   per-component seeds/moves. (Scroll-linked/parallax/3D ARE allowed on a marketing/landing/brand

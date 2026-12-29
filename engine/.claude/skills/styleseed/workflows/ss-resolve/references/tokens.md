@@ -53,7 +53,7 @@ a dimension token in a colour role is refused so contrast can be measured.
 ## What is validated
 
 - **Aliases**: every `{path}` resolves; cycles, dangling targets and type changes across an alias chain are errors.
-- **Layering**: when paths use `primitive` / `semantic` / `type` / `component`, the same rules as `scripts/check-token-layers.mjs` apply: literals only in primitives, semantic tokens alias primitives, component tokens alias semantic tokens, semantic colours read `semantic.{fg|bg|bd}[.role].{emphasis}` with `base · subtle · muted · emphasis · inverse`. A file without those layers is imported as-is and the bundle says the layering was not checked.
+- **Layering**: when paths use `primitive` / `semantic` / `type` / `component`, the same rules as `scripts/check-token-layers.mjs` of the StyleSeed repository apply: literals only in primitives, semantic tokens alias primitives, component tokens alias semantic tokens, semantic colours read `semantic.{fg|bg|bd}[.role].{emphasis}` with `base · subtle · muted · emphasis · inverse`. A file without those layers is imported as-is and the bundle says the layering was not checked.
 - **Modes**: a Figma collection with several modes must have the requested one; a Tokens Studio theme must exist in `$themes`.
 - **Contrast**: the eleven role pairs the generator guarantees are measured. A failing pair is reported in the palette JSON (`valid: false`) and in the bundle as a blocking accessibility finding for the design-system owner. It is not corrected.
 

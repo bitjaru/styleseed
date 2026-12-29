@@ -54,8 +54,8 @@ or an agreeing corpus row hold the height the look draws, the entry carries that
 On touch, nothing whose default is under the 44px floor of `CRAFT-control-heights` is offered unless the person asked
 for it: the command for a 44px default is named and its entry is not printed, because the 44px family changes every
 control of the product. Setup records nothing for it: the picture shows the controls at 44px, and they are written as
-`max(44px, var(--ss-control-height))`. Only a project that copied `engine/components` records the entry of that command,
-because those components read the variable alone; the entry's basis is the touch floor of the rule (below). A family
+`max(44px, var(--ss-control-height))`. Only a project whose own controls read the variable alone records the entry of that
+command, because they would draw it under the floor; the entry's basis is the touch floor of the rule (below). A family
 whose default is 44 still holds 32, 36, and 40px, and block 1 marks them under the floor. A registry project is offered
 no entry: its decision is project-wide while its look is per artifact, and the height it records is not drawn. A height
 for one artifact is a decision with `scope.artifacts`; the drift report applies it to the screens named in its

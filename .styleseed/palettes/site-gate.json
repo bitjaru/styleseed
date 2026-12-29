@@ -10,7 +10,7 @@
     "keyColor": "#0F766E",
     "mode": "light",
     "character": "balanced",
-    "harmony": "auto",
+    "harmony": "contrast",
     "temperature": "neutral"
   },
   "normalizedKey": {
@@ -26,9 +26,11 @@
     "accent": {
       "hue": 304.39,
       "offset": 118,
-      "method": "auto",
+      "method": "contrast",
+      "inKeyFamily": false,
       "avoidsStatusCollisionBy": 82.61
     },
+    "focus": "The focus ring takes the key's hue: the primary when it reads at 3:1 on the background and the surface, else the key's hue at the nearest lightness that does.",
     "primaryAdjustedForContrast": false,
     "accentAdjustedForContrast": false,
     "allocation": {
@@ -77,7 +79,7 @@
     "primaryForeground": "#FAFCFC",
     "accent": "#685184",
     "accentForeground": "#FAFCFC",
-    "focus": "#685184",
+    "focus": "#00736B",
     "success": "#006425",
     "successForeground": "#FAFCFC",
     "warning": "#6E4B00",
@@ -152,14 +154,14 @@
     {
       "foreground": "focus",
       "background": "background",
-      "ratio": 6.14,
+      "ratio": 5.19,
       "minimum": 3,
       "pass": true
     },
     {
       "foreground": "focus",
       "background": "surface",
-      "ratio": 6.63,
+      "ratio": 5.6,
       "minimum": 3,
       "pass": true
     }
@@ -181,9 +183,10 @@
   "reasoning": [
     "Character is chosen before harmony: lightness and chroma drive perceived calm or intensity more reliably than hue geometry alone.",
     "The key hue is preserved while chroma is reduced to the sRGB gamut boundary instead of clipping RGB channels.",
-    "The auto accent candidate is scored for separation from the key and reserved success, warning, and danger hues.",
+    "The contrast accent candidate is scored for separation from the key and reserved success, warning, and danger hues.",
+    "A status hue beside the key's hue moves away from it only while it keeps its meaning (near its own hue, apart from the other statuses); otherwise it stays, and its label and icon carry it.",
     "Reference colors are mapped through semantic roles; components should never consume raw ramp values directly.",
     "Every text, action, status, and focus pair is checked after generation; failing fills are moved in lightness while preserving hue identity."
   ],
-  "css": ":root {\n  --ss-background: #EFF5F4;\n  --ss-surface: #FAFDFD;\n  --ss-chrome: #DBE3E2;\n  --ss-foreground: #090C0B;\n  --ss-muted-foreground: #4D5150;\n  --ss-chrome-foreground: #090C0B;\n  --ss-border: #B4BDBB;\n  --ss-primary: #00736B;\n  --ss-primary-foreground: #FAFCFC;\n  --ss-accent: #685184;\n  --ss-accent-foreground: #FAFCFC;\n  --ss-focus: #685184;\n  --ss-success: #006425;\n  --ss-success-foreground: #FAFCFC;\n  --ss-warning: #6E4B00;\n  --ss-warning-foreground: #FAFCFC;\n  --ss-danger: #902824;\n  --ss-danger-foreground: #FAFCFC;\n  --ss-primary-50: #E5FFFB;\n  --ss-primary-100: #BBFAF2;\n  --ss-primary-200: #A4E7DE;\n  --ss-primary-300: #86CDC5;\n  --ss-primary-400: #5FAFA6;\n  --ss-primary-500: #3A948B;\n  --ss-primary-600: #177C74;\n  --ss-primary-700: #00635C;\n  --ss-primary-800: #004842;\n  --ss-primary-900: #002E2A;\n  --ss-primary-950: #001614;\n  --ss-accent-50: #FAF7FF;\n  --ss-accent-100: #F0E6FF;\n  --ss-accent-200: #E1CEFB;\n  --ss-accent-300: #C7B3E3;\n  --ss-accent-400: #A993C5;\n  --ss-accent-500: #8E77AB;\n  --ss-accent-600: #765F93;\n  --ss-accent-700: #5F4A78;\n  --ss-accent-800: #46335C;\n  --ss-accent-900: #2E1D40;\n  --ss-accent-950: #180827;\n}"
+  "css": ":root {\n  --ss-background: #EFF5F4;\n  --ss-surface: #FAFDFD;\n  --ss-chrome: #DBE3E2;\n  --ss-foreground: #090C0B;\n  --ss-muted-foreground: #4D5150;\n  --ss-chrome-foreground: #090C0B;\n  --ss-border: #B4BDBB;\n  --ss-primary: #00736B;\n  --ss-primary-foreground: #FAFCFC;\n  --ss-accent: #685184;\n  --ss-accent-foreground: #FAFCFC;\n  --ss-focus: #00736B;\n  --ss-success: #006425;\n  --ss-success-foreground: #FAFCFC;\n  --ss-warning: #6E4B00;\n  --ss-warning-foreground: #FAFCFC;\n  --ss-danger: #902824;\n  --ss-danger-foreground: #FAFCFC;\n  --ss-primary-50: #E5FFFB;\n  --ss-primary-100: #BBFAF2;\n  --ss-primary-200: #A4E7DE;\n  --ss-primary-300: #86CDC5;\n  --ss-primary-400: #5FAFA6;\n  --ss-primary-500: #3A948B;\n  --ss-primary-600: #177C74;\n  --ss-primary-700: #00635C;\n  --ss-primary-800: #004842;\n  --ss-primary-900: #002E2A;\n  --ss-primary-950: #001614;\n  --ss-accent-50: #FAF7FF;\n  --ss-accent-100: #F0E6FF;\n  --ss-accent-200: #E1CEFB;\n  --ss-accent-300: #C7B3E3;\n  --ss-accent-400: #A993C5;\n  --ss-accent-500: #8E77AB;\n  --ss-accent-600: #765F93;\n  --ss-accent-700: #5F4A78;\n  --ss-accent-800: #46335C;\n  --ss-accent-900: #2E1D40;\n  --ss-accent-950: #180827;\n}"
 }

@@ -19,7 +19,7 @@
 
 </div>
 
-**Measured on 120 rendered benchmark cells:** the enforced gate improved both Codex and Claude Code by **+5.3 points**. Raw rules alone were inconsistent (Codex +1.6, Claude Code −3.7), which is why StyleSeed ships a render → score → revise loop—not a prompt dump. **[Read BENCH-V1 and inspect the raw evidence →](https://styleseed-demo.vercel.app/gate)**
+**Tested on 120 rendered screens:** with StyleSeed's rules and up to three render → score → revise passes, Codex and Claude Code each scored **5.3 points higher** on an automated visual judge than with the prompt alone. This is a judge score, not a measured design-quality gain: the loop kept its best-scoring pass while the other conditions got one attempt, and the same judge guided the revisions. Rules alone showed no reliable change (Codex +1.6, Claude Code −3.7). **[Read BENCH-V1 and inspect the raw evidence →](https://styleseed-demo.vercel.app/gate)**
 
 ## Easy Start (30 seconds)
 

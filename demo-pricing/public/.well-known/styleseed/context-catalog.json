@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:ddd4489bc1a304a250acbf0f6924b01b6974c65628f347d0ce33e74e09eccb80",
+  "engineRevision": "sha256:d11f53fc7dbc1779b9824a8f7e9ea991a4150d3a2df0476a868f65d698eb25fb",
   "distributionSource": {
     "schemaVersion": 1,
     "channel": "edge",
@@ -10,7 +10,7 @@
   },
   "distributions": {
     "core": {
-      "revision": "sha256:ddd4489bc1a304a250acbf0f6924b01b6974c65628f347d0ce33e74e09eccb80",
+      "revision": "sha256:d11f53fc7dbc1779b9824a8f7e9ea991a4150d3a2df0476a868f65d698eb25fb",
       "files": [
         {
           "path": "LICENSE",
@@ -264,8 +264,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-          "sha256": "f317277948930fd28f6e5beac861aea26b97b46537b1aba4a4c24bcfbfee8708",
-          "bytes": 5894
+          "sha256": "1deabd627f860493bf4b4c5e6237d6c50d5cd3b262344ef75d1d34a12d57ad72",
+          "bytes": 6085
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -675,7 +675,7 @@
       ]
     },
     "skills": {
-      "revision": "sha256:83e16016a000241c1232f2a1415b220a94f5f5509ea2ab4a38cde9c615431015",
+      "revision": "sha256:8f751b528c1b2e818bd2b7544f5037f8a2d519b6d16d4f8c6532136f3512705b",
       "files": [
         {
           "path": "engine/.claude/skills/styleseed/SKILL.md",
@@ -919,8 +919,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-          "sha256": "f317277948930fd28f6e5beac861aea26b97b46537b1aba4a4c24bcfbfee8708",
-          "bytes": 5894
+          "sha256": "1deabd627f860493bf4b4c5e6237d6c50d5cd3b262344ef75d1d34a12d57ad72",
+          "bytes": 6085
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",
@@ -1433,8 +1433,8 @@
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/rules-in-scope.mjs",
-      "sha256": "f317277948930fd28f6e5beac861aea26b97b46537b1aba4a4c24bcfbfee8708",
-      "bytes": 5894
+      "sha256": "1deabd627f860493bf4b4c5e6237d6c50d5cd3b262344ef75d1d34a12d57ad72",
+      "bytes": 6085
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-resolve/scripts/runtime-contract.mjs",

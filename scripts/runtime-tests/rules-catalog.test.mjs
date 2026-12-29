@@ -46,7 +46,7 @@ test("selection orders by priority then id and the section carries ids, scope, e
   assert.ok(section.startsWith("# Rules in scope\n"));
   assert.ok(section.includes("grammar operations-console · adapter product-ui · domain saas · page dashboard"));
   assert.ok(section.includes("## Invariants\n\n- **INV-9** (blocks · inferred): "));
-  assert.ok(section.includes("- **A-strong** (strong · inferred · grammars: operations-console): A statement long enough to pass. Exceptions: documented optical corrections. Checks: SS002. Source: https://github.com/bitjaru/styleseed/blob/main/engine/CRAFT-BASELINE.md (not in the install)"));
+  assert.ok(section.includes("- **A-strong** (strong · inferred · grammars: operations-console): A statement long enough to pass. Exceptions: documented optical corrections. Checks: SS002. Source: CRAFT-BASELINE.md"));
   assert.equal(renderRulesSection([], selection), "", "no rules, no section");
   assert.equal(renderRulesSection(rules, selection), section, "rendering is deterministic");
 });
@@ -94,7 +94,7 @@ test("check.tool renders under Checks: next to detectors", () => {
   const toolOnly = rule({ id: "T-1", check: { mode: "machine", tool: "ss-verify/scripts/drift-report.mjs --gate" } });
   const both = rule({ id: "T-2", check: { mode: "machine", detectors: ["SS003"], tool: "ss-verify/scripts/drift-report.mjs --gate" } });
   const section = renderRulesSection([toolOnly, both], selection);
-  assert.ok(section.includes("- **T-1** (advisory · inferred · any selection): A statement long enough to pass. Checks: ss-verify/scripts/drift-report.mjs --gate. Source: https://github.com/bitjaru/styleseed/blob/main/engine/CRAFT-BASELINE.md (not in the install)"));
+  assert.ok(section.includes("- **T-1** (advisory · inferred · any selection): A statement long enough to pass. Checks: ss-verify/scripts/drift-report.mjs --gate. Source: CRAFT-BASELINE.md"));
   assert.ok(section.includes("Checks: SS003, ss-verify/scripts/drift-report.mjs --gate. Source:"));
 });
 

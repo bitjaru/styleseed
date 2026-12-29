@@ -13,7 +13,7 @@ Read only the selected workflow, then references needed for that task.
 
 When `.styleseed/project.json` and `.styleseed/artifacts/index.json` exist, resolve the requested
 artifact first. Read its `.styleseed/bundles/<artifact-id>.md` and manifest. A partial or invalid
-registry is an error; never fall back to the global bundle of a project with a lock. A project set up with a lock
+registry is an error; never use `.styleseed/effective-rules.md` in its place. A project set up with a lock
 (`STYLESEED.md`, what setup makes) uses `.styleseed/effective-rules.md`, only when no registry exists.
 
 Before the first workflow in a project/task session, follow the

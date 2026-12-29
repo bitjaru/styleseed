@@ -1,7 +1,7 @@
 {
   "schemaVersion": 5,
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:f87c31691eb8f65dba92c77b29d71ebcbe0fdc1f81ac676732b47e7a15430c3f",
+  "engineRevision": "sha256:ddd4489bc1a304a250acbf0f6924b01b6974c65628f347d0ce33e74e09eccb80",
   "distributionSource": {
     "schemaVersion": 1,
     "channel": "edge",
@@ -10,7 +10,7 @@
   },
   "distributions": {
     "core": {
-      "revision": "sha256:f87c31691eb8f65dba92c77b29d71ebcbe0fdc1f81ac676732b47e7a15430c3f",
+      "revision": "sha256:ddd4489bc1a304a250acbf0f6924b01b6974c65628f347d0ce33e74e09eccb80",
       "files": [
         {
           "path": "LICENSE",
@@ -24,8 +24,8 @@
         },
         {
           "path": "engine/.claude/skills/styleseed/SKILL.md",
-          "sha256": "ef597c97e3adf03de6e3d585eb08c87a001dc5f88f1fb568634a03f6da2d4a03",
-          "bytes": 4645
+          "sha256": "4b05c88bf4f1f8a9ebbf936363174a4038faacd9ded7ae010932d36088453eb3",
+          "bytes": 4638
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-a11y/WORKFLOW.md",
@@ -675,12 +675,12 @@
       ]
     },
     "skills": {
-      "revision": "sha256:7a9cd59a6cabf0fe98bcc2dbac5499a0385793dd3dd5e232d5d16061bcb63570",
+      "revision": "sha256:83e16016a000241c1232f2a1415b220a94f5f5509ea2ab4a38cde9c615431015",
       "files": [
         {
           "path": "engine/.claude/skills/styleseed/SKILL.md",
-          "sha256": "ef597c97e3adf03de6e3d585eb08c87a001dc5f88f1fb568634a03f6da2d4a03",
-          "bytes": 4645
+          "sha256": "4b05c88bf4f1f8a9ebbf936363174a4038faacd9ded7ae010932d36088453eb3",
+          "bytes": 4638
         },
         {
           "path": "engine/.claude/skills/styleseed/workflows/ss-a11y/WORKFLOW.md",
@@ -1193,8 +1193,8 @@
     },
     {
       "path": ".claude/skills/styleseed/SKILL.md",
-      "sha256": "ef597c97e3adf03de6e3d585eb08c87a001dc5f88f1fb568634a03f6da2d4a03",
-      "bytes": 4645
+      "sha256": "4b05c88bf4f1f8a9ebbf936363174a4038faacd9ded7ae010932d36088453eb3",
+      "bytes": 4638
     },
     {
       "path": ".claude/skills/styleseed/workflows/ss-a11y/WORKFLOW.md",

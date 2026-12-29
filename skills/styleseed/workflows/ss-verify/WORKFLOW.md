@@ -182,9 +182,11 @@ node <installed-ss-verify>/scripts/drift-report.mjs \
 
 It runs the read-only probe from `ss-reference` on every URL (http(s) or `file:`), and on
 `?state=<name>` variants when `--states` is given, then compares accent, ink, canvas, spacing base
-and scale, type sizes, radii, fonts, and control heights per screen with a baseline: the registry
-palette roles when `--project-root` points at a StyleSeed project, otherwise the majority across
-the screens. `DRIFT.md` holds the table and a one-line verdict; `drift.json` holds the same data.
+and scale, type sizes, radii, fonts, and control heights per screen with a baseline. With `--project-root`
+the colours come from the project's palette: the registry palette roles (`.styleseed/palettes/<id>.json`), or in a
+project with a lock the roles of `.styleseed/palette.json`, so one screen alone is still compared with the project's
+colours. The rest, and every axis without `--project-root`, is the majority across the screens; `baselineSource`
+in `drift.json` names the file. `DRIFT.md` holds the table and a one-line verdict; `drift.json` holds the same data.
 
 Control heights are those of visible control boxes (a wrapped field at its box, action buttons with a
 box and a one-line label); if the project recorded a `controlHeights` decision from an earlier report,

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "project-detail",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:781e7feb49dc36902fc45165e05d4d59592a14ce2cb4b19a1b2fb98ceffb2938",
+  "engineRevision": "sha256:d11f53fc7dbc1779b9824a8f7e9ea991a4150d3a2df0476a868f65d698eb25fb",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -87,14 +87,14 @@
     {
       "id": "palette",
       "path": "catalog:palettes/quiet-mineral",
-      "sha256": "sha256:8a90eea9401135362e9a9fdc7c8d6f984c44c2f420601e7b91f8f4f36dca58b5",
-      "bytes": 2298
+      "sha256": "sha256:5092d7376237545276f18b8ec7a3d738a70b56c4f9a5279c8d05557780a363c2",
+      "bytes": 1934
     },
     {
       "id": "rules",
       "path": "catalog:rules",
-      "sha256": "sha256:0be080a34044a6ed2cf5e612f443074201f652078321153317402a02ecf28fa3",
-      "bytes": 6563
+      "sha256": "sha256:50074a0894614a541a49c95c07f3dcbed698ca3e37d88f1cbb1f524f41210edc",
+      "bytes": 6560
     },
     {
       "id": "craft",
@@ -103,7 +103,7 @@
       "bytes": 4870
     }
   ],
-  "methodHash": "sha256:5449e85640b8671583752bc968d6b643b0aa7b59ecd68775a09d816d1c666247",
+  "methodHash": "sha256:493dded94a886ecb5e731c5ff28016bec394aee908ec33f3e3edf9c5088e0dcd",
   "validationHash": "sha256:266364af7335696bd6a09583eeb58f9078ccb73663468f3a8da6ad3fa9b2cd44",
   "validationSlices": {
     "target": "sha256:83cd0e45efa6962eef085e44ee6b1958a90a08a2a120e879aca5c5d8b395c7c0",
@@ -116,26 +116,26 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/project-detail.md",
-    "sha256": "sha256:d16146490dd5142544b7b2233ef461fd1f39ce891e8aafc9743af2ec0d196965",
-    "bytes": 28790
+    "sha256": "sha256:0b04d3c68f3980a0a738b9cacfcffbfc718fc38d0764c1a2ac8be3e25fc9fdaf",
+    "bytes": 28423
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/project-detail.md",
-      "sha256": "sha256:d16146490dd5142544b7b2233ef461fd1f39ce891e8aafc9743af2ec0d196965",
-      "bytes": 28790
+      "sha256": "sha256:0b04d3c68f3980a0a738b9cacfcffbfc718fc38d0764c1a2ac8be3e25fc9fdaf",
+      "bytes": 28423
     },
     {
       "kind": "palette-json",
       "path": ".styleseed/palettes/project-detail.json",
-      "sha256": "sha256:b25a3e8bf403ba168f8fbc5cdbf3fb5aa224f07f96bf6302f94ff47f36074cf9",
-      "bytes": 6047
+      "sha256": "sha256:d31862739547692d40510cf8b209d7c93bf25823b3d30d0d68fe5f76e263250c",
+      "bytes": 6348
     },
     {
       "kind": "palette-css",
       "path": ".styleseed/palettes/project-detail.css",
-      "sha256": "sha256:5aea2670f705b5c1e6e1f5c13f98e039970a923c473e1be9d3b17e41540882a3",
+      "sha256": "sha256:bdfd9dd6a976aea459b6404cab81ec1f2313d515d1c0d600bf30abc4b6b6c4e6",
       "bytes": 1157
     }
   ]

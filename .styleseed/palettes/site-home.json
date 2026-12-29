@@ -27,6 +27,7 @@
       "hue": 304.39,
       "offset": 118,
       "method": "contrast",
+      "inKeyFamily": false,
       "avoidsStatusCollisionBy": 82.61
     },
     "focus": "The focus ring takes the key's hue: the primary when it reads at 3:1 on the background and the surface, else the key's hue at the nearest lightness that does.",
@@ -183,7 +184,7 @@
     "Character is chosen before harmony: lightness and chroma drive perceived calm or intensity more reliably than hue geometry alone.",
     "The key hue is preserved while chroma is reduced to the sRGB gamut boundary instead of clipping RGB channels.",
     "The contrast accent candidate is scored for separation from the key and reserved success, warning, and danger hues.",
-    "A status hue that would sit beside the key's hue is moved away from it, so a status never reads as the action colour.",
+    "A status hue beside the key's hue moves away from it only while it keeps its meaning (near its own hue, apart from the other statuses); otherwise it stays, and its label and icon carry it.",
     "Reference colors are mapped through semantic roles; components should never consume raw ramp values directly.",
     "Every text, action, status, and focus pair is checked after generation; failing fills are moved in lightness while preserving hue identity."
   ],

@@ -176,25 +176,33 @@ function chooseAccentHue(keyHue, harmony, character, statusHues = STATUS_HUES, a
 }
 
 // Status roles keep their meanings. A status hue closer than STATUS_KEY_GAP degrees to the key (success beside a green
-// key, warning beside a yellow one, danger beside a red one) would read as the key's action colour, so that status moves
-// to STATUS_KEY_GAP + 6 degrees from the key, on its own side of it (the other side when that lands near another status).
-// The moves are recorded under `decisions.statusSeparatedFromKey`.
+// key, warning beside a yellow one) could read as the key's action colour, so that status may move, but only while it
+// keeps its meaning: at most STATUS_OWN_SPAN degrees from its own hue, and at least STATUS_APART degrees from the other
+// statuses. Danger never moves: it stays red. A status that cannot move within those limits keeps its hue, and its label
+// and icon carry the difference; that is recorded under `decisions.statusKeptBesideKey`, a move under
+// `decisions.statusSeparatedFromKey`.
 const STATUS_KEY_GAP = 30;
+const STATUS_OWN_SPAN = 25;
+const STATUS_APART = 35;
 function separateStatusHues(keyHue, achromatic) {
   const hues = { ...STATUS_HUES };
   const moved = {};
-  if (achromatic) return { hues, moved };
+  const kept = {};
+  if (achromatic) return { hues, moved, kept };
   for (const [role, hue] of Object.entries(STATUS_HUES)) {
     if (hueDistance(hue, keyHue) >= STATUS_KEY_GAP) continue;
-    const signed = ((hue - keyHue + 540) % 360) - 180;
-    const sides = signed >= 0 ? [1, -1] : [-1, 1];
     const others = Object.entries(hues).filter(([other]) => other !== role).map(([, value]) => value);
-    const candidates = sides.map((side) => wrapHue(keyHue + side * (STATUS_KEY_GAP + 6)));
-    const clear = candidates.find((candidate) => others.every((other) => hueDistance(candidate, other) >= 20)) ?? candidates[0];
-    hues[role] = clear;
-    moved[role] = { from: hue, to: Number(clear.toFixed(2)) };
+    const candidates = role === "danger" ? [] : Array.from({ length: STATUS_OWN_SPAN * 2 + 1 }, (_, index) => wrapHue(hue + index - STATUS_OWN_SPAN))
+      .filter((candidate) => hueDistance(candidate, keyHue) >= STATUS_KEY_GAP && others.every((other) => hueDistance(candidate, other) >= STATUS_APART))
+      .sort((a, b) => hueDistance(a, hue) - hueDistance(b, hue));
+    if (candidates.length) {
+      hues[role] = candidates[0];
+      moved[role] = { from: hue, to: Number(candidates[0].toFixed(2)) };
+    } else {
+      kept[role] = { hue, fromKey: Number(hueDistance(hue, keyHue).toFixed(2)), carriedBy: "label and icon" };
+    }
   }
-  return { hues, moved };
+  return { hues, moved, kept };
 }
 
 // The focus ring is the key's: the primary when it reads at 3:1 on the background and the surface, else the key's hue
@@ -259,9 +267,18 @@ export function generatePalette(options = {}) {
     : mode === "dark" ? config.primaryDark : config.primaryLight;
   const primary = accessibleFill({ l: primaryLightness, c: primaryChroma, h: identityHue }, darkInk, lightPaper);
   const statusHues = separateStatusHues(keyHue, achromatic);
-  const accentChoice = chooseAccentHue(keyHue, harmony, character, statusHues.hues, achromatic);
+  let accentChoice = chooseAccentHue(keyHue, harmony, character, statusHues.hues, achromatic);
   const accentChroma = clamp(Math.max(primary.color.c * config.accent, 0.085), 0.075, character === "vivid" ? 0.22 : 0.17);
-  const accent = accessibleFill({ l: mode === "dark" ? 0.79 : 0.48, c: accentChroma, h: accentChoice.hue }, darkInk, lightPaper);
+  let accent = accessibleFill({ l: mode === "dark" ? 0.79 : 0.48, c: accentChroma, h: accentChoice.hue }, darkInk, lightPaper);
+  // Selection must differ from the main action: when an auto or tonal accent comes out as the primary's own colour, it
+  // takes the family's next hue, 12 degrees away (on the side further from the statuses).
+  if ((harmony === "auto" || harmony === "tonal") && !achromatic && accent.hex === primary.hex) {
+    const sides = [12, -12].map((offset) => ({ offset, hue: wrapHue(keyHue + offset) }))
+      .map((side) => ({ ...side, semanticDistance: Math.min(...Object.values(statusHues.hues).map((statusHue) => hueDistance(side.hue, statusHue))) }))
+      .sort((a, b) => b.semanticDistance - a.semanticDistance);
+    accentChoice = { ...accentChoice, ...sides[0] };
+    accent = accessibleFill({ l: mode === "dark" ? 0.79 : 0.48, c: accentChroma, h: accentChoice.hue }, darkInk, lightPaper);
+  }
 
   const levels = mode === "dark"
     ? { background: 0.105, surface: 0.155, chrome: 0.215, muted: 0.72, border: 0.34 }
@@ -328,8 +345,9 @@ export function generatePalette(options = {}) {
     },
     decisions: {
       character: `${config.label} character controls lightness/chroma before hue harmony.`,
-      accent: { hue: Number(accentChoice.hue.toFixed(2)), offset: accentChoice.offset, method: harmony, avoidsStatusCollisionBy: Number(accentChoice.semanticDistance.toFixed(2)) },
+      accent: { hue: Number(accentChoice.hue.toFixed(2)), offset: accentChoice.offset, method: harmony, inKeyFamily: harmony === "auto" && !achromatic, avoidsStatusCollisionBy: Number(accentChoice.semanticDistance.toFixed(2)) },
       ...(Object.keys(statusHues.moved).length ? { statusSeparatedFromKey: statusHues.moved } : {}),
+      ...(Object.keys(statusHues.kept).length ? { statusKeptBesideKey: statusHues.kept } : {}),
       focus: "The focus ring takes the key's hue: the primary when it reads at 3:1 on the background and the surface, else the key's hue at the nearest lightness that does.",
       primaryAdjustedForContrast: primary.adjusted,
       accentAdjustedForContrast: accent.adjusted,
@@ -351,7 +369,7 @@ export function generatePalette(options = {}) {
       harmony === "auto" && !achromatic
         ? "With auto harmony the accent stays in the key's hue family, so action, selection, and focus all read as the key colour; a named harmony asks for a second colour."
         : `The ${harmony} accent candidate is scored for separation from the key and reserved success, warning, and danger hues.`,
-      "A status hue that would sit beside the key's hue is moved away from it, so a status never reads as the action colour.",
+      "A status hue beside the key's hue moves away from it only while it keeps its meaning (near its own hue, apart from the other statuses); otherwise it stays, and its label and icon carry it.",
       "Reference colors are mapped through semantic roles; components should never consume raw ramp values directly.",
       "Every text, action, status, and focus pair is checked after generation; failing fills are moved in lightness while preserving hue identity.",
     ],

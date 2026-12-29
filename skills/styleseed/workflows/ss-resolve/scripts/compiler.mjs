@@ -306,18 +306,22 @@ export function compileContext({
     // looks it suits): its colours, its usage line, and its media lines name the base palette's own hue for action, so
     // they are dropped, and no line may tell the agent to use that hue (WO-29 1.2).
     const baseLines = paletteContent.split("\n");
-    const heading = baseLines.find((line) => line.startsWith("### ")) ?? `### ${palette}`;
     const posture = baseLines.filter((line) => /^- (?:Name|Best for|Recipe bias):/u.test(line));
     const { roles } = paletteGeneration;
     const moved = Object.entries(paletteGeneration.decisions.statusSeparatedFromKey ?? {});
+    const kept = Object.entries(paletteGeneration.decisions.statusKeptBesideKey ?? {});
+    // An achromatic key has no hue family: its auto accent is the companion hue it always was (generator `inKeyFamily`).
+    const inFamily = paletteGeneration.decisions.accent?.inKeyFamily ?? paletteGeneration.input.harmony === "auto";
+    const accentSays = paletteGeneration.input.harmony !== "auto"
+      ? `Primary and focus come from the key colour; the accent is the ${paletteGeneration.input.harmony} second colour asked for`
+      : inFamily ? "All three come from the key colour; the accent stays in its hue family"
+        : "The key colour has no hue: primary and focus are its ink, and the accent is a companion hue that carries selection";
     paletteContent = [
-      heading,
-      "",
       "## Generated semantic palette override",
       "",
       `- Key color: ${paletteGeneration.input.keyColor}, drawn as primary=${roles.primary}`,
-      `- Action, selection, and focus: primary=${roles.primary} · accent=${roles.accent} · focus=${roles.focus}. All three come from the key colour${paletteGeneration.input.harmony === "auto" ? "; the accent stays in its hue family" : `; the accent is the ${paletteGeneration.input.harmony} second colour asked for`}. Use primary for the main action, accent for selection and secondary emphasis, and focus for every focus ring.`,
-      `- Status keeps its meaning: success=${roles.success} · warning=${roles.warning} · danger=${roles.danger}.${moved.length ? ` ${moved.map(([role]) => role).join(" and ")} moved away from the key's hue so a status never reads as the action colour.` : ""}`,
+      `- Action, selection, and focus: primary=${roles.primary} · accent=${roles.accent} · focus=${roles.focus}. ${accentSays}. Use primary for the main action, accent for selection and secondary emphasis, and focus for every focus ring, drawn with an offset (outline-offset or ring-offset) so it stands apart from a filled primary button.`,
+      `- Status keeps its meaning: success=${roles.success} · warning=${roles.warning} · danger=${roles.danger}.${moved.length ? ` ${moved.map(([role]) => role).join(" and ")} moved away from the key's hue so a status never reads as the action colour.` : ""}${kept.length ? ` ${kept.map(([role]) => role).join(" and ")} sits beside the key's hue and keeps its own, so give it its label and icon wherever it shows.` : ""}`,
       `- Mode: ${paletteGeneration.input.mode}`,
       `- Character: ${paletteGeneration.input.character}`,
       `- Harmony: ${paletteGeneration.input.harmony}`,

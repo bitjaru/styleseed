@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { canonicalJson, normalizeArtifact, normalizeDecisions, normalizeProject, parseStrictJson, safeProjectPath } from "./runtime-contract.mjs";
 import { compileContext, compareEntries, defaultCatalog, materializeManifestOutputs } from "./compiler.mjs";
 import { loadProjectRegistry } from "./project-registry.mjs";
+import { parseFontFamilies } from "./legacy-lock-analysis.mjs";
 import { SYSTEM_CSS_PATH, systemCssDrawsLine } from "./system-css.mjs";
 
 const skillDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -103,7 +104,7 @@ function showTexts(selector) {
 }
 
 function parseLegacyLock(path) {
-  if (!path || !existsSync(path)) return { path: "legacy:STYLESEED.md", normalized: {}, duplicates: [], unknown: [], text: "" };
+  if (!path || !existsSync(path)) return { path: "legacy:STYLESEED.md", normalized: {}, duplicates: [], unknown: [], text: "", warnings: [] };
   const text = readFileSync(path, "utf8");
   const normalized = {};
   const seen = new Map();
@@ -150,14 +151,13 @@ function parseLegacyLock(path) {
   if (normalized.primaryAction !== undefined && normalized.keyColor === undefined) normalized.keyColor = normalized.primaryAction;
   delete normalized.primaryAction;
   // `Font` is the project's font families, in order, as CSS names them: the bundle's lock section carries them (WO-29 4).
+  // A Font line that is not such a list never stops a lock that resolved before: a warning, and the default stays.
+  const warnings = [];
   const fontLine = text.split(/\r?\n/u).find((line) => /^\s*-\s+Font:/u.test(line));
   if (fontLine) {
-    const fontValue = fontLine.replace(/^\s*-\s+Font:\s*/u, "").trim();
-    const families = fontValue.split(",").map((font) => font.trim().replace(/^(["'])(.*)\1$/u, "$2"));
-    if (!families.length || families.length > 8 || families.some((font) => !font || font.length > 80 || !/^[\p{L}\p{N} .'-]+$/u.test(font))) {
-      throw new Error(`Unsupported legacy Font value: ${fontValue}. Write the font families the project loads, in order and separated by commas, each of letters, digits, spaces, dots, apostrophes, and hyphens, for example "Font: Pretendard, Apple SD Gothic Neo, sans-serif".`);
-    }
-    normalized.fontFamilies = families;
+    const families = parseFontFamilies(fontLine.replace(/^\s*-\s+Font:\s*/u, ""));
+    if (families) normalized.fontFamilies = families;
+    else warnings.push(`the line "${fontLine.trim()}" is not a list of font families, so the bundle names none from it; write the families the project loads, separated by commas, for example "- Font: Pretendard, Apple SD Gothic Neo, sans-serif".`);
   }
   const motionLine = text.split(/\r?\n/u).find((line) => /^\s*-\s+Motion:/u.test(line));
   if (motionLine) {
@@ -166,7 +166,7 @@ function parseLegacyLock(path) {
       throw new Error(`Unsupported legacy Motion value: ${motionValue}. Write one of spring, silk, snap, float, pulse and one of restrained, standard, lively, for example "Motion: Spring restrained".`);
     }
   }
-  return { path: "legacy:STYLESEED.md", normalized, duplicates, unknown, text };
+  return { path: "legacy:STYLESEED.md", normalized, duplicates, unknown, text, warnings };
 }
 
 // `auto` in any letter case is the automatic look; any other value is an id, matched as written.
@@ -396,6 +396,7 @@ const LEGACY_LEDGER = ".styleseed/decisions.json";
 if (!registry) {
   const lockPath = safeProjectPath(projectRoot, args["from-lock"] ?? "STYLESEED.md");
   const lock = parseLegacyLock(lockPath);
+  for (const warning of lock.warnings) console.error(`${args["from-lock"] ?? "STYLESEED.md"}: ${warning}`);
   const normalized = legacyArgsToNormalized(args, lock, args["from-lock"] ?? "STYLESEED.md");
   const ledgerFile = safeProjectPath(projectRoot, LEGACY_LEDGER);
   if (existsSync(ledgerFile)) {

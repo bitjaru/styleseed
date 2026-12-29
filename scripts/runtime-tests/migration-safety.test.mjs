@@ -377,3 +377,28 @@ test("reviewed plan removes its first output after a later write failure", (t) =
     } finally { chmodSync(resolve(root, ".styleseed/artifacts"), 0o700); }
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+// WO-29: setup now writes `Font` as a comma list and records `Key color drawn`. A lock in that form migrates: the
+// families become the project's, in order, and the drawn colour is derived, not a line to review.
+test("a lock in setup's form migrates with --write: the Font list is the project's families and Key color drawn is derived", () => {
+  const root = fixture(`# Synthetic design lock
+- App domain: saas
+- Surface adapter: product-ui
+- Page type: dashboard
+- Output grammar: operations-console
+- Key color: #1E4D3B
+- Key color drawn: #2E6B53
+- Font: Pretendard, "Apple SD Gothic Neo", sans-serif # body and headings
+`);
+  try {
+    const draft = JSON.parse(run(root).stdout);
+    assert.deepEqual(draft.targets[0].content.brand.fontFamilies, ["Pretendard", "Apple SD Gothic Neo", "sans-serif"]);
+    assert.ok(!JSON.stringify(draft.unmigratedFields ?? []).includes("Key color drawn"), JSON.stringify(draft.unmigratedFields));
+    const plan = reviewedPlan(root);
+    savePlan(root, plan);
+    const applied = run(root, "--reviewed-plan", "plan.json", "--confirm-plan", planHash(plan), "--write");
+    assert.equal(applied.status, 0, applied.stderr);
+    const project = JSON.parse(readFileSync(resolve(root, ".styleseed/project.json"), "utf8"));
+    assert.deepEqual([project.brand.keyColor, project.brand.fontFamilies], ["#1E4D3B", ["Pretendard", "Apple SD Gothic Neo", "sans-serif"]]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

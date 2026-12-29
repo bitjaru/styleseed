@@ -6,7 +6,7 @@ import { basename, dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalJson, isSha256, normalizeArtifact, normalizeIndex, normalizeProject, parseStrictJson, safeProjectPath } from "./runtime-contract.mjs";
 import { getRegistryPaths } from "./project-registry.mjs";
-import { analyzeLegacyLock } from "./legacy-lock-analysis.mjs";
+import { analyzeLegacyLock, parseFontFamilies } from "./legacy-lock-analysis.mjs";
 
 const AUTO_RECIPE_BY_GRAMMAR = {
   "consumer-service": "calm-consumer",
@@ -77,6 +77,9 @@ const LEGACY_FIELDS = Object.freeze({
   Motion: { kind: "brand", target: "motion" },
   "Imagery/data role": { kind: "brand", target: "imageryRole" },
 });
+// Lines the resolver writes or derives from other lines: nothing to migrate and nothing to review. `Key color drawn`
+// is the colour drawn from `Key color`, which the registry draws again (WO-29 1).
+const DERIVED_FIELDS = new Set(["Key color drawn"]);
 
 const skillDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const catalog = JSON.parse(
@@ -154,6 +157,7 @@ function parseLegacyLines(text) {
     const label = field.normalizedLabel;
     const value = field.normalizedValue;
     const metadata = LEGACY_FIELDS[label];
+    if (DERIVED_FIELDS.has(label)) continue;
     if (!metadata || !field.supported) {
       unmigratedFields.push({ field: field.label, values: [field.rawValue], reason: field.supported ? "unknown" : "unsupported", sourceLines: [field.line] });
       continue;
@@ -268,11 +272,12 @@ function chooseColor(recognized, unmigratedFields) {
 function chooseFontFamilies(recognized, unmigratedFields) {
   const value = chooseSingle(recognized, "Font", unmigratedFields);
   if (!value) return BRAND_DEFAULTS.fontFamilies;
-  if (value.length > 80 || !/^[\p{L}\p{N} .,'-]+$/u.test(value)) {
+  const families = parseFontFamilies(value);
+  if (!families) {
     addUnmigrated(unmigratedFields, "Font", [value], "unsupported");
     return BRAND_DEFAULTS.fontFamilies;
   }
-  return [value];
+  return families;
 }
 
 function chooseMotion(recognized, unmigratedFields) {
@@ -463,6 +468,7 @@ function reviewItems(analysis, unmigratedFields) {
   const output = [];
   for (const field of analysis.fields) {
     let reason = null;
+    if (DERIVED_FIELDS.has(field.normalizedLabel)) continue;
     if (!field.supported) reason = "unsupported";
     else if (!LEGACY_FIELDS[field.normalizedLabel]) reason = "unknown";
     else if (["Key color", "Primary action", "Companion color"].includes(field.normalizedLabel) && !/^#[0-9a-fA-F]{6}$/u.test(field.normalizedValue)) reason = "unsupported";
@@ -534,7 +540,7 @@ function reviewedMigration(root, lockText, lockBytes, planPath, confirmPlan, dry
   const explicitCompanions = uniqueExplicit(analysis, ["Companion color"]).filter((value) => /^#[0-9a-fA-F]{6}$/u.test(value)).map((value) => value.toUpperCase());
   if (new Set(explicitColors).size > 1 || (explicitColors.length && explicitColors[0] !== project.brand.keyColor)) throw new Error("Distinct legacy colors cannot be silently merged into one project brand");
   if (new Set(explicitCompanions).size > 1 || (explicitCompanions.length && explicitCompanions[0] !== project.brand.companionColor)) throw new Error("Legacy companion colors are not supported by this project contract; preserve the lock and resolve this before migration");
-  if (new Set(explicitFonts).size > 1 || (explicitFonts.length && canonicalJson(explicitFonts[0].split(",").map((font) => font.trim())) !== canonicalJson(project.brand.fontFamilies))) throw new Error("Distinct legacy fonts cannot be silently merged into one project brand");
+  if (new Set(explicitFonts).size > 1 || (explicitFonts.length && canonicalJson(parseFontFamilies(explicitFonts[0])) !== canonicalJson(project.brand.fontFamilies))) throw new Error("Distinct legacy fonts cannot be silently merged into one project brand");
   const oldDraft = buildMigration(root, lockText, "default");
   const expectedReview = reviewItems(analysis, oldDraft.unmigratedFields);
   for (const item of plan.acknowledgedUnmigratedFields) requireKeys(item, ["line", "label", "reason"], "acknowledgedUnmigratedFields entry");

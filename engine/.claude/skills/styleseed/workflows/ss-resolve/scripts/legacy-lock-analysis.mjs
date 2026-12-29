@@ -10,6 +10,18 @@ try { defaultCatalog = JSON.parse(readFileSync(catalogPath, "utf8")); }
 catch { defaultCatalog = null; }
 const simpleFontList = /^[\p{L}\p{N} .,'-]+(?:,\s*[\p{L}\p{N} .'-]+)*$/u;
 
+// A lock's Font line: the font families the project loads, in order and separated by commas, as CSS names them. A
+// trailing ` # comment` and surrounding backticks or quotes are dropped. Anything else (a note in brackets, a sentence)
+// is not such a list: the answer is null, and the caller keeps its default (WO-29 4). Shared by resolve and migrate.
+export function parseFontFamilies(value) {
+  if (typeof value !== "string") return null;
+  const text = value.replace(/\s+#.*$/u, "").trim().replace(/^`([^`]+)`$/u, "$1").trim();
+  if (!text) return null;
+  const families = text.split(",").map((font) => font.trim().replace(/^(["'])(.*)\1$/u, "$2"));
+  if (families.length > 8 || families.some((font) => !font || font.length > 80 || !/^[\p{L}\p{N} .'-]+$/u.test(font))) return null;
+  return families;
+}
+
 function normalizeField(label, rawValue, catalog) {
   const trimmed = rawValue.trim();
   const value = /^`[^`]+`$/u.test(trimmed) ? trimmed.slice(1, -1) : trimmed;

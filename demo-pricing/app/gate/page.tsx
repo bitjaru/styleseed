@@ -17,7 +17,7 @@ const LEADERBOARD_URL = `${EVIDENCE_BASE}/blob/main/bench/v1/leaderboard.md`;
 
 const title = "BENCH-V1 — StyleSeed's 120-screen design gate benchmark";
 const description =
-  "BENCH-V1 measures StyleSeed across 120 rendered Codex and Claude Code benchmark cells. The enforced render-score-revise gate improved both agents by 5.3 points; raw rules alone were inconsistent.";
+  "BENCH-V1 measures StyleSeed across 120 rendered Codex and Claude Code benchmark cells. With the render-score-revise gate, both agents scored 5.3 points higher on an automated visual judge; the gate kept its best-scoring pass, so this is not a measured quality gain.";
 
 export const metadata: Metadata = {
   title,
@@ -27,11 +27,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "article",
     url: `${BASE}/gate`,
-    title: "BENCH-V1 — the design gate moved both agents +5.3",
+    title: "BENCH-V1 — both agents scored 5.3 points higher with the gate",
     description,
     siteName: "StyleSeed",
     publishedTime: "2026-07-25T03:07:49.160Z",
-    modifiedTime: "2026-07-27T00:00:00.000Z",
+    modifiedTime: "2026-12-29T00:00:00.000Z",
     images: [{ url: `${BASE}/og/coherence.png`, width: 1200, height: 680 }],
   },
   twitter: { card: "summary_large_image", title },
@@ -84,7 +84,7 @@ const datasetJsonLd = {
   description,
   url: `${BASE}/gate`,
   datePublished: "2026-07-25",
-  dateModified: "2026-07-27",
+  dateModified: "2026-12-29",
   creator: {
     "@type": "Organization",
     name: "StyleSeed",
@@ -152,14 +152,15 @@ export default function Gate() {
           <div className="mt-5 grid gap-10 lg:grid-cols-[1fr_300px] lg:items-end">
             <div>
               <h1 className="max-w-3xl text-[clamp(38px,7vw,72px)] font-bold leading-[0.98] tracking-[-0.045em]">
-                The gate moved both agents{" "}
+                With the gate, both agents scored higher:{" "}
                 <span className="text-violet-700">+5.3.</span>
               </h1>
               <p className="mt-6 max-w-2xl text-[17px] leading-relaxed text-neutral-600 sm:text-[19px]">
                 BENCH-V1 tested Codex and Claude Code on the same 20 UI fixtures
-                under three conditions. Raw rules alone were inconsistent. The
-                enforced render → score → revise loop improved both agents by the
-                same 5.3 points.
+                under three conditions. Rules alone showed no reliable change. With
+                the render → score → revise loop, both agents scored 5.3 points
+                higher on an automated judge. The loop kept its best pass, so read
+                this as a judge score, not a measured quality gain.
               </p>
             </div>
 
@@ -189,13 +190,13 @@ export default function Gate() {
             The actual result
           </p>
           <h2 className="mt-2 text-[clamp(28px,4vw,42px)] font-bold tracking-[-0.035em]">
-            Rules are guidance. The gate is the mechanism.
+            The gate scored higher. The cause is not isolated.
           </h2>
           <p className="mt-4 text-[16px] leading-relaxed text-neutral-600">
-            A markdown rule set helped Codex, but hurt Claude Code in this run.
-            Quality became consistent only when the agent had to render, receive a
-            category score, fix named failures, and submit the best verified
-            iteration.
+            With rules alone, the differences were too small and uneven to call.
+            Scores rose when the agent rendered the page, got a category score,
+            fixed named failures, and submitted its best pass. Part of that rise
+            comes from choosing the best of several attempts.
           </p>
         </div>
 
@@ -307,8 +308,8 @@ export default function Gate() {
             <p className="mt-5 text-[15px] leading-relaxed text-neutral-400">
               The gate produced its strongest results in brand fit, coherence,
               hierarchy, and color. Distinctiveness remained the lowest category,
-              so BENCH-V1 is evidence of improvement—not a claim that the design
-              problem is solved.
+              so BENCH-V1 is evidence of higher judge scores, not a claim that the
+              design problem is solved.
             </p>
           </div>
 
@@ -361,8 +362,8 @@ export default function Gate() {
                   "Bare agent, StyleSeed rules, then rules plus the enforced score-and-revise gate.",
                 ],
                 [
-                  "Neutral judge.",
-                  "A fixed-seed Gemini 3.1 Pro judge scored nine published categories. It passed five repeats at 72, 72, 72, 74, 74—a 2-point spread.",
+                  "Separate judge model.",
+                  "Neither coding agent graded itself. A fixed-seed Gemini 3.1 Pro judge scored nine published categories. It passed five repeats at 72, 72, 72, 74, 74—a 2-point spread.",
                 ],
                 [
                   "Preserved evidence.",
@@ -388,6 +389,31 @@ export default function Gate() {
             </p>
             <div className="mt-5 space-y-5 text-[14px] leading-relaxed text-neutral-600">
               <p>
+                <strong className="text-neutral-950">
+                  The gate had more chances to score well.
+                </strong>{" "}
+                It kept the best of up to four judged passes, 2.85 on average.
+                Bare and rules got one attempt. The judge that wrote the revision
+                notes also gave the final score. BENCH-V1 has no control for
+                either effect.
+              </p>
+              <p>
+                <strong className="text-neutral-950">
+                  Four Claude Code passes failed on format, not design.
+                </strong>{" "}
+                The agent wrote a sentence before the code, the page did not
+                render, and the judge scored it 0 to 30. One of them is a final
+                rules score of 25. Without that fixture, the rules difference for
+                Claude Code is −1.1 instead of −3.7.
+              </p>
+              <p>
+                <strong className="text-neutral-950">
+                  One Codex gate cell ended early.
+                </strong>{" "}
+                The judge timed out on its second pass, so its first score, 78,
+                was recorded as final.
+              </p>
+              <p>
                 <strong className="text-neutral-950">15 app-builder cells remain blocked.</strong>{" "}
                 v0, Bolt, and Lovable require first-party access that was not
                 available. No scores were estimated or imputed.
@@ -403,9 +429,8 @@ export default function Gate() {
                 <strong className="text-neutral-950">
                   One benchmark is not universal truth.
                 </strong>{" "}
-                BENCH-V1 supports the narrower claim that an enforced revision
-                loop was more reliable than distributing rules alone in this
-                protocol.
+                BENCH-V1 supports the narrower claim that the revision loop reached
+                higher scores from this judge than one attempt with rules alone.
               </p>
             </div>
           </div>

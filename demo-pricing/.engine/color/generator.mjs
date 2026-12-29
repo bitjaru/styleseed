@@ -220,6 +220,18 @@ function keyFocus(primary, hue, chroma, background, surface, mode) {
   throw new Error("Unable to derive a focus colour from the key");
 }
 
+// The dark ink of a key kept as the fill: the key's hue at the nearest lightness below the key that reads at 4.5:1 on
+// the background and the surface. Chroma starts at the key's and is reduced only as far as sRGB needs (fitOklch).
+function brandInkFor(key, background, surface) {
+  const reads = (hex) => Math.min(contrast(hex, background), contrast(hex, surface)) >= 4.5;
+  for (let step = Math.floor(key.l * 1000); step >= 30; step -= 2) {
+    const color = fitOklch({ l: step / 1000, c: key.c, h: key.h });
+    const hex = oklchToHex(color);
+    if (reads(hex)) return { color, hex };
+  }
+  throw new Error("Unable to derive a dark ink from the key");
+}
+
 function surfaceColor(lightness, hue, chroma) {
   return oklchToHex({ l: lightness, c: chroma, h: hue });
 }
@@ -265,7 +277,12 @@ export function generatePalette(options = {}) {
   const primaryLightness = achromatic
     ? mode === "dark" ? clamp(key.l, 0.90, 0.96) : clamp(key.l, 0.15, 0.35)
     : mode === "dark" ? config.primaryDark : config.primaryLight;
-  const primary = accessibleFill({ l: primaryLightness, c: primaryChroma, h: identityHue }, darkInk, lightPaper);
+  // A light key that already reads with dark text is the fill as given: the main button is the key, its text darkInk,
+  // and character does not change it. Every other key takes the character's lightness and chroma, as before.
+  const keyKept = mode === "light" && !achromatic && contrast(keyColor, darkInk) >= 4.5;
+  const primary = keyKept
+    ? { color: fitOklch(key), hex: keyColor, foreground: darkInk, ratio: contrast(keyColor, darkInk), adjusted: false }
+    : accessibleFill({ l: primaryLightness, c: primaryChroma, h: identityHue }, darkInk, lightPaper);
   const statusHues = separateStatusHues(keyHue, achromatic);
   let accentChoice = chooseAccentHue(keyHue, harmony, character, statusHues.hues, achromatic);
   const accentChroma = clamp(Math.max(primary.color.c * config.accent, 0.085), 0.075, character === "vivid" ? 0.22 : 0.17);
@@ -298,7 +315,10 @@ export function generatePalette(options = {}) {
     return [role, accessibleFill({ l: mode === "dark" ? 0.78 : 0.44, c: chroma, h: hue }, darkInk, lightPaper)];
   }));
 
-  const focus = keyFocus(primary, primary.color.h, primary.color.c, background, surface, mode);
+  // A kept key is too light to be a line, a text, or a focus ring on the page: those take brandInk, the dark ink of its
+  // hue. The role exists only on that path, so every other palette stays as it was.
+  const brandInk = keyKept ? brandInkFor(key, background, surface) : null;
+  const focus = keyKept ? brandInk.hex : keyFocus(primary, primary.color.h, primary.color.c, background, surface, mode);
 
   const roles = {
     background,
@@ -310,6 +330,7 @@ export function generatePalette(options = {}) {
     border: surfaceColor(levels.border, neutralHue, neutralChroma * 1.4),
     primary: primary.hex,
     primaryForeground: primary.foreground,
+    ...(keyKept ? { brandInk: brandInk.hex } : {}),
     accent: accent.hex,
     accentForeground: accent.foreground,
     focus,
@@ -333,6 +354,7 @@ export function generatePalette(options = {}) {
     rolePair(roles, "dangerForeground", "danger", 4.5),
     rolePair(roles, "focus", "background", 3),
     rolePair(roles, "focus", "surface", 3),
+    ...(keyKept ? [rolePair(roles, "brandInk", "background", 4.5), rolePair(roles, "brandInk", "surface", 4.5)] : []),
   ];
 
   const result = {
@@ -348,7 +370,10 @@ export function generatePalette(options = {}) {
       accent: { hue: Number(accentChoice.hue.toFixed(2)), offset: accentChoice.offset, method: harmony, inKeyFamily: harmony === "auto" && !achromatic, avoidsStatusCollisionBy: Number(accentChoice.semanticDistance.toFixed(2)) },
       ...(Object.keys(statusHues.moved).length ? { statusSeparatedFromKey: statusHues.moved } : {}),
       ...(Object.keys(statusHues.kept).length ? { statusKeptBesideKey: statusHues.kept } : {}),
-      focus: "The focus ring takes the key's hue: the primary when it reads at 3:1 on the background and the surface, else the key's hue at the nearest lightness that does.",
+      focus: keyKept
+        ? "The focus ring is brandInk: the key is too light to read at 3:1 on the background, so the ring takes the dark ink of its hue."
+        : "The focus ring takes the key's hue: the primary when it reads at 3:1 on the background and the surface, else the key's hue at the nearest lightness that does.",
+      ...(keyKept ? { keyKeptAsFill: "The key reads with dark text, so the primary is the key as given and its text is dark; the character does not change it. Links, outlines, icons, selected tabs, and the focus ring use brandInk, the key's hue at the nearest lightness that reads at 4.5:1 on the background and the surface." } : {}),
       primaryAdjustedForContrast: primary.adjusted,
       accentAdjustedForContrast: accent.adjusted,
       ...(achromatic ? { achromaticKey: "The key has no hue; the primary stays ink-neutral and only the companion accent carries hue." } : {}),

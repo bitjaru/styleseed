@@ -321,6 +321,9 @@ export function compileContext({
       "",
       `- Key color: ${paletteGeneration.input.keyColor}, drawn as primary=${roles.primary}`,
       `- Action, selection, and focus: primary=${roles.primary} · accent=${roles.accent} · focus=${roles.focus}. ${accentSays}. Use primary for the main action, accent for selection and secondary emphasis, and focus for every focus ring, drawn with an offset (outline-offset or ring-offset) so it stands apart from a filled primary button.`,
+      // A light key kept as the fill (generator `keyKeptAsFill`): the one line that says what is painted with it and
+      // what takes the dark ink of its hue. Absent on every other palette, so their bundles stay as they were.
+      ...(roles.brandInk ? [`- The main button is the key colour with dark text: primary=${roles.primary} with primaryForeground=${roles.primaryForeground}. Links, selected tab text and its underline, outline and ghost buttons, icons, the active navigation marker, a border that marks selection, and the focus ring use the dark ink of the same hue, brandInk=${roles.brandInk}. The key colour is too light to read as a text or a line on the page, so it is a fill only.`] : []),
       `- Status keeps its meaning: success=${roles.success} · warning=${roles.warning} · danger=${roles.danger}.${moved.length ? ` ${moved.map(([role]) => role).join(" and ")} moved away from the key's hue so a status never reads as the action colour.` : ""}${kept.length ? ` ${kept.map(([role]) => role).join(" and ")} sits beside the key's hue and keeps its own, so give it its label and icon wherever it shows.` : ""}`,
       `- Mode: ${paletteGeneration.input.mode}`,
       `- Character: ${paletteGeneration.input.character}`,

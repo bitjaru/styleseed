@@ -19,6 +19,8 @@ export type GeneratedPalette = {
   decisions: {
     character: string;
     accent: { hue: number; offset: number; method: PaletteHarmony; avoidsStatusCollisionBy: number };
+    focus: string;
+    keyKeptAsFill?: string;
     primaryAdjustedForContrast: boolean;
     accentAdjustedForContrast: boolean;
     achromaticKey?: string;

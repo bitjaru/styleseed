@@ -53,10 +53,10 @@ Description: $ARGUMENTS
    Only when neither registry file exists, resolve the legacy `STYLESEED.md` and read
    `.styleseed/effective-rules.md` and `.styleseed/manifest.json`.
    Then inspect:
-   - `components/ui/` for available primitives
-   - `components/patterns/` for existing patterns
+   - the project's own primitives and patterns, from its source (StyleSeed ships none)
 
-2. Compose the pattern from existing components — DO NOT recreate primitives.
+2. Compose the pattern from the project's existing components and do not recreate one it has. Write a primitive it
+   lacks, reading the sizes the bundle lists under "Sizes this project draws".
 
 3. Follow the selected recipe rather than one default card language:
    - Use `ss-pattern-surface` only when containment is earned.

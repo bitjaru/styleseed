@@ -214,7 +214,7 @@ export function systemCssSection(decisions = [], look) {
     "",
     "Every button, field, select, card, list row, and section you write or reuse reads its height, corner, padding, and gap from these variables, wherever the table has one. A smaller button is `calc(var(--ss-control-height) - 4px)`. Do not write the px in their place and do not declare these variables again: a size changes through another look or a recorded entry.",
     "",
-    "The skill holds no component files. In a project that copied `engine/components`, those components read the variables already.",
+    "The skill holds no component files: you write the project's components, and each reads these variables.",
     "",
     "Text sizes, table row heights, and other spacing are not set by the look. Choose them under the rules below, keep them on later screens, and tell the person they were your choice.",
     "",

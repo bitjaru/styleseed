@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "site-learn",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:78ee429934f3e446b9962b3f320d7afad62baadff701a89286dc7fe0cec444f5",
+  "engineRevision": "sha256:9a76ce230a7f1f96a322ff24ae7cb18fe1847f2ef86ece67c28676960050e428",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -93,8 +93,8 @@
     {
       "id": "rules",
       "path": "catalog:rules",
-      "sha256": "sha256:02644d296465684852b7672505e4535454d70c39a4646000e0f8a1d834f4a54a",
-      "bytes": 6565
+      "sha256": "sha256:34746d4abd1db6f3295eb90c35ef6e5678cc62c635512485d30a1959a89ae1f1",
+      "bytes": 7854
     },
     {
       "id": "craft",
@@ -103,7 +103,7 @@
       "bytes": 4870
     }
   ],
-  "methodHash": "sha256:b57a92a1d7fe211dd02334975ad99c445083b13cf3b77eba701940662654e123",
+  "methodHash": "sha256:c484873599bcd07438b0855a674c9b61a7f99033b2d6c274d96ab07787085fde",
   "validationHash": "sha256:5e84b491f159579a662990376c5877e339d3030a7b96c4dc8638545ed6ed0f55",
   "validationSlices": {
     "target": "sha256:73345f5db927a2a0d349f7a90d4b66bfa36695783068c2b13271c6ba67bfd0a5",
@@ -116,15 +116,15 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/site-learn.md",
-    "sha256": "sha256:2157272db0471e13ed63bc32e6891a43a307b7a0b5d0fa22e2d426a115359ab1",
-    "bytes": 28198
+    "sha256": "sha256:de523226bca2fea602081e725e135c617176129c194d16bc372edecb53f63d5e",
+    "bytes": 29487
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/site-learn.md",
-      "sha256": "sha256:2157272db0471e13ed63bc32e6891a43a307b7a0b5d0fa22e2d426a115359ab1",
-      "bytes": 28198
+      "sha256": "sha256:de523226bca2fea602081e725e135c617176129c194d16bc372edecb53f63d5e",
+      "bytes": 29487
     },
     {
       "kind": "palette-json",

@@ -26,10 +26,10 @@ Description: $ARGUMENTS
 ## Instructions
 
 1. Read the design system reference:
-   - `CLAUDE.md` for component inventory
+   - the project's own components, from its source: StyleSeed ships none
    - https://github.com/bitjaru/styleseed/blob/main/engine/DESIGN-LANGUAGE.md
      for layout patterns (sections 13-14, 19-20). When it cannot be opened, go on with this workflow's own rules.
-   - `components/patterns/` for available building blocks
+   - the project's own building blocks; write a missing one, reading the sizes the bundle lists under "Sizes this project draws"
 
 2. Apply these UX principles:
 

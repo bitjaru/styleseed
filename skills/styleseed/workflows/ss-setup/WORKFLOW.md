@@ -103,9 +103,9 @@ Once a picture is settled, whatever the answer was, write `STYLESEED.md` ("The d
 
 - **Yes.** When the document's "To take it" has entries, ask once for the name ("Which name should these choices be
   recorded under?"), append the entries as the document places them, with that name and today's date, and resolve
-  again. Otherwise record nothing and ask for no name; the one exception, a touch product that copied
-  `engine/components`, is in the document. Without a name, say once that the sizes of a measured system need one to be
-  kept; still none, build the look and say so. Never fill in a name yourself.
+  again. Otherwise record nothing and ask for no name; the one exception, a touch product whose own controls read the
+  height variable alone, is in the document. Without a name, say once that the sizes of a measured system need one to
+  be kept; still none, build the look and say so. Never fill in a name yourself.
 - **A system's name.** Match it to one of these: cloudscape (AWS Cloudscape), patternfly (Red Hat PatternFly), antpro
   (Ant Design Pro), shadcn (shadcn/ui), primer (GitHub Primer), mui (MUI templates), govuk (GOV.UK Frontend). If two
   could match, ask which. If none matches, name the seven and let them pick; do not pick for them. Draw with
@@ -176,8 +176,8 @@ node <installed-ss-resolve>/scripts/resolve-context.mjs --show grammars:consumer
 - **Font, elevation, motion, imagery**: postures inside the grammar's ranges. Keep the project's own font and spacing
   tokens. Corners and density come with the look.
 
-The bundled components target React and Tailwind v4. On another stack configure the lock and apply the method without
-pretending they are portable.
+StyleSeed ships no components: you write the project's own, on its stack, and each reads its sizes from the variables
+the bundle lists under "Sizes this project draws".
 
 **A project with a registry** (`.styleseed/project.json`) has no drawing and no pick: its sizes are in its artifacts.
 When the team already has a design system, pick no palette and no key colour: record its token file as the canon

@@ -1545,7 +1545,7 @@ function touchLines(height, command, drawn) {
   return [
     "## On touch",
     "",
-    `${height}px is under the floor of rule \`${TOUCH_FLOOR.rule}\` ("${TOUCH_FLOOR.clause}").${drawn ? ` The drawing shows the controls at ${TOUCH_FLOOR.px}px.` : ""} Write controls as \`max(${TOUCH_FLOOR.px}px, var(--ss-control-height))\`, as the bundle says. Nothing is recorded for it and no name is asked. One exception: a project that copied \`engine/components\` records the entry \`${command} --default-height ${TOUCH_FLOOR.px}\` prints, because those components read the variable alone.`,
+    `${height}px is under the floor of rule \`${TOUCH_FLOOR.rule}\` ("${TOUCH_FLOOR.clause}").${drawn ? ` The drawing shows the controls at ${TOUCH_FLOOR.px}px.` : ""} Write controls as \`max(${TOUCH_FLOOR.px}px, var(--ss-control-height))\`, as the bundle says. Nothing is recorded for it and no name is asked. One exception: a project whose own controls read the variable alone records the entry \`${command} --default-height ${TOUCH_FLOOR.px}\` prints, because they would draw it under the floor.`,
   ];
 }
 

@@ -31,6 +31,10 @@ function scopeLabel(rule) {
   return parts.length ? parts.join(" · ") : "any selection";
 }
 
+// A rule's source is a document of the StyleSeed repository, which the install does not hold: its address, said so.
+const REPOSITORY = "https://github.com/bitjaru/styleseed/blob/main/";
+const sourceText = (source) => (typeof source === "string" && source.startsWith("engine/") ? `${REPOSITORY}${source} (not in the install)` : source);
+
 function renderRule(rule, exceptionIds = []) {
   const bits = [`- **${rule.id}** (${rule.priority} · ${rule.evidence?.level ?? "unknown"}`];
   if (rule.kind !== "invariant") bits.push(` · ${scopeLabel(rule)}`);
@@ -38,7 +42,7 @@ function renderRule(rule, exceptionIds = []) {
   if (rule.exceptions?.length) bits.push(` Exceptions: ${rule.exceptions.join("; ")}.`);
   const checks = [...(rule.check?.detectors ?? []), ...(rule.check?.tool ? [rule.check.tool] : [])];
   if (checks.length) bits.push(` Checks: ${checks.join(", ")}.`);
-  bits.push(` Source: ${rule.source}`);
+  bits.push(` Source: ${sourceText(rule.source)}`);
   if (exceptionIds.length) bits.push(` Project ${exceptionIds.length === 1 ? "exception" : "exceptions"}: ${exceptionIds.join(", ")}.`);
   return bits.join("");
 }
@@ -74,7 +78,7 @@ export function renderRulesSection(rules, selection = {}, { decisions = [], arti
   return [
     "# Rules in scope",
     "",
-    `Compiled from \`engine/rules/catalog.json\` for ${where || "this selection"}. Invariants bind everywhere; defaults apply to this selection and yield to a recorded project decision. Each line carries its id for checks and reviews; \`blocks\` is a fail state independent of any score.`,
+    `Compiled from StyleSeed's rule catalog for ${where || "this selection"}. Invariants bind everywhere; defaults apply to this selection and yield to a recorded project decision. Each line carries its id for checks and reviews; \`blocks\` is a fail state independent of any score.`,
     "",
     ...(applicable.length ? [
       "## Project decisions",

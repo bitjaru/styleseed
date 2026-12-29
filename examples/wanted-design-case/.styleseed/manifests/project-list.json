@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "artifactId": "project-list",
   "engineVersion": "5.0.0",
-  "engineRevision": "sha256:8bdb79cef2f700fef863e569ae2b9798d3a074bed689c56d0a85c5a9cf6735b4",
+  "engineRevision": "sha256:e49e9b58b7f0466b8a95e0f477ac00f815633db5f9ce7558c003b61faa304745",
   "distributionIntegrity": "verified",
   "selection": {
     "agent": "codex",
@@ -87,8 +87,8 @@
     {
       "id": "palette",
       "path": "catalog:palettes/quiet-mineral",
-      "sha256": "sha256:5092d7376237545276f18b8ec7a3d738a70b56c4f9a5279c8d05557780a363c2",
-      "bytes": 1934
+      "sha256": "sha256:6e74ddf1a2681383a99d20cd3b7feb5eb393c7011689182293477b6a3b4be6df",
+      "bytes": 2025
     },
     {
       "id": "rules",
@@ -103,7 +103,7 @@
       "bytes": 4870
     }
   ],
-  "methodHash": "sha256:5192fd4ddd6d62a0112d7ac8a55a40328a18f86423f91fd1f278591bc968b7ae",
+  "methodHash": "sha256:03c1b1396b76f08c522908a48cf9be82d2705a400cc29825f2e3932e755368e5",
   "validationHash": "sha256:1453a1d3443d515ce267a2c0a358a3ccc9a980a24b1d7a9bfa2d1286c9496f87",
   "validationSlices": {
     "target": "sha256:24808f1a39d7e1c28c3dac7c9e6084862e02531d5f58cf7bbe4c887a258ef4d4",
@@ -116,21 +116,21 @@
   "bundle": {
     "kind": "bundle",
     "path": ".styleseed/bundles/project-list.md",
-    "sha256": "sha256:11eaa99005c47ff8a9c6b90a2d72b1c203f29b22831e9bbbec90316eea661b91",
-    "bytes": 28016
+    "sha256": "sha256:afa0926ab2e292ec8b6b749eef67f088b70822a2061468bd228fccd2d7c00f3c",
+    "bytes": 28107
   },
   "outputs": [
     {
       "kind": "bundle",
       "path": ".styleseed/bundles/project-list.md",
-      "sha256": "sha256:11eaa99005c47ff8a9c6b90a2d72b1c203f29b22831e9bbbec90316eea661b91",
-      "bytes": 28016
+      "sha256": "sha256:afa0926ab2e292ec8b6b749eef67f088b70822a2061468bd228fccd2d7c00f3c",
+      "bytes": 28107
     },
     {
       "kind": "palette-json",
       "path": ".styleseed/palettes/project-list.json",
-      "sha256": "sha256:d31862739547692d40510cf8b209d7c93bf25823b3d30d0d68fe5f76e263250c",
-      "bytes": 6348
+      "sha256": "sha256:de0b5645a5261169d60ce7f8a4d79a7e50a1986f4f65ede2ed69661c0cc995d5",
+      "bytes": 6447
     },
     {
       "kind": "palette-css",

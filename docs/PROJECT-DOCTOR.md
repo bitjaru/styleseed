@@ -1,21 +1,20 @@
 # Read-only project doctor
 
-Run from your application directory, using the **actual installed path** of `ss-resolve`:
+For a project-local install in `.agents/skills`, run these commands from your application directory:
 
 ```sh
-node <installed-ss-resolve>/scripts/styleseed-doctor.mjs --project-root .
-node <installed-ss-resolve>/scripts/styleseed-doctor.mjs --project-root . --artifact app-dashboard --json
+node .agents/skills/styleseed/workflows/ss-resolve/scripts/styleseed-doctor.mjs --project-root .
+node .agents/skills/styleseed/workflows/ss-resolve/scripts/styleseed-doctor.mjs --project-root . --artifact app-dashboard --json
 ```
+
+If your installer uses another skills directory, replace `.agents/skills` with that directory.
+`ss-resolve` is a workflow inside `styleseed`, not a separately installed skill.
 
 For contributors running from the StyleSeed checkout:
 
 ```sh
 node engine/.claude/skills/styleseed/workflows/ss-resolve/scripts/styleseed-doctor.mjs --project-root /path/to/application --json
 ```
-
-The placeholder is not a package name or a shell command. For a project-local installation it
-may be `.agents/skills/ss-resolve`; use the path actually created by your installer. This command
-ships inside the existing resolver skill, not as a 24th skill or a new npm executable.
 
 ## What it checks
 

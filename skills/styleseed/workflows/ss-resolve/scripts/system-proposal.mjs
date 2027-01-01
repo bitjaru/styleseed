@@ -1585,17 +1585,26 @@ export const NO_COLOURS = "The drawing is grey: the roles of `.styleseed/palette
 // A look without a border and without padding has no card: its rows lie on the page between rules.
 const hasNoCard = (sizes) => sizes["--ss-surface-padding"] === "0px" && sizes["--ss-surface-border-width"] === "0px";
 /**
- * The line that says the filled button is not drawn in the key colour, with both values and the reason, or null when
- * it is, or when the palette cannot be read. The reason is the generator's (palette-generator.mjs): it keeps the key's
- * hue and takes lightness and chroma from the palette's character and mode. It does not ask whether a text could be read
- * on the key colour itself, so the line does not say that it could not.
+ * The line that says the filled button is not drawn in the key colour, with both values and the reason; for a light key
+ * kept as the fill, the line that says the button is the key and the page's lines take `brandInk`; null when the key
+ * is drawn as it is without that role, or when the palette cannot be read. The reason is the generator's
+ * (palette-generator.mjs): a key that does not read with dark text in light mode, and every key in dark mode, keeps its
+ * hue and takes lightness and chroma from the palette's character and mode.
  * @param {unknown} palette a parsed `.styleseed/palette.json`
  * @returns {string | null}
  */
 export function keyColourLine(palette) {
   const key = palette?.input?.keyColor;
   const colours = drawingColours(palette);
-  if (!colours || typeof key !== "string" || !/^#[0-9A-Fa-f]{6}$/u.test(key) || key.toUpperCase() === colours.primary.toUpperCase()) return null;
+  if (!colours || typeof key !== "string" || !/^#[0-9A-Fa-f]{6}$/u.test(key)) return null;
+  // A light key kept as the fill (generator `keyKeptAsFill`): the button is the key itself, and the page's lines take
+  // the dark ink of its hue.
+  const ink = palette.roles.brandInk;
+  if (key.toUpperCase() === colours.primary.toUpperCase()) {
+    return typeof ink === "string" && /^#[0-9A-Fa-f]{6}$/u.test(ink)
+      ? `The key colour \`${key}\` is the filled button as it is, with dark text \`${colours.primaryForeground}\`. Links, outlines, icons, and the focus ring use \`brandInk\` \`${ink}\`, the dark ink of the same hue.`
+      : null;
+  }
   return `The key colour \`${key}\` is drawn as \`${colours.primary}\`: the palette keeps its hue and sets how light and how strong it is.`;
 }
 // What a command's document says about its drawing: that it is grey, which role each part has, and that the key colour

@@ -2742,13 +2742,19 @@ test("the colours of a drawing: the roles of the palette as they are; grey when 
   for (const palette of [null, undefined, 3, [], {}, { roles: null }, { roles: [] }, { roles: { ...roles, primary: undefined } }, { roles: { ...roles, border: "#abc" } }, { roles: { ...roles, surface: "red;}body{display:none" } }, { roles: { ...roles, chrome: 3 } }]) assert.equal(drawingColours(palette), null, JSON.stringify(palette));
 
   // Every palette with its own primary as the key, light and dark: the edge of the field and of the plain button and
-  // the filled button hold 3:1 against the page and the card, and every text 4.5:1.
-  const sets = [["the greys", DRAWING_GREYS]];
-  for (const [id, text] of Object.entries(catalog.palettes)) for (const mode of ["light", "dark"]) for (const character of ["calm", "balanced", "vivid", "deep"]) sets.push([`${id} ${mode} ${character}`, drawingColours(generatePalette({ keyColor: text.match(/ primary=(#[0-9A-F]{6})/u)[1], mode, character }))]);
+  // the filled button hold 3:1 against the page and the card, and every text 4.5:1. A light key kept as the fill
+  // (WO-30) is told apart by its dark text, not by its edge: there the page's lines take brandInk, at 4.5:1.
+  const sets = [["the greys", DRAWING_GREYS, null]];
+  for (const [id, text] of Object.entries(catalog.palettes)) for (const mode of ["light", "dark"]) for (const character of ["calm", "balanced", "vivid", "deep"]) {
+    const generated = generatePalette({ keyColor: text.match(/ primary=(#[0-9A-F]{6})/u)[1], mode, character });
+    sets.push([`${id} ${mode} ${character}`, drawingColours(generated), generated.roles.brandInk ?? null]);
+  }
   assert.equal(sets.length, 1 + Object.keys(catalog.palettes).length * 8);
-  for (const [name, c] of sets) {
+  assert.ok(sets.some(([, , ink]) => ink), "a palette of the catalogue keeps its light key");
+  for (const [name, c, ink] of sets) {
     assert.ok(c, name);
-    for (const [what, a, b, least] of [["the field's edge", c.mutedForeground, c.background, 3], ["the field's edge inside", c.mutedForeground, c.surface, 3], ["the filled button", c.primary, c.background, 3], ["its text", c.primaryForeground, c.primary, 4.5], ["text", c.foreground, c.background, 4.5], ["text on the card", c.foreground, c.surface, 4.5], ["a label", c.mutedForeground, c.surface, 4.5], ["a label on the page", c.mutedForeground, c.background, 4.5], ["the heading", c.chromeForeground, c.chrome, 4.5]]) assert.ok(contrast(a, b) >= least, `${name}: ${what} ${contrast(a, b).toFixed(2)}`);
+    const edge = ink ? [["the dark ink", ink, c.background, 4.5], ["the dark ink on the card", ink, c.surface, 4.5]] : [["the filled button", c.primary, c.background, 3]];
+    for (const [what, a, b, least] of [["the field's edge", c.mutedForeground, c.background, 3], ["the field's edge inside", c.mutedForeground, c.surface, 3], ...edge, ["its text", c.primaryForeground, c.primary, 4.5], ["text", c.foreground, c.background, 4.5], ["text on the card", c.foreground, c.surface, 4.5], ["a label", c.mutedForeground, c.surface, 4.5], ["a label on the page", c.mutedForeground, c.background, 4.5], ["the heading", c.chromeForeground, c.chrome, 4.5]]) assert.ok(contrast(a, b) >= least, `${name}: ${what} ${contrast(a, b).toFixed(2)}`);
   }
   assert.ok(own.includes(`border:1px solid ${colours.mutedForeground}`) && own.includes(`.secondary{border-color:${colours.mutedForeground}`) && own.includes(`.primary{border-color:${colours.primary};background:${colours.primary}`), "the roles the contrast above is about");
 });
@@ -2849,7 +2855,7 @@ const DRAWN_AS = "In the drawing the page is `background`, the card is `surface`
 test("a key colour that is drawn as another one: both values and the generator's reason (WO-27 part 4, 19)", () => {
   const line = (options) => keyColourLine(generatePalette(options));
   assert.equal(line({ keyColor: "#14532D", character: "deep" }), "The key colour `#14532D` is drawn as `#215A35`: the palette keeps its hue and sets how light and how strong it is.");
-  for (const options of [{ keyColor: "#FFD400", character: "calm" }, { keyColor: "#14532D", mode: "dark" }]) {
+  for (const options of [{ keyColor: "#FFD400", mode: "dark", character: "calm" }, { keyColor: "#14532D", mode: "dark" }]) {
     const palette = generatePalette(options);
     // The reason is not that a text could not be read: the generator moved no lightness for that, and one ink of the
     // palette can be read on each of these key colours.
@@ -2857,6 +2863,10 @@ test("a key colour that is drawn as another one: both values and the generator's
     assert.ok(Math.max(contrast(palette.roles.foreground, options.keyColor), contrast(palette.roles.background, options.keyColor)) >= 4.5);
     assert.equal(keyColourLine(palette), `The key colour \`${options.keyColor}\` is drawn as \`${palette.roles.primary}\`: the palette keeps its hue and sets how light and how strong it is.`);
   }
+  // A light key kept as the fill (WO-30): the button is the key, and the line names the dark ink of its hue.
+  const kept = generatePalette({ keyColor: "#FFD400", character: "calm" });
+  assert.equal(kept.roles.primary, "#FFD400");
+  assert.equal(keyColourLine(kept), `The key colour \`#FFD400\` is the filled button as it is, with dark text \`${kept.roles.primaryForeground}\`. Links, outlines, icons, and the focus ring use \`brandInk\` \`${kept.roles.brandInk}\`, the dark ink of the same hue.`);
   const palette = generatePalette({ keyColor: "#14532D" });
   for (const same of [generatePalette({ keyColor: "#1B1B1B" }), { ...palette, input: { keyColor: palette.roles.primary.toLowerCase() } }]) assert.equal(keyColourLine(same), null, "drawn as it is");
   for (const unread of [null, {}, { roles: palette.roles }, { ...palette, input: { keyColor: "green" } }, { ...palette, roles: {} }]) assert.equal(keyColourLine(unread), null);

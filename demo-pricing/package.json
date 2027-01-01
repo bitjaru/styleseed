@@ -49,8 +49,8 @@
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "playwright": "^1.64.1",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
